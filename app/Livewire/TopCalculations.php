@@ -25,16 +25,18 @@ class TopCalculations extends Component
      */
     public static function euCountries(): array
     {
-        return Cache::remember('top_calculations_countries_v2', 3600, fn () => Country::query()
+        return Cache::remember('top_calculations_countries_v3_'.app()->getLocale(), 3600, fn () => Country::query()
             ->where('is_eu_member', true)
             ->orderBy('name')
             ->get(['name', 'slug', 'iso_code', 'standard_rate'])
             ->map(fn (Country $country) => [
-                'name' => $country->name,
+                'name' => $country->display_name,
                 'slug' => $country->slug,
                 'iso_code' => $country->iso_code,
                 'standard_rate' => (float) $country->standard_rate,
             ])
+            ->sort(fn (array $a, array $b) => Country::compareNames($a['name'], $b['name']))
+            ->values()
             ->all());
     }
 

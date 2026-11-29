@@ -16,7 +16,7 @@
                         <a href="{{ locale_path('/vat-calculator/'.$change->country?->slug) }}" class="flex items-center gap-3 rounded-control px-2 py-2 transition-colors hover:bg-surface-subtle">
                             <x-ui.flag :iso="$change->country?->iso_code" size="lg" class="h-5 w-[1.625rem]" />
                             <span class="min-w-0 flex-1">
-                                <span class="block truncate text-sm font-semibold text-ink">{{ $change->country?->name }}</span>
+                                <span class="block truncate text-sm font-semibold text-ink">{{ $change->country?->display_name }}</span>
                                 <span class="flex flex-wrap gap-x-2 text-xs text-ink-muted">
                                     <span>{{ __('ui.rate_type.'.$change->rate_type) }}</span>
                                     <span class="tabular">{{ $change->change_date?->translatedFormat('M Y') }}</span>

@@ -58,7 +58,7 @@ class ViesValidatorPage extends Component
     #[Computed]
     public function countries(): array
     {
-        return Cache::remember('vies_validator_countries_v1', 3600, fn () => Country::query()
+        return Cache::remember('vies_validator_countries_v2_'.app()->getLocale(), 3600, fn () => Country::query()
             ->where('is_eu_member', true)
             ->where('vies_available', true)
             ->orderBy('name')
@@ -66,9 +66,10 @@ class ViesValidatorPage extends Component
             ->map(fn (Country $country) => [
                 'iso' => strtoupper((string) $country->iso_code),
                 'prefix' => strtoupper((string) $country->iso_code) === 'GR' ? 'EL' : strtoupper((string) $country->iso_code),
-                'name' => $country->name,
+                'name' => $country->display_name,
                 'slug' => $country->slug,
             ])
+            ->sort(fn (array $a, array $b) => Country::compareNames($a['name'], $b['name']))
             ->values()
             ->all());
     }

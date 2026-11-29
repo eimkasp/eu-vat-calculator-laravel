@@ -92,13 +92,13 @@ class HeroCalculator extends Component
     #[Computed]
     public function countries(): array
     {
-        return Cache::remember('hero_calculator_countries_v4', 600, fn () => Country::calculatorAvailable()
-            ->orderByDesc('is_eu_member')
-            ->orderBy('name')
+        return Cache::remember('hero_calculator_countries_v5_'.app()->getLocale(), 600, fn () => Country::calculatorAvailable()
             ->get()
+            ->sort(fn (Country $a, Country $b) => [(int) $b->is_eu_member, Country::compareNames($a->display_name, $b->display_name)] <=> [(int) $a->is_eu_member, 0])
+            ->values()
             ->map(fn (Country $country) => [
                 'slug' => $country->slug,
-                'name' => $country->name,
+                'name' => $country->display_name,
                 'iso' => strtolower((string) $country->iso_code),
                 'rate' => (float) $country->standard_rate,
                 'group' => $country->calculatorGroup(),
@@ -160,7 +160,7 @@ class HeroCalculator extends Component
         $entry = [
             'key' => implode('|', [$country->slug, $calculation->rate, $calculation->input(), $calculation->mode->value]),
             'slug' => $country->slug,
-            'country' => $country->name,
+            'country' => $country->display_name,
             'iso' => strtolower((string) $country->iso_code),
             'amount' => $calculation->input(),
             'rate' => $calculation->rate,

@@ -4,16 +4,16 @@
 
 @php
     $title = $pageCountry
-        ? __('ui.vies_page.country_h1', ['country' => $pageCountry->name])
+        ? __('ui.vies_page.country_h1', ['country' => $pageCountry->display_name])
         : __('ui.vies_page.h1');
     $inVies = $pageCountry && collect($this->countries)->contains('slug', $pageCountry->slug);
     $subtitle = match (true) {
-        $inVies => __('ui.vies_page.country_subtitle', ['country' => $pageCountry->name, 'code' => $pageCountry->iso_code]),
-        (bool) $pageCountry => __('ui.vies_page.not_in_vies_desc', ['country' => $pageCountry->name]),
+        $inVies => __('ui.vies_page.country_subtitle', ['country' => $pageCountry->display_name, 'code' => $pageCountry->iso_code]),
+        (bool) $pageCountry => __('ui.vies_page.not_in_vies_desc', ['country' => $pageCountry->display_name]),
         default => __('ui.vies_page.subtitle'),
     };
     $breadcrumbs = $pageCountry
-        ? [__('ui.vies_page.nav_title') => locale_path('/vat-number-validator'), $pageCountry->name => '']
+        ? [__('ui.vies_page.nav_title') => locale_path('/vat-number-validator'), $pageCountry->display_name => '']
         : [__('ui.vies_page.nav_title') => ''];
     $faqs = collect(range(1, 5))->map(fn (int $i) => ['q' => __("ui.vies_page.faq_q{$i}"), 'a' => __("ui.vies_page.faq_a{$i}")]);
     $prefixes = collect($this->countries)->mapWithKeys(fn (array $c) => [$c['prefix'] => $c['iso']])->put('GR', 'GR')->all();
@@ -29,8 +29,8 @@
 
 @section('seo')
     <x-seo-meta
-        :title="$pageCountry ? __('ui.vies_page.country_title', ['country' => $pageCountry->name]) : __('ui.vies_page.title')"
-        :description="$pageCountry ? __('ui.vies_page.country_description', ['country' => $pageCountry->name, 'code' => $pageCountry->iso_code]) : __('ui.vies_page.description')"
+        :title="$pageCountry ? __('ui.vies_page.country_title', ['country' => $pageCountry->display_name]) : __('ui.vies_page.title')"
+        :description="$pageCountry ? __('ui.vies_page.country_description', ['country' => $pageCountry->display_name, 'code' => $pageCountry->iso_code]) : __('ui.vies_page.description')"
         type="website"
     >
         <x-json-ld :data="[
@@ -83,10 +83,10 @@
                     <div class="flex items-start gap-3 border-b border-line bg-warning-soft px-5 py-4 text-sm sm:px-7" role="note">
                         <x-ui.icon name="info" class="mt-0.5 size-5 text-warning" />
                         <div>
-                            <p class="font-semibold text-ink">{{ __('ui.vies_page.not_in_vies_title', ['country' => $pageCountry->name]) }}</p>
+                            <p class="font-semibold text-ink">{{ __('ui.vies_page.not_in_vies_title', ['country' => $pageCountry->display_name]) }}</p>
                             @if($pageCountry->isCalculatorAvailable())
                                 <a href="{{ locale_path('/vat-calculator/'.$pageCountry->slug) }}" class="app-link mt-1 inline-flex items-center gap-1">
-                                    {{ __('ui.vies_page.country_calculator_link', ['country' => $pageCountry->name]) }}
+                                    {{ __('ui.vies_page.country_calculator_link', ['country' => $pageCountry->display_name]) }}
                                     <x-ui.icon name="arrow-right" class="size-3.5" />
                                 </a>
                             @endif
@@ -291,7 +291,7 @@
             <div class="min-w-0 space-y-8">
                 @if($pageCountry && $format)
                     <section class="app-surface p-5 sm:p-6" aria-labelledby="vat-number-format">
-                        <h2 id="vat-number-format" class="text-xl font-semibold text-ink">{{ __('ui.vies_page.format_heading', ['country' => $pageCountry->name]) }}</h2>
+                        <h2 id="vat-number-format" class="text-xl font-semibold text-ink">{{ __('ui.vies_page.format_heading', ['country' => $pageCountry->display_name]) }}</h2>
                         <dl class="mt-4 grid gap-4 sm:grid-cols-2">
                             <div class="rounded-control border border-line bg-surface-subtle p-4">
                                 <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.format_prefix') }}</dt>
@@ -314,15 +314,15 @@
 
                 <section class="app-surface p-5 sm:p-6" aria-labelledby="about-vies">
                     <h2 id="about-vies" class="text-xl font-semibold text-ink">
-                        {{ $inVies ? __('ui.vies_page.about_vat_country', ['country' => $pageCountry->name]) : __('ui.vies_page.what_is_vies') }}
+                        {{ $inVies ? __('ui.vies_page.about_vat_country', ['country' => $pageCountry->display_name]) : __('ui.vies_page.what_is_vies') }}
                     </h2>
                     <div class="app-prose mt-3 max-w-[72ch] text-sm leading-6 text-ink-muted">
                         @if($inVies)
-                            <p>{{ __('ui.vies_page.country_vies_p1', ['country' => $pageCountry->name, 'code' => $format['prefix'] ?? $pageCountry->iso_code]) }}</p>
+                            <p>{{ __('ui.vies_page.country_vies_p1', ['country' => $pageCountry->display_name, 'code' => $format['prefix'] ?? $pageCountry->iso_code]) }}</p>
                             <p>{!! __('ui.vies_page.country_vies_p2', [
-                                'country' => e($pageCountry->name),
+                                'country' => e($pageCountry->display_name),
                                 'rate' => e(Country::formatRate($pageCountry->standard_rate)),
-                                'calculator_link' => '<a href="'.e(locale_path('/vat-calculator/'.$pageCountry->slug)).'" class="app-link font-semibold">'.e(__('ui.vies_page.country_calculator_link', ['country' => $pageCountry->name])).'</a>',
+                                'calculator_link' => '<a href="'.e(locale_path('/vat-calculator/'.$pageCountry->slug)).'" class="app-link font-semibold">'.e(__('ui.vies_page.country_calculator_link', ['country' => $pageCountry->display_name])).'</a>',
                             ]) !!}</p>
                         @else
                             <p>{{ __('ui.vies_page.vies_p1') }}</p>
@@ -510,7 +510,7 @@
                             <a href="{{ locale_path('/vat-calculator'.($pageCountry ? '/'.$pageCountry->slug : '')) }}" class="-mx-2 flex items-start gap-3 rounded-control p-2 transition-colors hover:bg-surface-subtle">
                                 <span class="flex size-8 shrink-0 items-center justify-center rounded-control bg-action-soft text-action"><x-ui.icon name="calculator" class="size-4" /></span>
                                 <span class="min-w-0">
-                                    <span class="block text-sm font-semibold text-ink">{{ $pageCountry ? __('ui.vies_page.country_calculator_link', ['country' => $pageCountry->name]) : __('ui.nav.vat_calculator') }}</span>
+                                    <span class="block text-sm font-semibold text-ink">{{ $pageCountry ? __('ui.vies_page.country_calculator_link', ['country' => $pageCountry->display_name]) : __('ui.nav.vat_calculator') }}</span>
                                     <span class="block text-xs leading-5 text-ink-muted">{{ __('ui.palette.calculator_subtitle') }}</span>
                                 </span>
                             </a>

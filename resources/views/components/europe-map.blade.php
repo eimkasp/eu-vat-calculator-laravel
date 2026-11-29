@@ -8,7 +8,7 @@
     $data = collect($countries)->mapWithKeys(fn (Country $country) => [strtoupper((string) $country->iso_code) => [
         'code' => strtoupper((string) $country->iso_code),
         'iso' => strtolower((string) $country->iso_code),
-        'name' => $country->name,
+        'name' => $country->display_name,
         'rate' => Country::formatRate($country->standard_rate).'%',
         'reduced' => $country->formattedReducedRates(', '),
         'url' => locale_path('/vat-calculator/'.$country->slug),

@@ -109,7 +109,7 @@
                             <div class="flex items-center gap-3 border-b border-line pb-3">
                                 <x-ui.flag :iso="$country->iso_code" size="lg" />
                                 <div class="min-w-0">
-                                    <h4 class="font-display text-base font-medium text-ink">{{ $country->name }}</h4>
+                                    <h4 class="font-display text-base font-medium text-ink">{{ $country->display_name }}</h4>
                                     <p class="text-sm text-ink-muted">{{ __('ui.sitemap.standard_rate_label') }} <span class="tabular font-semibold text-ink">{{ \App\Support\Vat\Money::percent($country->standard_rate) }}</span></p>
                                 </div>
                             </div>
@@ -117,14 +117,14 @@
                                 <li>
                                     <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="inline-flex min-h-6 items-center gap-1.5 text-action hover:text-action-deep hover:underline">
                                         <x-ui.icon name="calculator" class="size-4 shrink-0 text-ink-quiet" />
-                                        {{ __('ui.sitemap.country_calculator', ['country' => $country->name]) }}
+                                        {{ __('ui.sitemap.country_calculator', ['country' => $country->display_name]) }}
                                     </a>
                                 </li>
                                 @if($country->is_eu_member && $country->vies_available)
                                     <li>
                                         <a href="{{ locale_path('/vat-number-validator/'.$country->slug) }}" class="inline-flex min-h-6 items-center gap-1.5 text-action hover:text-action-deep hover:underline">
                                             <x-ui.icon name="shield-check" class="size-4 shrink-0 text-ink-quiet" />
-                                            {{ __('ui.sitemap.validate_numbers', ['country' => $country->name]) }}
+                                            {{ __('ui.sitemap.validate_numbers', ['country' => $country->display_name]) }}
                                         </a>
                                     </li>
                                 @endif
@@ -132,7 +132,7 @@
                                     <li>
                                         <a href="{{ locale_path('/vat-rates/'.$country->slug.'/history') }}" class="inline-flex min-h-6 items-center gap-1.5 text-action hover:text-action-deep hover:underline">
                                             <x-ui.icon name="history" class="size-4 shrink-0 text-ink-quiet" />
-                                            {{ __('ui.sitemap.country_history', ['country' => $country->name]) }}
+                                            {{ __('ui.sitemap.country_history', ['country' => $country->display_name]) }}
                                         </a>
                                     </li>
                                 @endif

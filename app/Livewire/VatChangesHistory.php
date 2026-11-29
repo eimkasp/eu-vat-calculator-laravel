@@ -48,11 +48,13 @@ class VatChangesHistory extends Component
     #[Computed]
     public function countries(): array
     {
-        return Cache::remember('vat_changes_countries_v2', 3600, fn () => Country::query()
+        return Cache::remember('vat_changes_countries_v3_'.app()->getLocale(), 3600, fn () => Country::query()
             ->where('is_eu_member', true)
             ->orderBy('name')
             ->get(['name', 'slug', 'iso_code'])
-            ->map(fn (Country $country) => ['slug' => $country->slug, 'name' => $country->name, 'iso' => $country->iso_code])
+            ->map(fn (Country $country) => ['slug' => $country->slug, 'name' => $country->display_name, 'iso' => $country->iso_code])
+            ->sort(fn (array $a, array $b) => Country::compareNames($a['name'], $b['name']))
+            ->values()
             ->all());
     }
 
@@ -96,7 +98,7 @@ class VatChangesHistory extends Component
     #[Computed]
     public function stability(): array
     {
-        return Cache::remember('vat_change_stability_v2', 3600, fn () => Country::query()
+        return Cache::remember('vat_change_stability_v3_'.app()->getLocale(), 3600, fn () => Country::query()
             ->where('is_eu_member', true)
             ->withCount('vatRateChanges')
             ->withExists(['vatRates', 'vatRateChanges'])
@@ -104,7 +106,7 @@ class VatChangesHistory extends Component
             ->orderBy('name')
             ->get()
             ->map(fn (Country $country) => [
-                'name' => $country->name,
+                'name' => $country->display_name,
                 'slug' => $country->slug,
                 'iso' => $country->iso_code,
                 'changes' => (int) $country->vat_rate_changes_count,

@@ -20,7 +20,7 @@
                     'itemListElement' => $ranked->values()->map(fn (Country $country, int $index) => [
                         '@type' => 'ListItem',
                         'position' => $index + 1,
-                        'name' => $country->name.': '.Country::formatRate($country->standard_rate).'%',
+                        'name' => $country->display_name.': '.Country::formatRate($country->standard_rate).'%',
                         'url' => url(locale_path('/vat-calculator/'.$country->slug)),
                     ])->all(),
                 ],
@@ -73,7 +73,7 @@
                                     <td class="pl-5 sm:pl-6">
                                         <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="flex min-h-10 items-center gap-3 font-semibold text-ink hover:text-action">
                                             <x-ui.flag :iso="$country->iso_code" />
-                                            {{ $country->name }}
+                                            {{ $country->display_name }}
                                         </a>
                                     </td>
                                     <td>

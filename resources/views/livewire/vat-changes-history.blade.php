@@ -139,7 +139,7 @@
                                         <x-ui.flag :iso="$change->country?->iso_code" size="lg" class="h-5 w-[1.625rem]" />
                                         <div class="min-w-0">
                                             <p class="flex flex-wrap items-center gap-2">
-                                                <span class="truncate font-semibold text-ink">{{ $change->country?->name }}</span>
+                                                <span class="truncate font-semibold text-ink">{{ $change->country?->display_name }}</span>
                                                 @if($change->rate_type !== 'standard')
                                                     <span class="app-badge bg-surface-muted text-ink-muted">{{ __('ui.rate_type.'.$change->rate_type) }}</span>
                                                 @endif
@@ -171,7 +171,7 @@
                                         @else
                                             <span class="min-w-16"></span>
                                         @endif
-                                        <a href="{{ locale_path('/vat-calculator/'.$change->country?->slug) }}" class="app-button-ghost size-9 min-h-9 p-0" aria-label="{{ __('ui.history.view_calculator') }}: {{ $change->country?->name }}">
+                                        <a href="{{ locale_path('/vat-calculator/'.$change->country?->slug) }}" class="app-button-ghost size-9 min-h-9 p-0" aria-label="{{ __('ui.history.view_calculator') }}: {{ $change->country?->display_name }}">
                                             <x-ui.icon name="calculator" class="size-4" />
                                         </a>
                                     </div>

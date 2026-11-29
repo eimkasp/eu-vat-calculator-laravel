@@ -23,7 +23,7 @@ final class CountryFaq
         $remove = VatCalculation::removeVat(100, $rate);
         $multiplier = Country::formatNumber(1 + $rate / 100, 4);
         $reduced = $country->reducedRates() === [] ? null : implode(', ', array_map(fn (float $value) => Country::formatPercent($value), $country->reducedRates()));
-        $replace = ['country' => $country->name, 'rate' => $rateLabel];
+        $replace = ['country' => $country->display_name, 'rate' => $rateLabel];
 
         $faqs = [[
             'q' => __('ui.calculator.faq_rate_q', $replace),
