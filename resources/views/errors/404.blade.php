@@ -73,7 +73,7 @@
                         <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="group app-surface flex items-center gap-3 p-3.5 transition-colors hover:border-action/40">
                             <x-ui.flag :iso="$country->iso_code" size="lg" />
                             <span class="min-w-0">
-                                <span class="block truncate text-sm font-semibold text-ink group-hover:text-action">{{ $country->name }}</span>
+                                <span class="block truncate text-sm font-semibold text-ink group-hover:text-action">{{ $country->display_name }}</span>
                                 <span class="tabular block text-xs text-ink-muted">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</span>
                             </span>
                         </a>

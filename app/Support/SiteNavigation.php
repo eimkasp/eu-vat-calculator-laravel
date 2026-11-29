@@ -110,7 +110,7 @@ final class SiteNavigation
             ->filter(fn (array $pair) => $countries->has($pair[0]) && $countries->has($pair[1]))
             ->map(fn (array $pair) => [
                 'url' => locale_path('/compare/'.implode('-vs-', $pair).'-vat'),
-                'label' => __('ui.compare.pair', ['left' => $countries[$pair[0]]->name, 'right' => $countries[$pair[1]]->name]),
+                'label' => __('ui.compare.pair', ['left' => $countries[$pair[0]]->display_name, 'right' => $countries[$pair[1]]->display_name]),
                 'left' => $countries[$pair[0]],
                 'right' => $countries[$pair[1]],
             ])
@@ -140,7 +140,7 @@ final class SiteNavigation
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("site_palette_items_v5_{$locale}", 600, function () {
+        return Cache::remember("site_palette_items_v6_{$locale}", 600, function () {
             $countries = Country::calculatorAvailable()
                 ->orderByDesc('is_eu_member')
                 ->orderBy('name')
@@ -149,7 +149,7 @@ final class SiteNavigation
             $items = $countries
                 ->map(fn (Country $country) => [
                     'type' => 'country',
-                    'title' => $country->name,
+                    'title' => $country->display_name,
                     'subtitle' => __('ui.palette.country_subtitle', ['rate' => Country::formatRate($country->standard_rate)]),
                     'keywords' => self::countryKeywords($country),
                     'url' => locale_path('/vat-calculator/'.$country->slug),
@@ -167,7 +167,7 @@ final class SiteNavigation
                 if ($country->vies_available) {
                     $related[] = [
                         'type' => 'country-page',
-                        'title' => __('ui.vies_page.country_h1', ['country' => $country->name]),
+                        'title' => __('ui.vies_page.country_h1', ['country' => $country->display_name]),
                         'subtitle' => __('ui.nav.validator_desc'),
                         'keywords' => "{$names} vies vat number ".__('ui.nav.validator_short'),
                         'url' => locale_path('/vat-number-validator/'.$country->slug),
@@ -179,7 +179,7 @@ final class SiteNavigation
                 if ($country->hasVatHistory()) {
                     $related[] = [
                         'type' => 'country-page',
-                        'title' => __('ui.calculator.full_rate_history', ['country' => $country->name]),
+                        'title' => __('ui.calculator.full_rate_history', ['country' => $country->display_name]),
                         'subtitle' => __('ui.nav.history_desc'),
                         'keywords' => "{$names} history changes ".__('ui.nav.vat_history'),
                         'url' => locale_path('/vat-rates/'.$country->slug.'/history'),

@@ -327,6 +327,48 @@ class Country extends Model implements Auditable, Sitemapable
         return (string) $formatter->format((float) $value / 100);
     }
 
+    /**
+     * The country's name in the given language (the current one by default), from CLDR.
+     * English keeps the stored name, so English pages read as before; unknown codes fall back to it.
+     */
+    public function localizedName(?string $locale = null): string
+    {
+        $locale ??= app()->getLocale();
+        $name = (string) $this->name;
+
+        if ($locale === 'en' || ! class_exists(\Locale::class)) {
+            return $name;
+        }
+
+        $iso = strtoupper((string) $this->iso_code) === 'EL' ? 'GR' : strtoupper((string) $this->iso_code);
+
+        if (strlen($iso) !== 2) {
+            return $name;
+        }
+
+        $local = (string) \Locale::getDisplayRegion('-'.$iso, $locale);
+
+        // CLDR casing is kept as is: Irish and Maltese names start with a lower-case article mid-sentence.
+        return $local === '' || $local === $iso ? $name : $local;
+    }
+
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->localizedName();
+    }
+
+    /**
+     * Compare two names the way the current language sorts them (Č after C in Czech, Ö after O in German).
+     */
+    public static function compareNames(string $a, string $b, ?string $locale = null): int
+    {
+        static $collators = [];
+        $locale ??= app()->getLocale();
+        $collator = $collators[$locale] ??= (class_exists(\Collator::class) ? new \Collator($locale) : null);
+
+        return $collator ? (int) $collator->compare($a, $b) : strcmp($a, $b);
+    }
+
     public function getCurrencyDisplayAttribute(): string
     {
         return $this->currency_symbol ?: match ($this->currencyCode()) {

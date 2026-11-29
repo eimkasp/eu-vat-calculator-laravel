@@ -20,7 +20,7 @@
 <section data-country-reference aria-labelledby="country-reference-title" class="app-surface overflow-hidden">
     <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-line px-5 py-4 sm:px-6">
         <div>
-            <h2 id="country-reference-title" class="text-xl font-semibold text-ink">{{ __('ui.calculator.rates_and_formulas', ['country' => $country->name]) }}</h2>
+            <h2 id="country-reference-title" class="text-xl font-semibold text-ink">{{ __('ui.calculator.rates_and_formulas', ['country' => $country->display_name]) }}</h2>
         </div>
         <x-rate-freshness :updated="$country->updated_at" :eu="$country->is_eu_member" />
     </div>
@@ -70,7 +70,7 @@
             @if($historyUrl)
                 <a href="{{ $historyUrl }}" class="app-link mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">
                     <x-ui.icon name="history" class="size-4" />
-                    {{ __('ui.calculator.full_rate_history', ['country' => $country->name]) }}
+                    {{ __('ui.calculator.full_rate_history', ['country' => $country->display_name]) }}
                 </a>
             @endif
         </div>

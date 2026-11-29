@@ -79,7 +79,7 @@
                             aria-labelledby="country-label-{{ $id }} country-value-{{ $id }}"
                         >
                             <x-ui.flag :iso="$country->iso_code" :lazy="false" />
-                            <span id="country-value-{{ $id }}" class="min-w-0 flex-1 truncate font-medium">{{ $country->name }}</span>
+                            <span id="country-value-{{ $id }}" class="min-w-0 flex-1 truncate font-medium">{{ $country->display_name }}</span>
                             <span class="tabular text-sm font-semibold text-ink-muted">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</span>
                             <x-ui.icon name="chevron-down" class="pointer-events-none absolute right-3.5 bottom-4 size-4 text-ink-quiet" />
                         </button>
@@ -234,7 +234,7 @@
                         {{ __('ui.calculator.copy') }}
                     </button>
                 </div>
-                <p class="mt-2 text-sm text-ink-muted" x-text="summaryText()">{{ strtr($mode === 'include' ? __('ui.calculator.summary_remove') : __('ui.calculator.summary_add'), [':amount' => $money($calculation->input()), ':rate' => \App\Models\Country::formatRate($selectedRate).'%', ':country' => $country->name]) }}</p>
+                <p class="mt-2 text-sm text-ink-muted" x-text="summaryText()">{{ strtr($mode === 'include' ? __('ui.calculator.summary_remove') : __('ui.calculator.summary_add'), [':amount' => $money($calculation->input()), ':rate' => \App\Models\Country::formatRate($selectedRate).'%', ':country' => $country->display_name]) }}</p>
 
                 <dl class="mt-5 divide-y divide-line rounded-control border border-line bg-surface">
                     <div class="flex items-center justify-between px-4 py-3">

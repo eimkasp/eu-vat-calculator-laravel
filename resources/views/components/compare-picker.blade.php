@@ -30,7 +30,7 @@
                 @foreach($countries as $group => $members)
                     <optgroup label="{{ __('ui.calculator.groups.'.$group) }}">
                         @foreach($members as $country)
-                            <option value="{{ $country->slug }}" @selected(($selected[$index] ?? null) === $country->slug)>{{ $country->name }} ({{ \App\Models\Country::formatRate($country->standard_rate) }}%)</option>
+                            <option value="{{ $country->slug }}" @selected(($selected[$index] ?? null) === $country->slug)>{{ $country->display_name }} ({{ \App\Models\Country::formatRate($country->standard_rate) }}%)</option>
                         @endforeach
                     </optgroup>
                 @endforeach

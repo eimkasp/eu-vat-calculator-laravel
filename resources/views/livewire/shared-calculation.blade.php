@@ -10,7 +10,7 @@
     $adding = $mode === 'exclude';
     $rateText = Money::percent($rate);
     $inputText = $money($calculation->input());
-    $headline = __($adding ? 'ui.shared_calc.heading_add' : 'ui.shared_calc.heading_remove', ['amount' => $inputText, 'rate' => Country::formatRate($rate), 'country' => $countryModel->name]);
+    $headline = __($adding ? 'ui.shared_calc.heading_add' : 'ui.shared_calc.heading_remove', ['amount' => $inputText, 'rate' => Country::formatRate($rate), 'country' => $countryModel->display_name]);
     $shareUrl = url(SharedCalculation::calculationUrl($country, $amount, $rate, $mode));
     $calculatorUrl = locale_path('/vat-calculator/'.$countryModel->slug).'?'.http_build_query(['amount' => SharedCalculation::segment($amount), 'rate' => SharedCalculation::segment($rate), 'mode' => $mode]);
     $netShare = $calculation->gross > 0 ? round($calculation->net / $calculation->gross * 100, 1) : 100;
@@ -19,8 +19,8 @@
 
 @section('seo')
     <x-seo-meta
-        :title="__('ui.shared_calc.meta_title', ['mode' => __($adding ? 'ui.shared_calc.meta_add' : 'ui.shared_calc.meta_remove'), 'rate' => Country::formatRate($rate), 'amount' => $inputText, 'country' => $countryModel->name])"
-        :description="__('ui.shared_calc.meta_description', ['country' => $countryModel->name, 'mode' => mb_strtolower(__($adding ? 'ui.shared_calc.meta_add' : 'ui.shared_calc.meta_remove')), 'rate' => Country::formatRate($rate), 'amount' => $inputText, 'net' => $money($calculation->net), 'vat' => $money($calculation->vat), 'gross' => $money($calculation->gross)])"
+        :title="__('ui.shared_calc.meta_title', ['mode' => __($adding ? 'ui.shared_calc.meta_add' : 'ui.shared_calc.meta_remove'), 'rate' => Country::formatRate($rate), 'amount' => $inputText, 'country' => $countryModel->display_name])"
+        :description="__('ui.shared_calc.meta_description', ['country' => $countryModel->display_name, 'mode' => mb_strtolower(__($adding ? 'ui.shared_calc.meta_add' : 'ui.shared_calc.meta_remove')), 'rate' => Country::formatRate($rate), 'amount' => $inputText, 'net' => $money($calculation->net), 'vat' => $money($calculation->vat), 'gross' => $money($calculation->gross)])"
         :url="$this->indexable ? $shareUrl : app(SeoPolicy::class)->localizedUrl('/vat-calculator/'.$countryModel->slug, config('translation.default_language', 'en'))"
         :robots="$this->indexable ? null : 'noindex, follow'"
         type="website"
@@ -32,7 +32,7 @@
             'inLanguage' => app()->getLocale(),
             'dateModified' => $countryModel->updated_at?->toIso8601String(),
             'isPartOf' => ['@type' => 'WebSite', 'name' => __('ui.site_name'), 'url' => url(locale_path('/'))],
-            'about' => ['@type' => 'Country', 'name' => $countryModel->name],
+            'about' => ['@type' => 'Country', 'name' => $countryModel->display_name],
             'mainEntity' => [
                 '@type' => 'MonetaryAmount',
                 'name' => __('ui.calculator.total_incl_vat'),
@@ -49,7 +49,7 @@
         <div class="app-container relative pb-10 pt-6 sm:pb-14 sm:pt-8">
             <x-site-breadcrumbs :items="array_filter([
                 __('ui.calculator.breadcrumb_label') => locale_path('/vat-calculator'),
-                $countryModel->name => $calculatorAvailable ? locale_path('/vat-calculator/'.$countryModel->slug) : '',
+                $countryModel->display_name => $calculatorAvailable ? locale_path('/vat-calculator/'.$countryModel->slug) : '',
                 __('ui.shared_calc.breadcrumb', ['rate' => Country::formatRate($rate), 'amount' => $inputText]) => '',
             ], fn ($url, $label) => $label !== '', ARRAY_FILTER_USE_BOTH)" />
 
@@ -147,7 +147,7 @@
         <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="min-w-0 space-y-8">
                 <section class="app-surface overflow-hidden" aria-labelledby="other-amounts">
-                    <h2 id="other-amounts" class="border-b border-line px-5 py-4 text-lg font-semibold text-ink sm:px-6">{{ __('ui.shared_calc.same_country_other_amounts', ['country' => $countryModel->name]) }}</h2>
+                    <h2 id="other-amounts" class="border-b border-line px-5 py-4 text-lg font-semibold text-ink sm:px-6">{{ __('ui.shared_calc.same_country_other_amounts', ['country' => $countryModel->display_name]) }}</h2>
                     <div class="relative overflow-x-auto" tabindex="0" role="group" aria-labelledby="other-amounts">
                         <table class="app-table sm:min-w-[28rem]">
                             <thead>
@@ -197,7 +197,7 @@
                                             <td class="pl-5 sm:pl-6">
                                                 <a href="{{ SharedCalculation::calculationUrl($other->slug, $amount, $other->standard_rate, $mode) }}" class="flex items-center gap-2.5 font-semibold text-ink hover:text-action">
                                                     <x-ui.flag :iso="$other->iso_code" />
-                                                    {{ $other->name }}
+                                                    {{ $other->display_name }}
                                                 </a>
                                             </td>
                                             <td class="tabular text-right text-ink-muted">{{ Country::formatRate($other->standard_rate) }}%</td>
@@ -220,7 +220,7 @@
             <aside class="space-y-6">
                 @if(count($this->rateOptions) > 1)
                     <nav class="app-surface p-5" aria-labelledby="country-rates">
-                        <h2 id="country-rates" class="text-base font-semibold text-ink">{{ __('ui.shared_calc.all_rates_title', ['country' => $countryModel->name]) }}</h2>
+                        <h2 id="country-rates" class="text-base font-semibold text-ink">{{ __('ui.shared_calc.all_rates_title', ['country' => $countryModel->display_name]) }}</h2>
                         <ul class="mt-3 space-y-1.5">
                             @foreach($this->rateOptions as $option)
                                 @php($current = abs($option['rate'] - $rate) < 0.001)

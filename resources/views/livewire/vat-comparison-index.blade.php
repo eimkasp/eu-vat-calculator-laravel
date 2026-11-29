@@ -77,7 +77,7 @@
                                     @if($higher)
                                         <span class="inline-flex items-center gap-2">
                                             <x-ui.flag :iso="$higher->iso_code" size="xs" />
-                                            {{ __('ui.compare_index.higher', ['country' => $higher->name, 'points' => Country::formatRate(abs($difference))]) }}
+                                            {{ __('ui.compare_index.higher', ['country' => $higher->display_name, 'points' => Country::formatRate(abs($difference))]) }}
                                         </span>
                                     @else
                                         {{ __('ui.compare.same_rate') }}

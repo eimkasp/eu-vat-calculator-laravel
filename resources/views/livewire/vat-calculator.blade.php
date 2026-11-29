@@ -3,8 +3,12 @@
 @if($isCountryPage)
     @php
         $rateLabel = Country::formatRate($country->standard_rate);
-        $calcMetaTitle = __('ui.calculator.meta_title_country', ['country' => $country->name, 'rate' => $rateLabel]);
-        $calcMetaDesc = __('ui.calculator.meta_desc_country', ['country' => $country->name, 'rate' => $rateLabel]);
+        $calcMetaTitle = __('ui.calculator.meta_title_country', ['country' => $country->display_name, 'rate' => $rateLabel]);
+        // A long local country name (Обединеното кралство) can push the title past 60 characters: drop the rate then.
+        if (mb_strlen(\App\Support\Seo\MetaTitle::fit($calcMetaTitle, [__('ui.site_name')])) > 60) {
+            $calcMetaTitle = __('ui.calculator.country_heading', ['country' => $country->display_name]);
+        }
+        $calcMetaDesc = __('ui.calculator.meta_desc_country', ['country' => $country->display_name, 'rate' => $rateLabel]);
         $calcCanonical = app(\App\Support\Seo\SeoPolicy::class)->localizedUrl('/vat-calculator/'.$country->slug, app()->getLocale());
         $faqs = \App\Support\Vat\CountryFaq::for($country);
     @endphp
@@ -15,14 +19,14 @@
                 'itemListElement' => [
                     ['@type' => 'ListItem', 'position' => 1, 'name' => __('ui.calculator.schema_breadcrumb_home'), 'item' => url(locale_path('/'))],
                     ['@type' => 'ListItem', 'position' => 2, 'name' => __('ui.calculator.schema_breadcrumb_calculator'), 'item' => url(locale_path('/vat-calculator'))],
-                    ['@type' => 'ListItem', 'position' => 3, 'name' => $country->name, 'item' => $calcCanonical],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $country->display_name, 'item' => $calcCanonical],
                 ],
             ]" />
             <x-json-ld :data="[
                 '@type' => 'WebPage',
                 '@id' => $calcCanonical.'#webpage',
-                'name' => __('ui.calculator.schema_page_name', ['country' => $country->name]),
-                'description' => __('ui.calculator.schema_page_desc', ['country' => $country->name, 'rate' => $rateLabel]),
+                'name' => __('ui.calculator.schema_page_name', ['country' => $country->display_name]),
+                'description' => __('ui.calculator.schema_page_desc', ['country' => $country->display_name, 'rate' => $rateLabel]),
                 'url' => $calcCanonical,
                 'inLanguage' => app()->getLocale(),
                 'dateModified' => $country->updated_at?->toIso8601String(),
@@ -30,12 +34,12 @@
                 'mainEntity' => [
                     '@type' => 'WebApplication',
                     '@id' => $calcCanonical.'#calculator',
-                    'name' => __('ui.calculator.schema_app_name', ['country' => $country->name]),
+                    'name' => __('ui.calculator.schema_app_name', ['country' => $country->display_name]),
                     'applicationCategory' => 'FinanceApplication',
                     'operatingSystem' => 'All',
                     'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => $country->currencyCode()],
                     'featureList' => 'VAT calculation, Add VAT, Remove VAT, Multiple rate types',
-                    'about' => ['@type' => 'Country', 'name' => $country->name],
+                    'about' => ['@type' => 'Country', 'name' => $country->display_name],
                 ],
             ]" />
             <x-json-ld :data="[
@@ -87,7 +91,7 @@
             <div class="app-container relative pb-10 pt-6 sm:pb-14 sm:pt-8">
                 <x-calculator.country-header :country="$country" />
 
-                <div id="calculator" role="region" class="mt-6 scroll-mt-24 sm:mt-8" aria-label="{{ __('ui.calculator.country_heading', ['country' => $country->name]) }}">
+                <div id="calculator" role="region" class="mt-6 scroll-mt-24 sm:mt-8" aria-label="{{ __('ui.calculator.country_heading', ['country' => $country->display_name]) }}">
                     <livewire:hero-calculator :key="'hero-calc-'.$country->id" :initial-country="$country->slug" :initial-amount="$prefill['amount']" :initial-rate="$prefill['rate']" :initial-mode="$prefill['mode']" surface="country-image" />
                 </div>
             </div>
@@ -110,16 +114,16 @@
                                 ->keyBy('slug');
                         @endphp
                         <section aria-labelledby="country-guide-title" class="app-surface p-5 sm:p-6">
-                            <h2 id="country-guide-title" class="text-xl font-semibold text-ink">{{ __('ui.country_page.vat_guide_heading', ['country' => $country->name]) }}</h2>
+                            <h2 id="country-guide-title" class="text-xl font-semibold text-ink">{{ __('ui.country_page.vat_guide_heading', ['country' => $country->display_name]) }}</h2>
                             <p class="mt-3 max-w-[64ch] text-sm leading-6 text-ink-muted">
-                                {{ __('ui.country_page.vat_registration_text', ['country' => $country->name, 'rate' => Country::formatRate($country->standard_rate)]) }}
+                                {{ __('ui.country_page.vat_registration_text', ['country' => $country->display_name, 'rate' => Country::formatRate($country->standard_rate)]) }}
                             </p>
 
                             <div class="mt-5 flex flex-wrap gap-2.5">
                                 @if($country->vies_available)
                                     <a href="{{ locale_path('/vat-number-validator/'.$country->slug) }}" class="app-button-secondary w-full justify-start gap-1.5 px-3.5 sm:w-auto sm:px-5">
                                         <x-ui.icon name="shield-check" class="size-4" />
-                                        {{ __('ui.country_page.validate_vat_cta', ['country' => $country->name]) }}
+                                        {{ __('ui.country_page.validate_vat_cta', ['country' => $country->display_name]) }}
                                     </a>
                                 @endif
                                 @if($country->hasVatHistory())
@@ -141,7 +145,7 @@
                                         @if($other)
                                             <a class="app-chip" href="{{ locale_path('/compare/'.implode('-vs-', $comparisonPair).'-vat') }}">
                                                 <x-ui.flag :iso="$other->iso_code" size="xs" />
-                                                {{ __('ui.country_page.compare_with', ['country' => $other->name]) }}
+                                                {{ __('ui.country_page.compare_with', ['country' => $other->display_name]) }}
                                             </a>
                                         @endif
                                     @endforeach
@@ -155,7 +159,7 @@
                         </section>
                     @endif
 
-                    <x-faq-list :faqs="$faqs" :title="__('ui.calculator.faq_heading', ['country' => $country->name])" id="country-faq" />
+                    <x-faq-list :faqs="$faqs" :title="__('ui.calculator.faq_heading', ['country' => $country->display_name])" id="country-faq" />
                 </div>
 
                 <aside class="space-y-6">

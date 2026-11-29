@@ -9,8 +9,8 @@
     $canonical = app(SeoPolicy::class)->canonicalHost().locale_path(InternalLinkService::comparisonPath($slugs));
     $three = $countries->count() === 3;
     $names = $three
-        ? ['first' => $countries[0]->name, 'second' => $countries[1]->name, 'third' => $countries[2]->name]
-        : ['left' => $countries[0]->name, 'right' => $countries[1]->name];
+        ? ['first' => $countries[0]->display_name, 'second' => $countries[1]->display_name, 'third' => $countries[2]->display_name]
+        : ['left' => $countries[0]->display_name, 'right' => $countries[1]->display_name];
     $title = __($three ? 'ui.compare.title_three' : 'ui.compare.title', $names);
     $rates = $countries->map(fn (Country $country) => (float) $country->standard_rate);
     $highest = $rates->max();
@@ -43,7 +43,7 @@
             'name' => $title,
             'url' => $canonical,
             'inLanguage' => app()->getLocale(),
-            'about' => $countries->map(fn (Country $country) => ['@type' => 'Country', 'name' => $country->name])->all(),
+            'about' => $countries->map(fn (Country $country) => ['@type' => 'Country', 'name' => $country->display_name])->all(),
         ]" />
     </x-seo-meta>
 @endsection
@@ -68,7 +68,7 @@
                 <div class="app-surface flex items-center gap-5 p-5 sm:p-6">
                     <x-ui.flag :iso="$country->iso_code" size="xl" :lazy="false" />
                     <div class="min-w-0 flex-1">
-                        <h2 @class(['text-lg font-semibold text-ink', 'truncate' => ! $three, 'text-balance' => $three])>{{ $country->name }}</h2>
+                        <h2 @class(['text-lg font-semibold text-ink', 'truncate' => ! $three, 'text-balance' => $three])>{{ $country->display_name }}</h2>
                         <p class="text-sm text-ink-muted">{{ __('ui.compare.standard_rate') }}</p>
                     </div>
                     <div class="text-right">
@@ -105,7 +105,7 @@
                             <th scope="col" @class(['pl-5 sm:pl-6', 'w-28 sm:w-1/4 sticky left-0 z-[1]' => $three, 'w-1/3' => ! $three])>{{ __('ui.compare.measure') }}</th>
                             @foreach($countries as $country)
                                 <th scope="col" class="pr-5 sm:pr-6">
-                                    <span class="flex items-center gap-2 text-ink"><x-ui.flag :iso="$country->iso_code" />{{ $country->name }}</span>
+                                    <span class="flex items-center gap-2 text-ink"><x-ui.flag :iso="$country->iso_code" />{{ $country->display_name }}</span>
                                 </th>
                             @endforeach
                         </tr>
@@ -147,7 +147,7 @@
                     <div class="app-surface p-5 sm:p-6">
                         <div class="flex items-center gap-2.5">
                             <x-ui.flag :iso="$country->iso_code" />
-                            <h3 class="font-semibold text-ink">{{ $country->name }}</h3>
+                            <h3 class="font-semibold text-ink">{{ $country->display_name }}</h3>
                         </div>
                         <dl class="mt-4 grid grid-cols-3 gap-3 text-sm">
                             <div>

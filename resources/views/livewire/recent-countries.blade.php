@@ -6,7 +6,7 @@
                 @foreach($countries as $country)
                     <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="flex min-h-10 items-center gap-2 rounded-control px-2 transition-colors hover:bg-surface-subtle">
                         <x-ui.flag :iso="$country->iso_code" size="sm" />
-                        <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink">{{ $country->name }}</span>
+                        <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink">{{ $country->display_name }}</span>
                         <span class="tabular text-xs font-semibold text-ink-muted">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</span>
                     </a>
                 @endforeach

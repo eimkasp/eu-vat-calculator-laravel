@@ -107,7 +107,7 @@ final class EuropeMapSvg
             'data-iso="'.$iso.'"',
             'tabindex="0"',
             'role="button"',
-            'aria-label="'.e($country->name.', '.__('ui.rate_type.standard').' '.$rate.'%').'"',
+            'aria-label="'.e($country->display_name.', '.__('ui.rate_type.standard').' '.$rate.'%').'"',
         ]);
     }
 }

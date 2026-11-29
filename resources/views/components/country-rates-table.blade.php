@@ -30,7 +30,7 @@
                     <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.home_page.stat_lowest') }}</dt>
                     <dd class="tabular mt-1 flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
                         {{ Country::formatRate($stats['lowest']->standard_rate) }}%
-                        <x-ui.flag :iso="$stats['lowest']->iso_code" size="xs" :alt="$stats['lowest']->name" />
+                        <x-ui.flag :iso="$stats['lowest']->iso_code" size="xs" :alt="$stats['lowest']->display_name" />
                     </dd>
                 </div>
                 <div class="px-3 py-3 sm:px-4">
@@ -41,7 +41,7 @@
                     <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.home_page.stat_highest') }}</dt>
                     <dd class="tabular mt-1 flex items-center gap-1.5 font-display text-lg font-semibold text-ink">
                         {{ Country::formatRate($stats['highest']->standard_rate) }}%
-                        <x-ui.flag :iso="$stats['highest']->iso_code" size="xs" :alt="$stats['highest']->name" />
+                        <x-ui.flag :iso="$stats['highest']->iso_code" size="xs" :alt="$stats['highest']->display_name" />
                     </dd>
                 </div>
             </dl>
@@ -67,7 +67,7 @@
             <tbody x-effect="const value = needle; $el.querySelectorAll('tr').forEach((row) => (row.style.display = !value || row.dataset.search.includes(value) ? '' : 'none'))">
                 @foreach($countries as $country)
                     @php
-                        $haystack = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($country->name.' '.$country->native_name.' '.$country->iso_code));
+                        $haystack = \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($country->name.' '.$country->display_name.' '.$country->native_name.' '.$country->iso_code));
                         $matchesInitial = $search === '' || str_contains($haystack, \Illuminate\Support\Str::lower(\Illuminate\Support\Str::ascii($search)));
                     @endphp
                     <tr
@@ -79,7 +79,7 @@
                         <td class="py-1.5 pl-5 sm:pl-6">
                             <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="flex min-h-10 items-center gap-3 font-semibold text-ink group-hover:text-action">
                                 <x-ui.flag :iso="$country->iso_code" size="md" />
-                                <span class="truncate">{{ $country->name }}</span>
+                                <span class="truncate">{{ $country->display_name }}</span>
                             </a>
                             <div class="mb-1 flex flex-wrap items-center gap-1 pl-[2.125rem] sm:hidden">
                                 <span class="sr-only">{{ __('ui.home_page.th_reduced') }}:</span>
@@ -114,7 +114,7 @@
                             </div>
                         </td>
                         <td class="py-1.5 pr-5 text-right sm:pr-6">
-                            <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="inline-flex size-9 items-center justify-center rounded-control text-ink-quiet transition-colors hover:bg-action-soft hover:text-action" aria-label="{{ __('ui.home_page.calculate_for', ['country' => $country->name]) }}">
+                            <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="inline-flex size-9 items-center justify-center rounded-control text-ink-quiet transition-colors hover:bg-action-soft hover:text-action" aria-label="{{ __('ui.home_page.calculate_for', ['country' => $country->display_name]) }}">
                                 <x-ui.icon name="arrow-right" class="size-4" />
                             </a>
                         </td>
