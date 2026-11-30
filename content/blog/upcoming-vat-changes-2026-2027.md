@@ -1,136 +1,149 @@
 ---
 title: "Upcoming VAT changes in 2026 and 2027"
 slug: "upcoming-vat-changes-2026-2027"
-description: "A practical, source-backed guide to confirmed EU VAT changes in 2026 and 2027, including ViDA, national VAT rate updates, and e-commerce customs changes."
+description: "Every EU VAT change confirmed for 2027 from official sources: ViDA's first step, category rate changes, temporary rates that end and e-invoicing deadlines."
 published_at: "2026-06-10"
-updated_at: "2026-06-10"
+updated_at: "2026-11-30"
 author: "EU VAT Info"
 category: "VAT changes"
 tags:
   - "VAT rates"
   - "EU VAT"
   - "ViDA"
+  - "E-invoicing"
   - "E-commerce"
 sources:
   - title: "European Commission: VAT in the Digital Age"
     url: "https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en"
-  - title: "European Commission: ViDA 2026 Work Programme"
-    url: "https://taxation-customs.ec.europa.eu/news/vat-digital-age-2026-work-programme-available-2026-05-22_en"
-  - title: "European Commission: temporary EUR 3 duty on low-value imports"
-    url: "https://taxation-customs.ec.europa.eu/news/guidance-and-legal-text-temporary-flat-fee-low-value-imports-which-will-apply-until-1-july-2028-2026-06-08_en"
-  - title: "Finnish Tax Administration: reduced VAT rate lowered to 13.5%"
-    url: "https://www.vero.fi/en/About-us/newsroom/changes-in-taxation/plans-to-lower-the-14-percent-vat-rate-to-13.5-in-2026"
-  - title: "Government of Ireland: Budget 2026 statement"
-    url: "https://www.gov.ie/en/department-of-finance/speeches/statement-by-minister-donohoe-on-budget-2026/"
-  - title: "Netherlands Tax Administration: lodging VAT rate"
+  - title: "Irish Revenue: ViDA implementation timeline"
+    url: "https://www.revenue.ie/en/vat/vida-vat-modernisation/vida-implementation-timeline.aspx"
+  - title: "Directive (EU) 2025/516 (VAT in the Digital Age)"
+    url: "https://eur-lex.europa.eu/eli/dir/2025/516/oj"
+  - title: "European Commission: EUR 3 customs duty on low-value parcels"
+    url: "https://commission.europa.eu/news-and-media/news/ensuring-fairness-and-safety-eur3-customs-duty-low-value-parcels-2026-06-29_en"
+  - title: "European Commission: EU customs reform"
+    url: "https://taxation-customs.ec.europa.eu/customs/eu-customs-reform_en"
+  - title: "Czech Ministry of Finance: EET 2.0 and VAT on non-alcoholic drinks"
+    url: "https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/snemovna-prehlasovala-senat-a-stvrdila-zavedeni-ee-65151"
+  - title: "Hungarian Tax Authority (NAV): 5% VAT on new homes"
+    url: "https://nav.gov.hu/ado/afa/Ujabb_ket_evig_marad_az_ujepitesu_lakasok_5_szazalekos_afaja"
+  - title: "Croatian Official Gazette: NN 32/2026 (energy VAT rate)"
+    url: "https://narodne-novine.nn.hr/clanci/sluzbeni/2026_03_32_377.html"
+  - title: "Saeima of Latvia: VAT reduced for certain food products"
+    url: "https://www.saeima.lv/en/news/saeima-news/35340-vat-will-be-reduced-for-certain-food-products"
+  - title: "Swedish Riksdag: temporarily reduced VAT on food"
+    url: "https://www.riksdagen.se/en/news/articles/2026/feb/25/temporarily-reduced-vat-on-food_cmsd274f5ec-c794-4c1f-8eaf-7811a27dfcb5en/"
+  - title: "German Bundestag: Annual Tax Act 2026 (printed paper 21/8283)"
+    url: "https://dserver.bundestag.de/btd/21/082/2108283.pdf"
+  - title: "Government of Ireland: Budget 2027 tax policy changes"
+    url: "https://assets.gov.ie/static/documents/c6792805/Budget_2027_Tax_Policy_Changes_v2.pdf"
+  - title: "Polish Ministry of Finance: KSeF implementation stages"
+    url: "https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef"
+  - title: "Croatian Tax Administration: Fiscalisation 2.0 guide"
+    url: "https://porezna-uprava.gov.hr/hr/vodic-kroz-fiskalizaciju-2-0/8149"
+  - title: "French Ministry of the Economy: B2B e-invoicing reform"
+    url: "https://www.economie.gouv.fr/actualites/facturation-electronique-entre-entreprises-coup-denvoi-de-la-reforme"
+  - title: "Spanish Tax Agency: B2B e-invoicing"
+    url: "https://sede.agenciatributaria.gob.es/Sede/en_gb/todas-noticias/2026/octubre/7/solucion-publica-facturacion-electronica.html"
+  - title: "Finnish Tax Administration: changes to VAT rates"
+    url: "https://vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/rates-of-vat/the-changes-to-VAT-rates/"
+  - title: "Netherlands Tax Administration: VAT rate for lodging"
     url: "https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/berichten/nieuws/btw-logies"
-  - title: "Swedish Tax Agency: VAT rates and VAT exemption"
-    url: "https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/vatratesandvatexemption.4.676f4884175c97df419255d.html"
-  - title: "French BOFiP: waste service VAT rate harmonisation"
-    url: "https://bofip.impots.gouv.fr/bofip/15015-PGP.html/ACTU-2026-00063"
+  - title: "French BOFiP: VAT on waste services"
+    url: "https://bofip.impots.gouv.fr/bofip/14715-PGP.html"
+  - title: "Irish Revenue: VAT guidance notes, Finance Act 2025"
+    url: "https://www.revenue.ie/en/tax-professionals/documents/notes-for-guidance/vat/vat-guidance-notes-fa2025.pdf"
 ---
 
-This tracker summarises the confirmed VAT changes and VAT-adjacent EU compliance changes that businesses should watch in 2026 and 2027. It is focused on changes that are backed by official government or European Commission sources and have clear effective dates.
+This tracker lists the VAT changes in the 27 EU member states that take effect in 2027, and checks what happened to the changes announced for 2026. Every entry links to an official source: a government, a tax authority, a parliament, an official gazette or the European Commission. Changes that are only proposed are listed separately.
 
-Last fact check: **10 June 2026**.
+Last fact check: **30 November 2026**.
 
 ## Quick summary
 
-The biggest EU-wide VAT milestone in this period is **VAT in the Digital Age (ViDA)**. The package was adopted in 2025 and is being phased in through 2035. The first 2027 change is narrow but important: OSS and IOSS users will see legislative clarifications, and the OSS scope starts expanding for certain energy supplies.
+- **No EU country changes its standard rate in 2027**, and no headline reduced rate disappears. Every 2027 change is narrower: a category moves between rates, a temporary rate ends, or a compliance rule changes. The current rates for every country are on the [EU VAT rates table](/) and in the [VAT rate history](/vat-changes).
+- **ViDA's first step applies from 1 January 2027.** Gas, electricity, heating and cooling can be declared through the Union One Stop Shop, and businesses in the small enterprise scheme can no longer use the Import One Stop Shop.
+- **Temporary rates end:** Croatia's 5% on heating energy (31 March), Latvia's 12% pilot on staple foods (30 June) and Sweden's 6% on food (31 December 2027, so 12% applies again from 1 January 2028).
+- **E-invoicing deadlines** fall in Poland, Germany and Croatia on 1 January 2027, in France on 1 September 2027 and in Spain on 6 October 2027.
+- **All seven changes this tracker listed for 2026 took effect as planned.**
 
-At national level, the most visible confirmed 2026 VAT rate changes are in **Finland, Sweden, the Netherlands, France, and Ireland**. Some took effect earlier in 2026; Ireland's hospitality and hairdressing change is scheduled for 1 July 2026.
+## Confirmed changes in 2027
 
-E-commerce sellers should also prepare for a separate EU customs change from **1 July 2026**: a temporary **EUR 3 customs duty per item** on low-value imported consignments up to EUR 150. This is not a VAT rate change, but it affects landed cost, checkout communication, and import workflows for non-EU distance sales into the EU.
-
-## Confirmed timeline
-
-| Effective date | Jurisdiction | Change | Main businesses affected |
+| Effective date | Country | Change | Status |
 | --- | --- | --- | --- |
-| 1 January 2026 | Finland | Reduced VAT rate lowered from 14% to 13.5% for goods and services such as food, restaurant and catering services, books, pharmaceuticals, passenger transport, and accommodation. Public broadcasting moves to 13.5%. | Retailers, food businesses, publishers, hotels, transport providers, health and cultural sectors |
-| 1 January 2026 | Netherlands | VAT on short-stay lodging moves to the 21% rate. Separate facilities, such as breakfast or pool access, may still qualify for 9% when charged separately or allocated in an all-in price. | Hotels, holiday parks, pensions, travel platforms |
-| 1 March 2026 | France | VAT for household and similar waste collection and treatment services is harmonised at 5.5%. | Municipal service providers, waste operators, public-service contractors |
-| 1 April 2026 | Sweden | VAT on sales of food, including takeaway food without additional restaurant services, is reduced to 6%. Restaurant and cafe consumption remains at 12%. | Grocers, takeaway operators, food trucks, cafes, restaurants, voucher issuers |
-| 1 July 2026 | Ireland | VAT on food and catering services and hairdressing services is reduced from 13.5% to 9%. | Hospitality, catering, hot takeaway, hairdressing |
-| 1 July 2026 | EU customs / e-commerce | Temporary EUR 3 customs duty per item starts for low-value imported consignments up to EUR 150, replacing the duty exemption until 1 July 2028. | Non-EU sellers, marketplaces, IOSS users, customs declarants, logistics providers |
-| 1 November 2026 | EU customs / e-commerce | Product identifiers become mandatory for affected low-value import flows to improve customs traceability. | Marketplaces, sellers, customs brokers, logistics providers |
-| 1 January 2027 | EU VAT / ViDA | OSS and IOSS clarifications take effect; OSS begins expanding for certain B2C energy supplies such as gas, electricity, heating, cooling, and e-charging related supplies. | Cross-border B2C sellers, energy and e-charging suppliers, tax teams using OSS/IOSS |
+| 1 January 2027 | EU (ViDA) | The Union OSS opens to B2C supplies of gas, electricity, heating and cooling. The EUR 10,000 distance-sales threshold counts only goods dispatched from the supplier's own member state. Businesses using the small enterprise scheme can no longer use the IOSS. | Adopted EU law (Directive 2025/516), applied as each member state transposes it |
+| 1 January 2027 | Czech Republic | Non-alcoholic drinks served in catering move from 21% to 12%. | Adopted (Act 180/2026 Sb., part of the EET 2.0 law) |
+| 1 January 2027 | Germany | The Annual Tax Act 2026 transposes the ViDA step: energy supplies in the OSS, the new distance-sales threshold rule and no IOSS for small businesses. Rates do not change. | Passed by the Bundestag on 12 November 2026; the Bundesrat still has to consent |
+| 1 January 2027 | Hungary | The 5% rate on new homes ends and 27% applies. Projects with a final building permit by 31 December 2026 keep 5% until 31 December 2030. | Current law; a bill filed on 27 October 2026 would keep 5% without an end date |
+| 1 January 2027 | Ireland | Non-oral respiratory vaccines for livestock move from 23% to 9%. | Announced in Budget 2027; in the Finance (No. 2) Bill 2026, not yet enacted |
+| 31 March 2027 | Croatia | The temporary 5% rate on gas, district heating, firewood, pellets and briquettes ends, and 13% or 25% applies again unless the government extends it. | In law (NN 32/2026); the government may set the energy rate by decree |
+| 30 June 2027 | Latvia | The 12% pilot rate on bread, milk, fresh poultry and eggs ends, and 21% applies again unless it is extended. | Adopted by the Saeima in December 2025 |
+| 31 December 2027 | Sweden | The temporary 6% rate on food ends, and 12% applies again from 1 January 2028. Restaurant and cafe meals stay at 12% throughout. | Adopted |
+
+Most of these changes leave the country's list of rates as it is. Czechia already has a 12% rate, Latvia keeps 12% for other goods, and Croatia, Hungary and Sweden keep their 5% or 6% rates for other goods and services. What changes is which rate a product falls under, so check the tax codes in your till, shop or ERP for the affected categories.
 
 ## What changes in 2027 under ViDA?
 
-The 2027 ViDA step is not a broad VAT rate change. It is a compliance and registration change. The European Commission describes the 1 January 2027 phase as targeted clarifications for OSS and IOSS users, with the OSS further extended to include B2C supplies in the e-charging sector.
+The 2027 ViDA step is not a rate change. It is the first, small part of the VAT in the Digital Age package. The European Commission describes it as clarifications for OSS and IOSS users, and it extends the OSS to energy supplies until the wider changes of July 2028.
 
-For businesses, the practical takeaway is to review how cross-border B2C transactions are mapped to OSS, especially if you sell energy-related services or operate in sectors likely to be covered by later Single VAT Registration reforms.
+- **Energy in the OSS:** suppliers of gas, electricity, heating and cooling to consumers in other member states can declare that VAT in the Union OSS instead of registering in each country.
+- **Distance-sales threshold:** the EUR 10,000 threshold for intra-EU distance sales of goods counts only goods dispatched from the supplier's own member state.
+- **Small businesses:** a business using the small enterprise scheme can no longer register for the IOSS.
 
 The larger ViDA changes arrive later:
 
-- **1 July 2028:** platform economy deemed-supplier measures and major Single VAT Registration reforms begin, with some Member State timing flexibility for platform rules.
-- **1 July 2030:** cross-border B2B digital reporting requirements based on e-invoicing begin.
-- **1 January 2035:** Member States with domestic real-time digital reporting must align with the EU model.
+- **1 July 2028:** platform economy deemed-supplier rules and the main Single VAT Registration changes begin, with some member state flexibility for the platform rules.
+- **1 July 2030:** cross-border B2B digital reporting, based on e-invoicing, begins.
+- **1 January 2035:** member states with their own real-time digital reporting must align it with the EU model.
 
-## Country-by-country notes
+## E-invoicing and e-reporting deadlines in 2027
 
-### Finland: reduced rate moves to 13.5%
+| Date | Country | What starts |
+| --- | --- | --- |
+| 1 January 2027 | Poland | KSeF becomes mandatory for the smallest businesses (invoiced sales up to PLN 10,000 a month). Penalties apply in law, but the Ministry of Finance has said it will not impose them before 2028. |
+| 1 January 2027 | Germany | Businesses with a 2026 turnover above EUR 800,000 must issue e-invoices to other businesses; everyone else follows in 2028. |
+| 1 January 2027 | Croatia | Under Fiscalisation 2.0, businesses outside the VAT system must issue and fiscalise e-invoices, not only receive them. |
+| 1 September 2027 | France | Small and micro businesses must issue e-invoices and send e-reporting data. All businesses have had to receive e-invoices since 1 September 2026. |
+| 6 October 2027 | Spain | B2B e-invoicing with status reporting starts for companies with a turnover above EUR 8 million; everyone else follows on 6 October 2028. |
 
-Finland lowered the 14% reduced VAT rate to **13.5% from 1 January 2026**. The Finnish Tax Administration lists affected categories including groceries and food, restaurant and catering services, animal feed, physical exercise and cultural activities, books, pharmaceuticals, passenger transport, and accommodation.
+## What happened to the 2026 changes?
 
-This is a pricing, invoicing, and point-of-sale change. Businesses should check tax code mappings for advance payments and deliveries that cross the effective date, because the applicable VAT rate depends on the delivery or service performance date, not only the invoice date.
+All seven changes listed here in June 2026 took effect as planned.
 
-### Netherlands: lodging moves to 21%
+| Effective date | Country | Change | Outcome |
+| --- | --- | --- | --- |
+| 1 January 2026 | Finland | Reduced rate lowered from 14% to 13.5% | In force |
+| 1 January 2026 | Netherlands | Short-stay lodging moved from 9% to 21%; camping and separately charged facilities stay at 9% | In force |
+| 1 March 2026 | France | Household waste collection and treatment harmonised at 5.5% | In force |
+| 1 April 2026 | Sweden | Food lowered from 12% to 6%, until 31 December 2027 | In force |
+| 1 July 2026 | Ireland | Food and catering and hairdressing lowered from 13.5% to 9%, with no end date; hotel rooms stay at 13.5% | In force |
+| 1 July 2026 | EU customs | EUR 3 customs duty per item on low-value consignments up to EUR 150, until 1 July 2028 | In force |
+| 1 November 2026 | EU customs | Product identifiers mandatory for low-value import declarations | In force |
 
-From **1 January 2026**, the Netherlands applies the **21% VAT rate** to short-stay lodging. The Dutch Tax Administration states that separate facilities such as breakfast, swimming pool access, or attraction access can remain at the reduced **9%** rate where applicable.
+Other rate changes that took effect in 2026: Austria's 4.9% on basic foods from 1 July 2026, Lithuania's reduced rate rising from 9% to 12% and Germany's 7% on restaurant food from 1 January 2026.
 
-Hotels and travel platforms should pay close attention to bundled prices. If lodging and separate facilities are sold together for one price, the consideration must be split between the 21% and 9% elements using market values.
+## Proposed, not confirmed
 
-### Sweden: food sales reduced to 6%
+These have been announced or tabled but are not law yet. Treat them as a watchlist, not as dates to plan around.
 
-Sweden reduced VAT on food sales to **6% from 1 April 2026**. The Swedish Tax Agency says this includes takeaway food, while food and drinks consumed as a restaurant or cafe service remain at **12%**.
+- **France:** raising VAT on TV subscriptions from 10% to 20% was in the 2027 finance bill. The National Assembly struck it out, and the bill had not been adopted at the time of writing.
+- **Poland:** raising VAT on juice drinks to 23% from 1 January 2027 passed parliament but was vetoed by the President.
+- **Hungary:** a bill filed on 27 October 2026 would keep 5% on new homes without an end date.
+- **Netherlands:** balloon flights would move from 9% to 21% from 1 January 2028. The Tweede Kamer passed it on 13 November 2026, and the Eerste Kamer votes in December.
+- **Lithuania and Estonia:** bills to lower VAT on residential heating to 9% from 2027 have not progressed.
+- **Denmark:** a political agreement to cut VAT on food from 2028; the design is not settled.
+- **Luxembourg:** an 8% rate for new social rental housing was announced in July 2026 and still needs a law.
+- **Spain:** the government announced a further delay of the Verifactu billing software requirement to October 2028; until that is adopted, the 1 January 2027 date (1 July 2027 for the self-employed) stands.
 
-The boundary between food sales and restaurant services matters. Packaging or transport charged by the same seller can follow the food VAT rate, while separate transport services or optional single-use items may be taxed differently.
-
-### France: waste services harmonised at 5.5%
-
-France harmonised the VAT rate for household and similar waste collection and treatment services at **5.5%**, applying to chargeable events from **1 March 2026**. The change covers the main waste services and services that contribute to carrying them out.
-
-This is narrower than a general French VAT rate change, but it matters for public-service contracts, municipalities, waste operators, and invoices spanning March 2026.
-
-### Ireland: hospitality and hairdressing drop to 9%
-
-Ireland will reduce the VAT rate from **13.5% to 9%** for food and catering businesses and hairdressing services from **1 July 2026**. The Budget 2026 statement says the measure is intended to support service-sector businesses facing cost pressures.
-
-Operators should update tills, booking engines, menu pricing, and supplier/customer communications before the effective date. Businesses with deposits, vouchers, and events crossing 1 July should confirm the correct tax point treatment with Irish Revenue guidance.
-
-Ireland also extended the 9% VAT rate on gas and electricity bills to 31 December 2030, which is relevant for household energy costs but is not a new 2027 rate change.
-
-### EU e-commerce: low-value imports get a temporary duty
-
-From **1 July 2026**, the EU applies a temporary **EUR 3 customs duty per item** on low-value consignments up to EUR 150 imported from outside the EU. The measure applies until **1 July 2028**, when normal customs duties are expected to apply through the e-commerce customs data hub model.
-
-This is a customs duty, not VAT. It still belongs on a VAT watchlist because it changes the total import cost and interacts with IOSS, special arrangements, customs declarations, and marketplace checkout flows.
-
-The Commission also says product identifiers can be declared voluntarily from 1 July 2026 and become mandatory from **1 November 2026**.
+Reported but not yet checked against the official text: Cyprus extending its 0% rate on baby products, hygiene products and some fresh fruit and vegetables through 2027, Belgium raising its small business exemption ceiling from EUR 25,000 to EUR 26,000 on 1 January 2027, and Slovakia's domestic e-invoicing mandate from 1 January 2027, which a pending amendment may postpone.
 
 ## Practical checklist for businesses
 
-- Review product tax codes for every affected country and category.
-- Separate rate changes from tax point rules: delivery date, service performance date, deposits, and vouchers can decide which rate applies.
-- Audit bundled offers, especially Dutch lodging packages and Swedish food/restaurant combinations.
-- Update ecommerce checkout logic for low-value imports into the EU from non-EU countries.
-- Add monitoring for ViDA milestones, especially if you use OSS/IOSS or sell cross-border B2C.
-- Keep source links with each tax rule in your ERP or tax engine so future audits can trace why a rate changed.
+- Check the tax codes for the categories above: drinks in Czech restaurants, new homes in Hungary, heating fuels in Croatia and staple foods in Latvia and Sweden.
+- Tax point rules decide which rate applies: delivery date, service date, deposits and vouchers can put a sale on either side of a change.
+- If you supply energy to consumers in other member states, check whether the OSS from 1 January 2027 replaces your foreign registrations.
+- If you use the small enterprise scheme and sell imported goods to consumers, plan for losing access to the IOSS.
+- Put the e-invoicing dates for Poland, Germany, Croatia, France and Spain into your finance roadmap.
+- Keep the source with each tax rule in your ERP or tax engine, so an audit can trace why a rate changed.
 
-## What is not confirmed yet?
-
-Several EU VAT reforms are scheduled after 2027, especially platform economy deemed-supplier rules, Single VAT Registration changes, and digital reporting requirements. They are important, but they are not 2026 or 2027 rate changes.
-
-This page tracks confirmed official changes. Proposed national budget measures, draft laws, and unofficial consultancy summaries should be treated as watchlist items until the relevant government or EU legal text confirms the effective date and scope.
-
-## Official sources
-
-- [European Commission: VAT in the Digital Age](https://taxation-customs.ec.europa.eu/taxation/vat/vat-digital-age-vida_en)
-- [European Commission: VAT in the Digital Age 2026 Work Programme](https://taxation-customs.ec.europa.eu/news/vat-digital-age-2026-work-programme-available-2026-05-22_en)
-- [European Commission: temporary EUR 3 duty on low-value imports](https://taxation-customs.ec.europa.eu/news/guidance-and-legal-text-temporary-flat-fee-low-value-imports-which-will-apply-until-1-july-2028-2026-06-08_en)
-- [Finnish Tax Administration: 14% reduced VAT rate lowered to 13.5%](https://www.vero.fi/en/About-us/newsroom/changes-in-taxation/plans-to-lower-the-14-percent-vat-rate-to-13.5-in-2026)
-- [Government of Ireland: Budget 2026 statement](https://www.gov.ie/en/department-of-finance/speeches/statement-by-minister-donohoe-on-budget-2026/)
-- [Netherlands Tax Administration: VAT rate for lodging](https://www.belastingdienst.nl/wps/wcm/connect/bldcontentnl/berichten/nieuws/btw-logies)
-- [Swedish Tax Agency: VAT rates and exemption](https://www.skatteverket.se/servicelankar/otherlanguages/englishengelska/businessesandemployers/startingandrunningaswedishbusiness/declaringtaxesbusinesses/vat/vatratesandvatexemption.4.676f4884175c97df419255d.html)
-- [French BOFiP: waste service VAT rate harmonisation](https://bofip.impots.gouv.fr/bofip/15015-PGP.html/ACTU-2026-00063)
+To hear about a rate change when it is published, sign up for VAT change alerts on the [VAT rate history](/vat-changes) page.
