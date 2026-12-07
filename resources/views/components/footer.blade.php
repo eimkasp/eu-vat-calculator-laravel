@@ -14,12 +14,15 @@
         ],
         __('ui.footer.resources') => [
             [__('ui.nav.updates'), locale_path('/blog')],
+            [__('ui.footer.about'), locale_path('/about')],
+            [__('ui.footer.contact'), locale_path('/contact')],
+            [__('ui.footer.terms'), locale_path('/terms')],
+            [__('ui.footer.privacy'), locale_path('/privacy')],
             [__('ui.changelog.nav_label'), locale_path('/changelog')],
             [__('ui.footer.previous_version'), '/v2/'],
             [__('ui.footer.older_version'), '/v1/'],
             [__('ui.footer.sitemap'), locale_path('/sitemap')],
             [__('ui.footer.donate'), locale_path('/donate')],
-            [__('ui.footer.privacy'), locale_path('/privacy')],
         ],
         __('ui.footer.developers') => [
             [__('ui.nav.api'), locale_path('/vat-validation-api')],
@@ -84,7 +87,8 @@
 
         <div class="mt-12 flex flex-col gap-4 border-t border-line pt-6 text-sm text-ink-muted md:flex-row md:items-center md:justify-between">
             <div class="flex flex-col gap-2">
-                <p>&copy; {{ date('Y') }} {{ __('ui.site_name') }}. {{ __('ui.all_rights_reserved') }}</p>
+                <p>&copy; {{ date('Y') }} {{ __('ui.site_name') }} — UAB BusinessPress. {{ __('ui.all_rights_reserved') }}</p>
+                <p class="text-xs leading-5 text-ink-muted">{{ __('ui.footer.independence_note') }}</p>
                 <nav aria-labelledby="footer-partners" class="flex flex-wrap items-center gap-x-4">
                     <h2 id="footer-partners" class="font-display font-medium text-ink">{{ $partnerHeading }}</h2>
                     @foreach($partners as [$label, $url])

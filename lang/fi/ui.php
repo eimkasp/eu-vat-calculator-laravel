@@ -75,6 +75,10 @@ return array (
     'developers' => 'Kehittäjille',
     'mcp_server' => 'MCP-palvelin',
     'data_source_note' => 'Verokannat perustuvat Euroopan komission tietoihin, ja ne tarkistetaan viikoittain',
+        'about' => 'Tietoa meistä',
+        'contact' => 'Yhteystiedot',
+        'terms' => 'Käyttöehdot',
+        'independence_note' => 'Julkaisija UAB BusinessPress. Riippumaton tietopalvelu — ei ole sidoksissa Euroopan unioniin tai Euroopan komissioon.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'ALV-uutiset ja resurssit',
     'map_card_title' => 'Eurooppa yhdellä silmäyksellä',
     'map_card_text' => 'Katso kaikki yleiset ALV-kannat Euroopan interaktiivisella kartalla.',
+        'guide_heading' => 'Miten Euroopan unionin arvonlisäverokannat toimivat',
+        'guide_intro' => 'Arvonlisävero (ALV) kaikissa 27 EU-maassa perustuu EU:n arvonlisäverodirektiiviin, mutta kukin maa määrittää omat kansalliset verokantansa unionin vähimmäisrajojen puitteissa.',
+        'guide_rates_title' => 'Yleinen, alennettu ja erityinen verokanta',
+        'guide_rates_body' => 'Jokainen EU-maa soveltaa useimpiin tavaroihin ja palveluihin vähintään 15 %:n yleistä verokantaa — Luxemburgin 17 %:sta Unkarin 27 %:iin. Useimmissa maissa on myös yksi tai kaksi alennettua verokantaa (vähintään 5 %) esimerkiksi elintarvikkeille, kirjoille, henkilökuljetuksille ja lääkkeille sekä yksittäisissä maissa alle 5 %:n erityiskantoja tai vähintään 12 %:n välikantoja.',
+        'guide_formulas_title' => 'Arvonlisäveron tarkka lisääminen ja erottaminen',
+        'guide_formulas_body' => 'Lisätäksesi ALV:n verottomaan hintaan kerro se luvulla 1 + verokanta / 100. Erottaaksesi ALV:n verollisesta bruttosummasta jaa summa luvulla 1 + verokanta / 100 suoran prosenttivähennyksen sijaan.',
+        'guide_formulas_example' => 'Esimerkki 21 %:lla: 1 000 EUR veroton + 21 % ALV = 1 210 EUR verollinen. 21 % ALV:n erottaminen 1 000 EUR bruttosummasta: 1 000 / 1,21 = 826,45 EUR veroton ja 173,55 EUR ALV.',
+        'guide_crossborder_title' => 'Rajat ylittävä B2B- ja B2C-myynti',
+        'guide_crossborder_body' => 'EU:n sisäisissä B2B-palveluissa käännetty verovelvollisuus siirtää ALV-vastuun yleensä yritysasiakkaalle, kun ALV-numero on tarkistettu VIES-järjestelmästä. Rajat ylittävissä B2C-etämyynneissä ja digitaalisissa palveluissa yli 10 000 EUR vuotuisen rajan sovelletaan ostajamaan verokantaa OSS-järjestelmän kautta.',
+        'guide_sources_title' => 'Tietolähteet ja tarkistus',
+        'guide_sources_body' => 'EU VAT Info -sivuston verokannat perustuvat Euroopan komission TEDB-tietokantaan, Sinun Eurooppasi -portaaliin ja kansallisiin veroviranomaisiin; tiedot tarkistetaan viikoittain ja niitä ylläpitää itsenäisesti UAB BusinessPress.',
+        'guide_read_guides' => 'Lue EU:n ALV-oppaat',
+        'guide_validate_vat' => 'Tarkista EU:n ALV-numero',
+        'guide_about_data' => 'Tietoa aineistosta ja julkaisijasta',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Yleinen kanta muuttui :old %:sta :new %:iin :date.',
     'faq_number_q' => 'Miltä ALV-numero maasta :country näyttää?',
     'faq_number_a' => 'Maan :country ALV-numerot alkavat tunnuksella :prefix ja noudattavat muotoa :format, jossa 9 on numero, L kirjain ja X kirjain tai numero. Voit tarkistaa numeron EU:n VIES-rekisteristä ALV-numeron tarkistimella.',
+        'guide_add_title' => 'ALV:n lisääminen verottomaan summaan',
+        'guide_add_body' => 'Kerro veroton hinta luvulla (1 + verokanta / 100) saadaksesi verollisen loppusumman, tai luvulla (verokanta / 100) saadaksesi pelkän veron osuuden. Esimerkiksi 19 %:n ALV 500 EUR summaan on 95 EUR veroa ja 595 EUR yhteensä.',
+        'guide_remove_title' => 'ALV:n erottaminen verollisesta summasta',
+        'guide_remove_body' => 'Jaa verollinen summa luvulla (1 + verokanta / 100) saadaksesi verottoman hinnan ja vähennä se bruttosummasta veron määrän laskemiseksi. Prosentin vähentäminen suoraan bruttosummasta antaa väärän veroperusteen ja aiheuttaa täsmäytyseroja ilmoituksissa.',
+        'guide_which_rate_title' => 'Oikean maan ja verokannan valinta',
+        'guide_which_rate_body' => 'Kotimaan myyntiin sovelletaan yleensä myyjän maan verokantaa, kun taas B2C-digipalveluihin ja yli 10 000 EUR vuotuiseen etämyyntiin sovelletaan ostajan EU-maan verokantaa. Rajat ylittävät B2B-toimitukset voidaan usein laskuttaa nollaverokannalla tai käännetyllä verovelvollisuudella VIES-tarkistuksen jälkeen.',
   ),
   'trust' => 
   array (

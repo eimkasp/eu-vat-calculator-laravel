@@ -75,6 +75,10 @@ return array (
     'developers' => 'Kūrėjams',
     'mcp_server' => 'MCP serveris',
     'data_source_note' => 'Tarifai gaunami iš Europos Komisijos ir tikrinami kas savaitę',
+        'about' => 'Apie projektą',
+        'contact' => 'Kontaktai',
+        'terms' => 'Naudojimo sąlygos',
+        'independence_note' => 'Leidėjas UAB „BusinessPress“. Nepriklausomas žinynas — nesusijęs su Europos Sąjunga ar Europos Komisija.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'PVM naujienos ir ištekliai',
     'map_card_title' => 'Europa vienu žvilgsniu',
     'map_card_text' => 'Peržiūrėkite visus standartinius PVM tarifus interaktyviame Europos žemėlapyje.',
+        'guide_heading' => 'Kaip veikia PVM tarifai Europos Sąjungoje',
+        'guide_intro' => 'Pridėtinės vertės mokestis (PVM) 27 ES valstybėse narėse grindžiamas ES PVM direktyva, o kiekviena šalis nustato savo nacionalinius tarifus laikydamasi bendrų minimalių ribų.',
+        'guide_rates_title' => 'Standartinis, lengvatiniai ir specialieji tarifai',
+        'guide_rates_body' => 'Kiekviena ES valstybė narė daugumai prekių ir paslaugų taiko ne mažesnį kaip 15% standartinį PVM tarifą — nuo 17% Liuksemburge iki 27% Vengrijoje. Dauguma šalių taip pat turi vieną ar du lengvatinius tarifus (ne mažesnius kaip 5%) maistui, knygoms, keleivių vežimui ir vaistams, o kai kurios taiko itin sumažintus (iki 5%) ar pereinamuosius (nuo 12%) tarifus.',
+        'guide_formulas_title' => 'Tikslus PVM pridėjimas ir išskyrimas',
+        'guide_formulas_body' => 'Norėdami pridėti PVM prie sumos be PVM, dauginkite iš 1 + tarifas / 100. Norėdami išskirti PVM iš galutinės sumos su PVM, dalinkite iš 1 + tarifas / 100, o ne tiesiogiai atimkite procentą.',
+        'guide_formulas_example' => 'Pavyzdys taikant 21%: 1 000 EUR be PVM + 21% PVM = 1 210 EUR su PVM. Išskiriant 21% PVM iš 1 000 EUR su PVM: 1 000 / 1,21 = 826,45 EUR be PVM ir 173,55 EUR PVM.',
+        'guide_crossborder_title' => 'Tarpvalstybiniai B2B ir B2C sandoriai',
+        'guide_crossborder_body' => 'Teikiant tarpvalstybines B2B paslaugas ES, atvirkštinis apmokestinimas dažniausiai perkelia PVM prievolę verslo klientui, patikrinus jo PVM kodą VIES sistemoje. Tarpvalstybinei B2C nuotolinei prekybai ir skaitmeninėms paslaugoms viršijus 10 000 EUR metinę ribą taikomas pirkėjo šalies PVM per OSS sistemą.',
+        'guide_sources_title' => 'Duomenų šaltiniai ir tikrinimas',
+        'guide_sources_body' => 'EU VAT Info tarifai renkami iš Europos Komisijos TEDB duomenų bazės, portalo „Jūsų Europa“ ir nacionalinių mokesčių institucijų, tikrinami kas savaitę ir nepriklausomai prižiūrimi UAB „BusinessPress“.',
+        'guide_read_guides' => 'Skaityti ES PVM gidus',
+        'guide_validate_vat' => 'Tikrinti ES PVM kodą',
+        'guide_about_data' => 'Apie duomenis ir leidėją',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Standartinis tarifas pasikeitė iš :old % į :new % :date.',
     'faq_number_q' => 'Kaip atrodo PVM mokėtojo kodas iš šalies :country?',
     'faq_number_a' => 'Šalies :country PVM mokėtojų kodai prasideda :prefix ir atitinka formatą :format, kur 9 yra skaitmuo, L raidė, o X raidė arba skaitmuo. Kodą galite patikrinti ES VIES registre mūsų PVM kodo patikros įrankiu.',
+        'guide_add_title' => 'PVM pridėjimas prie sumos be PVM',
+        'guide_add_body' => 'Padauginkite sumą be PVM iš (1 + tarifas / 100), kad gautumėte sumą su PVM, arba iš (tarifas / 100), kad sužinotumėte tik PVM sumą. Pavyzdžiui, 19% PVM nuo 500 EUR sudaro 95 EUR PVM ir 595 EUR su PVM.',
+        'guide_remove_title' => 'PVM išskyrimas iš sumos su PVM',
+        'guide_remove_body' => 'Padalinkite sumą su PVM iš (1 + tarifas / 100), kad gautumėte apmokestinamąją vertę be PVM, ir atimkite ją iš sumos su PVM. Tiesioginis procento atėmimas iš galutinės sumos iškreipia bazę ir sukelia neatitikimų deklaracijose.',
+        'guide_which_rate_title' => 'Tinkamos šalies ir tarifo pasirinkimas',
+        'guide_which_rate_body' => 'Vidaus sandoriams paprastai taikomas pardavėjo šalies tarifas, o B2C skaitmeninėms paslaugoms ir nuotolinei prekybai virš 10 000 EUR per metus — pirkėjo šalies tarifas. Tarpvalstybiniams B2B sandoriams po VIES patikros dažnai taikomas 0% tarifas arba atvirkštinis PVM.',
   ),
   'trust' => 
   array (

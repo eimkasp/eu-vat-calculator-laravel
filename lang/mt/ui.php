@@ -75,6 +75,10 @@ return array (
     'developers' => 'Żviluppaturi',
     'mcp_server' => 'Server MCP',
     'data_source_note' => 'Rati mill-Kummissjoni Ewropea, ivverifikati kull ġimgħa',
+        'about' => 'Dwarna',
+        'contact' => 'Kuntatt',
+        'terms' => 'Termini ta’ użu',
+        'independence_note' => 'Ippubblikat minn UAB BusinessPress. Referenza indipendenti — mhijiex affiljata mal-Unjoni Ewropea jew mal-Kummissjoni Ewropea.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Aġġornamenti u riżorsi dwar il-VAT',
     'map_card_title' => 'L-Ewropa f\'ħarsa waħda',
     'map_card_text' => 'Ara r-rati standard kollha tal-VAT fuq mappa interattiva tal-Ewropa.',
+        'guide_heading' => 'Kif jaħdmu r-rati tal-VAT fl-Unjoni Ewropea',
+        'guide_intro' => 'It-Taxxa fuq il-Valur Miżjud (VAT) fis-27 Stat Membru tal-UE ssegwi d-Direttiva tal-VAT tal-UE, filwaqt li kull pajjiż jistabbilixxi r-rati nazzjonali tiegħu fi ħdan il-minimi tal-Unjoni.',
+        'guide_rates_title' => 'Rati standard, imnaqqsa u speċjali',
+        'guide_rates_body' => 'Kull Stat Membru japplika rata standard ta’ mill-inqas 15% fuq il-biċċa l-kbira tal-oġġetti u s-servizzi — minn 17% fil-Lussemburgu sa 27% fl-Ungerija. Il-biċċa l-kbira tal-pajjiżi jżommu wkoll rata waħda jew tnejn imnaqqsa (mill-inqas 5%) għall-ikel, kotba, trasport tal-passiġġieri u mediċini, kif ukoll rati super-imnaqqsa (taħt il-5%) jew rati ta’ parkeġġ (12% jew aktar) f’xi pajjiżi.',
+        'guide_formulas_title' => 'Kif iżżid u tnaqqas il-VAT b’mod preċiż',
+        'guide_formulas_body' => 'Biex iżżid il-VAT ma’ ammont nett, immultiplika b’1 + rata / 100. Biex tneħħi l-VAT minn total gross li jinkludi l-VAT, aqsam b’1 + rata / 100 minflok ma tnaqqas il-perċentwal direttament.',
+        'guide_formulas_example' => 'Eżempju b’21%: 1,000 EUR nett + 21% VAT = 1,210 EUR gross. Tneħħija ta’ 21% VAT minn 1,000 EUR gross: 1,000 / 1.21 = 826.45 EUR nett u 173.55 EUR VAT.',
+        'guide_crossborder_title' => 'Bejgħ transkonfinali B2B u B2C',
+        'guide_crossborder_body' => 'Għal servizzi transkonfinali B2B fl-UE, ir-reverse charge ġeneralment jittrasferixxi l-ħlas tal-VAT lill-klijent kummerċjali wara li tivverifika n-numru tal-VAT tiegħu fil-VIES. Għal bejgħ mill-bogħod B2C u servizzi diġitali ’l fuq mil-limitu ta’ 10,000 EUR fis-sena, tapplika l-VAT tal-pajjiż tal-klijent permezz tal-One Stop Shop (OSS).',
+        'guide_sources_title' => 'Sorsi tad-dejta u verifika',
+        'guide_sources_body' => 'Ir-rati fuq EU VAT Info ġejjin mid-database TEDB tal-Kummissjoni Ewropea, Your Europe u awtoritajiet tat-taxxa nazzjonali; jiġu kkontrollati kull ġimgħa u miżmuma b’mod indipendenti minn UAB BusinessPress.',
+        'guide_read_guides' => 'Aqra l-gwidi tal-VAT tal-UE',
+        'guide_validate_vat' => 'Ivverifika numru tal-VAT tal-UE',
+        'guide_about_data' => 'Dwar id-dejta u l-pubblikatur',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Ir-rata standard inbidlet minn :old% għal :new% fl-:date.',
     'faq_number_q' => 'Kif jidher numru tal-VAT minn :country?',
     'faq_number_a' => 'In-numri tal-VAT minn :country jibdew b\':prefix u jsegwu l-format :format, fejn 9 huwa ċifra, L ittra u X ittra jew ċifra. Tista\' tiċċekkja numru fir-reġistru VIES tal-UE bil-validatur tan-numri tal-VAT.',
+        'guide_add_title' => 'Żieda tal-VAT ma’ ammont nett',
+        'guide_add_body' => 'Immultiplika l-prezz nett b’(1 + rata / 100) għat-total gross, jew b’(rata / 100) għall-ammont tal-VAT biss. Pereżempju, 19% VAT fuq 500 EUR jagħti 95 EUR VAT u 595 EUR gross.',
+        'guide_remove_title' => 'Tneħħija tal-VAT minn ammont gross',
+        'guide_remove_body' => 'Aqsam l-ammont gross b’(1 + rata / 100) biex issib il-valur nett, imbagħad naqqsu mill-ammont gross biex issib il-VAT. It-tnaqqis dirett tal-perċentwal mill-gross inaqqas il-valur nett b’mod żbaljat.',
+        'guide_which_rate_title' => 'Għażla tal-pajjiż u r-rata t-tajba',
+        'guide_which_rate_body' => 'Provvisti domestiċi ġeneralment isegwu r-rata tal-pajjiż tal-bejjiegħ, filwaqt li servizzi diġitali u bejgħ mill-bogħod B2C ’l fuq minn 10,000 EUR fis-sena jsegwu r-rata tal-pajjiż tal-klijent. Provvisti transkonfinali B2B spiss jikkwalifikaw għal rata żero jew reverse charge wara konferma fil-VIES.',
   ),
   'trust' => 
   array (

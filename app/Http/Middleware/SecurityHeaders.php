@@ -77,17 +77,17 @@ class SecurityHeaders
 
     private function buildCsp(bool $embeddable = false): string
     {
-        // Google AdSense loads scripts, frames, images and beacons from Google's country domains
-        // (adservice.google.lt, …) and from advertisers' hosts, which no fixed list covers, so
-        // while AdSense is on these four directives allow any HTTPS source.
+        // Google AdSense and Google's GDPR CMP load scripts, styles, fonts, frames, images and beacons
+        // from Google's domains and advertisers' hosts, which no fixed list covers, so while AdSense is on
+        // these directives allow any HTTPS source.
         $ads = AdSense::loadsScript() ? ['https:'] : [];
 
         $directives = [
             "default-src 'self'",
             'script-src '.implode(' ', [...self::SCRIPT_SOURCES, ...$ads]),
-            'style-src '.implode(' ', self::STYLE_SOURCES),
+            'style-src '.implode(' ', [...self::STYLE_SOURCES, ...$ads]),
             'img-src '.implode(' ', [...self::IMG_SOURCES, ...$ads]),
-            "font-src 'self'",
+            'font-src '.implode(' ', ["'self'", ...$ads]),
             'connect-src '.implode(' ', [...self::CONNECT_SOURCES, ...$ads]),
             'frame-src '.implode(' ', ["'self'", ...$ads]), // The embed widget preview, and ad frames while AdSense is on
             "object-src 'none'",   // No Flash/plugins

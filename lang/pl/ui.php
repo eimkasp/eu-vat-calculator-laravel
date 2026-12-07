@@ -75,6 +75,10 @@ return array (
     'developers' => 'Dla programistów',
     'mcp_server' => 'Serwer MCP',
     'data_source_note' => 'Stawki pochodzą od Komisji Europejskiej i są weryfikowane co tydzień',
+        'about' => 'O serwisie',
+        'contact' => 'Kontakt',
+        'terms' => 'Warunki korzystania',
+        'independence_note' => 'Wydawca: UAB BusinessPress. Niezależne źródło informacji — serwis nie jest powiązany z Unią Europejską ani Komisją Europejską.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Aktualności i zasoby VAT',
     'map_card_title' => 'Europa na pierwszy rzut oka',
     'map_card_text' => 'Zobacz wszystkie standardowe stawki VAT na interaktywnej mapie Europy.',
+        'guide_heading' => 'Jak działają stawki VAT w Unii Europejskiej',
+        'guide_intro' => 'Podatek od wartości dodanej (VAT) w 27 państwach członkowskich UE podlega dyrektywie VAT UE, a każde państwo ustala własne stawki krajowe w ramach unijnych minimów.',
+        'guide_rates_title' => 'Stawki podstawowe, obniżone i szczególne',
+        'guide_rates_body' => 'Każde państwo członkowskie stosuje podstawową stawkę VAT co najmniej 15% na większość towarów i usług — od 17% w Luksemburgu do 27% na Węgrzech. Większość krajów stosuje też jedną lub dwie stawki obniżone (co najmniej 5%) m.in. na żywność, książki, transport pasażerski i leki, a wybrane kraje utrzymują stawki superobniżone (poniżej 5%) lub przejściowe (co najmniej 12%).',
+        'guide_formulas_title' => 'Dokładne doliczanie i wyodrębnianie VAT',
+        'guide_formulas_body' => 'Aby doliczyć VAT do kwoty netto, pomnóż przez 1 + stawka / 100. Aby wyliczyć VAT z kwoty brutto z podatkiem, podziel przez 1 + stawka / 100 zamiast odejmować procent bezpośrednio.',
+        'guide_formulas_example' => 'Przykład dla 21%: 1 000 EUR netto + 21% VAT = 1 210 EUR brutto. Wyodrębnienie 21% VAT z 1 000 EUR brutto: 1 000 / 1,21 = 826,45 EUR netto i 173,55 EUR VAT.',
+        'guide_crossborder_title' => 'Transgraniczna sprzedaż B2B i B2C',
+        'guide_crossborder_body' => 'W przypadku transgranicznych usług B2B w UE odwrotne obciążenie (reverse charge) zwykle przenosi rozliczenie VAT na nabywcę po potwierdzeniu numeru VAT w VIES. Dla sprzedaży wysyłkowej B2C i usług elektronicznych powyżej rocznego progu 10 000 EUR obowiązuje stawka kraju klienta rozliczana przez OSS.',
+        'guide_sources_title' => 'Źródła danych i weryfikacja',
+        'guide_sources_body' => 'Stawki w EU VAT Info pochodzą z bazy TEDB Komisji Europejskiej, portalu Twoja Europa i krajowych administracji skarbowych; są weryfikowane co tydzień i niezależnie prowadzone przez UAB BusinessPress.',
+        'guide_read_guides' => 'Czytaj poradniki VAT UE',
+        'guide_validate_vat' => 'Sprawdź numer VAT UE w VIES',
+        'guide_about_data' => 'O danych i wydawcy',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Stawka podstawowa zmieniła się z :old% na :new% w dniu :date.',
     'faq_number_q' => 'Jak wygląda numer VAT z kraju :country?',
     'faq_number_a' => 'Numery VAT z kraju :country zaczynają się od :prefix i mają format :format, gdzie 9 to cyfra, L to litera, a X to litera lub cyfra. Numer możesz sprawdzić w rejestrze VIES UE za pomocą naszego narzędzia do weryfikacji numerów VAT.',
+        'guide_add_title' => 'Doliczanie VAT do kwoty netto',
+        'guide_add_body' => 'Pomnóż cenę netto przez (1 + stawka / 100), aby uzyskać kwotę brutto, lub przez (stawka / 100), aby obliczyć sam podatek VAT. Na przykład 19% VAT od 500 EUR daje 95 EUR VAT i 595 EUR brutto.',
+        'guide_remove_title' => 'Wyodrębnianie VAT z kwoty brutto',
+        'guide_remove_body' => 'Podziel kwotę brutto przez (1 + stawka / 100), aby uzyskać wartość netto, a następnie odejmij ją od brutto, aby otrzymać kwotę VAT. Bezpośrednie odjęcie procentu od kwoty brutto zaniża podstawę opodatkowania i powoduje błędy w rozliczeniach.',
+        'guide_which_rate_title' => 'Wybór właściwego kraju i stawki',
+        'guide_which_rate_body' => 'Dostawy krajowe podlegają stawce kraju sprzedawcy, natomiast usługi cyfrowe B2C i sprzedaż na odległość powyżej 10 000 EUR rocznie podlegają stawce kraju nabywcy. Transakcje B2B wewnątrz UE często korzystają ze stawki 0% lub odwrotnego obciążenia po weryfikacji w VIES.',
   ),
   'trust' => 
   array (

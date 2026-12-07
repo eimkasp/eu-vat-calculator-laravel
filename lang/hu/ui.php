@@ -75,6 +75,10 @@ return array (
     'developers' => 'Fejlesztőknek',
     'mcp_server' => 'MCP szerver',
     'data_source_note' => 'A kulcsok az Európai Bizottságtól származnak, és hetente ellenőrizzük őket',
+        'about' => 'Rólunk',
+        'contact' => 'Kapcsolat',
+        'terms' => 'Felhasználási feltételek',
+        'independence_note' => 'Kiadja az UAB BusinessPress. Független tájékoztató — nem áll kapcsolatban az Európai Unióval vagy az Európai Bizottsággal.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'ÁFA-hírek és források',
     'map_card_title' => 'Európa egy pillantásra',
     'map_card_text' => 'Tekintse meg az összes általános ÁFA-kulcsot Európa interaktív térképén.',
+        'guide_heading' => 'Hogyan működnek az áfakulcsok az Európai Unióban',
+        'guide_intro' => 'Az általános forgalmi adó (áfa / VAT) az EU 27 tagállamában az uniós áfairányelven alapul, miközben minden ország saját kulcsokat határoz meg az uniós minimumokon belül.',
+        'guide_rates_title' => 'Általános, kedvezményes és különleges kulcsok',
+        'guide_rates_body' => 'Minden EU-tagállam legalább 15%-os általános áfakulcsot alkalmaz a legtöbb termékre és szolgáltatásra — a luxemburgi 17%-tól a magyarországi 27%-ig. A legtöbb ország egy vagy két kedvezményes kulcsot (legalább 5%) is alkalmaz élelmiszerekre, könyvekre, személyszállításra és gyógyszerekre, egyes országokban pedig szuperkedvezményes (5% alatti) vagy átmeneti (legalább 12%-os) kulcsok is léteznek.',
+        'guide_formulas_title' => 'Az áfa pontos felszámítása és visszaszámítása',
+        'guide_formulas_body' => 'Nettó összegre az áfa az 1 + kulcs / 100 szorzóval számítható rá. Áfás bruttó összegből az adót az 1 + kulcs / 100 értékkel való osztással kell kinyerni, nem a százalék közvetlen levonásával.',
+        'guide_formulas_example' => 'Példa 21%-os kulccsal: 1 000 EUR nettó + 21% áfa = 1 210 EUR bruttó. 21% áfa kiszámítása 1 000 EUR bruttóból: 1 000 / 1,21 = 826,45 EUR nettó és 173,55 EUR áfa.',
+        'guide_crossborder_title' => 'Határon átnyúló B2B és B2C értékesítések',
+        'guide_crossborder_body' => 'Unión belüli B2B szolgáltatásoknál a fordított adózás rendszerint az üzleti vevőre hárítja az áfafizetést, miután közösségi adószámát a VIES rendszerben ellenőrizték. A 10 000 EUR éves küszöböt meghaladó B2C távolsági értékesítéseknél és digitális szolgáltatásoknál a vevő országának kulcsa érvényes az OSS rendszeren keresztül.',
+        'guide_sources_title' => 'Adatforrások és ellenőrzés',
+        'guide_sources_body' => 'Az EU VAT Info adatai az Európai Bizottság TEDB adatbázisából, az Európa Önökért portálról és nemzeti adóhatóságoktól származnak; hetente ellenőrzöttek, és független üzemeltetőjük az UAB BusinessPress.',
+        'guide_read_guides' => 'EU áfa útmutatók olvasása',
+        'guide_validate_vat' => 'EU adószám ellenőrzése',
+        'guide_about_data' => 'Az adatokról és a kiadóról',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Az általános kulcs :old%-ról :new%-ra változott: :date.',
     'faq_number_q' => 'Hogyan néz ki egy közösségi adószám innen: :country?',
     'faq_number_a' => 'A(z) :country közösségi adószámai :prefix előtaggal kezdődnek, formátumuk :format, ahol 9 számjegy, L betű, X pedig betű vagy számjegy. Egy számot az EU VIES-nyilvántartásában ellenőrizhet az adószám-ellenőrzővel.',
+        'guide_add_title' => 'Áfa hozzáadása nettó összeghez',
+        'guide_add_body' => 'Szorozza meg a nettó árat (1 + kulcs / 100) értékkel a bruttó összeghez, vagy (kulcs / 100) értékkel magához az áfához. Például 500 EUR nettóra 19% áfa 95 EUR adót és 595 EUR bruttót ad.',
+        'guide_remove_title' => 'Áfa kiszámítása bruttó összegből',
+        'guide_remove_body' => 'Ossza el a bruttó összeget (1 + kulcs / 100) értékkel a nettó alap meghatározásához, majd vonja ki a bruttóból az áfa összegéért. A százalék közvetlen levonása torzítja a nettó alapot és eltéréseket okoz az áfabevallásban.',
+        'guide_which_rate_title' => 'A megfelelő ország és kulcs kiválasztása',
+        'guide_which_rate_body' => 'Belföldi ügyleteknél az eladó országának kulcsa irányadó, míg évi 10 000 EUR feletti B2C digitális szolgáltatásoknál és távolsági eladásoknál a vevő tagállamának kulcsa. Határon átnyúló B2B ügyleteknél VIES-ellenőrzés után gyakran adómentesség vagy fordított adózás alkalmazandó.',
   ),
   'trust' => 
   array (

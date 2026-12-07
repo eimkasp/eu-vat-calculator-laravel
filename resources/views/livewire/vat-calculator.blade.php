@@ -186,7 +186,7 @@
             </div>
         </section>
 
-        <div class="app-container py-10 sm:py-14">
+        <div class="app-container space-y-8 py-10 sm:py-14">
             <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
                 <section class="app-surface p-4 sm:p-6">
                     <x-europe-map :countries="\App\Models\Country::forMap()" />
@@ -195,6 +195,34 @@
                     <x-country-calculator-list />
                 </aside>
             </div>
+
+            <section class="app-surface app-deferred p-6 sm:p-8" aria-labelledby="calc-guide-heading">
+                <div class="max-w-3xl">
+                    <h2 id="calc-guide-heading" class="text-2xl font-semibold tracking-[-0.02em] text-ink">{{ __('ui.calculator.guide_heading') }}</h2>
+                    <p class="mt-2 max-w-[68ch] text-base leading-7 text-ink-muted">{{ __('ui.calculator.guide_intro') }}</p>
+                </div>
+
+                <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-semibold text-ink">{{ __('ui.calculator.guide_add_title') }}</h3>
+                        <p class="text-sm leading-6 text-ink-muted">{{ __('ui.calculator.guide_add_body') }}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-semibold text-ink">{{ __('ui.calculator.guide_remove_title') }}</h3>
+                        <p class="text-sm leading-6 text-ink-muted">{{ __('ui.calculator.guide_remove_body') }}</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h3 class="text-lg font-semibold text-ink">{{ __('ui.calculator.guide_which_rate_title') }}</h3>
+                        <p class="text-sm leading-6 text-ink-muted">{{ __('ui.calculator.guide_which_rate_body') }}</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-3 border-t border-line pt-6">
+                    <a href="{{ locale_path('/vat-guides/b2b-services') }}" class="app-button-secondary">{{ __('ui.home_page.guide_read_guides') }}</a>
+                    <a href="{{ locale_path('/vat-number-validator') }}" class="app-button-secondary">{{ __('ui.home_page.guide_validate_vat') }}</a>
+                    <a href="{{ locale_path('/compare') }}" class="app-button-secondary">{{ __('ui.nav.compare') }}</a>
+                </div>
+            </section>
         </div>
     @endif
 </div>

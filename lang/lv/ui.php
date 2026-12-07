@@ -75,6 +75,10 @@ return array (
     'developers' => 'Izstrādātājiem',
     'mcp_server' => 'MCP serveris',
     'data_source_note' => 'Likmes iegūtas no Eiropas Komisijas un tiek pārbaudītas katru nedēļu',
+        'about' => 'Par mums',
+        'contact' => 'Kontakti',
+        'terms' => 'Lietošanas noteikumi',
+        'independence_note' => 'Izdevējs UAB BusinessPress. Neatkarīgs uzziņu avots — nav saistīts ar Eiropas Savienību vai Eiropas Komisiju.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'PVN jaunumi un resursi',
     'map_card_title' => 'Eiropa vienā skatījumā',
     'map_card_text' => 'Apskatiet visas standarta PVN likmes interaktīvā Eiropas kartē.',
+        'guide_heading' => 'Kā darbojas PVN likmes Eiropas Savienībā',
+        'guide_intro' => 'Pievienotās vērtības nodoklis (PVN) visās 27 ES dalībvalstīs balstās uz ES PVN direktīvu, bet katra valsts nosaka savas likmes ES noteikto minimumu ietvaros.',
+        'guide_rates_title' => 'Standarta, samazinātās un īpašās likmes',
+        'guide_rates_body' => 'Katra ES dalībvalsts lielākajai daļai preču un pakalpojumu piemēro vismaz 15% standarta PVN likmi — no 17% Luksemburgā līdz 27% Ungārijā. Vairums valstu piemēro arī vienu vai divas samazinātās likmes (vismaz 5%) pārtikai, grāmatām, pasažieru pārvadājumiem un zālēm, kā arī īpaši samazinātās (zem 5%) vai pārejas likmes (vismaz 12%) atsevišķās valstīs.',
+        'guide_formulas_title' => 'Precīza PVN pieskaitīšana un atdalīšana',
+        'guide_formulas_body' => 'Lai pieskaitītu PVN neto summai, reiziniet ar 1 + likme / 100. Lai atdalītu PVN no bruto summas ar nodokli, daliet ar 1 + likme / 100, nevis atņemiet procentus tieši.',
+        'guide_formulas_example' => 'Piemērs ar 21%: 1 000 EUR neto + 21% PVN = 1 210 EUR bruto. 21% PVN atdalīšana no 1 000 EUR bruto: 1 000 / 1,21 = 826,45 EUR neto un 173,55 EUR PVN.',
+        'guide_crossborder_title' => 'Pārrobežu B2B un B2C darījumi',
+        'guide_crossborder_body' => 'Pārrobežu B2B pakalpojumiem ES reversā maksāšanas kārtība parasti pārnes PVN pienākumu uz biznesa klientu pēc viņa PVN numura pārbaudes VIES sistēmā. Pārrobežu B2C tālpārdošanai un digitālajiem pakalpojumiem virs 10 000 EUR gada sliekšņa piemēro pircēja valsts likmi, izmantojot OSS sistēmu.',
+        'guide_sources_title' => 'Datu avoti un pārbaude',
+        'guide_sources_body' => 'EU VAT Info likmes tiek iegūtas no Eiropas Komisijas TEDB datubāzes, portāla Jūsu Eiropa un valstu nodokļu administrācijām, pārbaudītas katru nedēļu un neatkarīgi uzturētas UAB BusinessPress.',
+        'guide_read_guides' => 'Lasīt ES PVN ceļvežus',
+        'guide_validate_vat' => 'Pārbaudīt ES PVN numuru',
+        'guide_about_data' => 'Par datiem un izdevēju',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Standarta likme mainījās no :old% uz :new% :date.',
     'faq_number_q' => 'Kā izskatās PVN numurs no valsts :country?',
     'faq_number_a' => 'Valsts :country PVN numuri sākas ar :prefix un atbilst formātam :format, kur 9 ir cipars, L burts un X burts vai cipars. Numuru varat pārbaudīt ES VIES reģistrā ar mūsu PVN numura pārbaudes rīku.',
+        'guide_add_title' => 'PVN pieskaitīšana neto summai',
+        'guide_add_body' => 'Reiziniet neto cenu ar (1 + likme / 100), lai iegūtu bruto kopsummu, vai ar (likme / 100), lai aprēķinātu tikai PVN. Piemēram, 19% PVN no 500 EUR dod 95 EUR PVN un 595 EUR bruto.',
+        'guide_remove_title' => 'PVN atdalīšana no bruto summas',
+        'guide_remove_body' => 'Daliet bruto summu ar (1 + likme / 100), lai atrastu neto cenu, un atņemiet to no bruto summas PVN noteikšanai. Tieša procenta atņemšana no bruto summas samazina neto bāzi nepareizi un rada kļūdas deklarācijās.',
+        'guide_which_rate_title' => 'Pareizās valsts un likmes izvēle',
+        'guide_which_rate_body' => 'Iekšzemes darījumos parasti piemēro pārdevēja valsts likmi, savukārt B2C digitālajiem pakalpojumiem un tālpārdošanai virs 10 000 EUR gadā — pircēja valsts likmi. Pārrobežu B2B piegādēm pēc VIES pārbaudes bieži piemēro 0% likmi vai reverso PVN.',
   ),
   'trust' => 
   array (

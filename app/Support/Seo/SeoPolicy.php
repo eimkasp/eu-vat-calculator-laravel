@@ -11,15 +11,18 @@ class SeoPolicy
      * and carry no hreflang, so they are not indexed as duplicates. Remove a route once its page is translated.
      */
     public const ENGLISH_BODY_ROUTES = [
+        'about',
         'blog.index',
         'brand',
         'blog.show',
         'changelog',
         'chrome-extension',
+        'contact',
         'donate',
         'entity-map',
         'privacy',
         'styleguide',
+        'terms',
         'vat-dataset',
         'vat-validation-api',
         'vat-changes.event',

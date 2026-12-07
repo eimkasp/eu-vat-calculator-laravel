@@ -75,6 +75,10 @@ return array (
     'developers' => 'Desarrolladores',
     'mcp_server' => 'Servidor MCP',
     'data_source_note' => 'Tipos procedentes de la Comisión Europea y verificados cada semana',
+        'about' => 'Acerca de',
+        'contact' => 'Contacto',
+        'terms' => 'Condiciones de uso',
+        'independence_note' => 'Publicado por UAB BusinessPress. Referencia independiente — no afiliada a la Unión Europea ni a la Comisión Europea.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novedades y recursos del IVA',
     'map_card_title' => 'Europa de un vistazo',
     'map_card_text' => 'Consulte todos los tipos de IVA estándar en un mapa interactivo de Europa.',
+        'guide_heading' => 'Cómo funcionan los tipos de IVA en la Unión Europea',
+        'guide_intro' => 'El Impuesto sobre el Valor Añadido (IVA) en los 27 Estados miembros de la UE sigue la Directiva del IVA, aunque cada país fija sus propios tipos nacionales dentro de los mínimos comunitarios.',
+        'guide_rates_title' => 'Tipos general, reducido y especiales',
+        'guide_rates_body' => 'Cada Estado miembro aplica un tipo general mínimo del 15 % a la mayoría de bienes y servicios, desde el 17 % en Luxemburgo hasta el 27 % en Hungría. La mayoría de países mantienen además uno o dos tipos reducidos (mínimo del 5 %) para productos básicos como alimentos, libros, transporte de viajeros y medicamentos, así como tipos superreducidos (inferiores al 5 %) o tipos transitorios (12 % o más) en determinados Estados.',
+        'guide_formulas_title' => 'Cómo añadir y extraer el IVA con precisión',
+        'guide_formulas_body' => 'Para añadir el IVA a una base imponible neta, multiplique por 1 + tipo / 100. Para extraer el IVA de un importe bruto con impuesto incluido, divida entre 1 + tipo / 100 en lugar de restar el porcentaje directamente.',
+        'guide_formulas_example' => 'Ejemplo al 21 %: 1.000 EUR netos + 21 % de IVA = 1.210 EUR brutos. Extraer el 21 % de 1.000 EUR brutos: 1.000 / 1,21 = 826,45 EUR netos y 173,55 EUR de IVA.',
+        'guide_crossborder_title' => 'Operaciones transfronterizas B2B y B2C',
+        'guide_crossborder_body' => 'En servicios transfronterizos B2B dentro de la UE, la inversión del sujeto pasivo suele trasladar la liquidación al cliente empresarial tras verificar su número de IVA en VIES. En ventas a distancia B2C y servicios digitales que superen el umbral anual de 10.000 EUR en la UE, se aplica el tipo del país del cliente mediante la Ventanilla Única (OSS).',
+        'guide_sources_title' => 'Fuentes de datos y verificación',
+        'guide_sources_body' => 'Los tipos de EU VAT Info proceden de la base de datos TEDB de la Comisión Europea, Tu Europa y las administraciones tributarias nacionales; se revisan semanalmente y los mantiene de forma independiente UAB BusinessPress.',
+        'guide_read_guides' => 'Leer guías de IVA de la UE',
+        'guide_validate_vat' => 'Verificar un número de IVA en VIES',
+        'guide_about_data' => 'Sobre los datos y el editor',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'El tipo general pasó del :old % al :new % el :date.',
     'faq_number_q' => '¿Cómo es un número de IVA de :country?',
     'faq_number_a' => 'Los números de IVA de :country empiezan por :prefix y siguen el formato :format, donde 9 es un dígito, L una letra y X una letra o un dígito. Puede comprobar un número en el registro VIES de la UE con el validador de números de IVA.',
+        'guide_add_title' => 'Añadir IVA a un importe neto',
+        'guide_add_body' => 'Multiplique el importe neto por (1 + tipo / 100) para obtener el total bruto o por (tipo / 100) para calcular solo el IVA. Por ejemplo, sumar un 19 % de IVA a 500 EUR da 95 EUR de IVA y 595 EUR brutos.',
+        'guide_remove_title' => 'Extraer IVA de un importe bruto',
+        'guide_remove_body' => 'Divida el importe bruto entre (1 + tipo / 100) para obtener la base neta y réstela del total bruto para conocer la cuota de IVA. Restar el porcentaje directamente del bruto infravalora la base imponible y genera descuadres en las declaraciones.',
+        'guide_which_rate_title' => 'Elegir el país y tipo correctos',
+        'guide_which_rate_body' => 'Las entregas nacionales suelen seguir el tipo del país del vendedor, mientras que los servicios digitales y ventas a distancia B2C por encima de 10.000 EUR anuales siguen el tipo del país del cliente. Las operaciones B2B intracomunitarias suelen tributar al 0 % o por inversión del sujeto pasivo tras verificar el NIF-IVA en VIES.',
   ),
   'trust' => 
   array (

@@ -75,6 +75,10 @@ return array (
     'developers' => 'Dezvoltatori',
     'mcp_server' => 'Server MCP',
     'data_source_note' => 'Cote preluate de la Comisia Europeană și verificate săptămânal',
+        'about' => 'Despre noi',
+        'contact' => 'Contact',
+        'terms' => 'Termeni de utilizare',
+        'independence_note' => 'Publicat de UAB BusinessPress. Referință independentă — fără afiliere cu Uniunea Europeană sau Comisia Europeană.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Noutăți și resurse TVA',
     'map_card_title' => 'Europa dintr-o privire',
     'map_card_text' => 'Vedeți toate cotele standard de TVA pe o hartă interactivă a Europei.',
+        'guide_heading' => 'Cum funcționează cotele de TVA în Uniunea Europeană',
+        'guide_intro' => 'Taxa pe valoarea adăugată (TVA) în cele 27 de state membre ale UE respectă Directiva TVA a UE, fiecare țară stabilindu-și cotele naționale în limitele minime ale Uniunii.',
+        'guide_rates_title' => 'Cote standard, reduse și speciale',
+        'guide_rates_body' => 'Fiecare stat membru aplică o cotă standard de cel puțin 15% majorității bunurilor și serviciilor — de la 17% în Luxemburg la 27% în Ungaria. Majoritatea țărilor au și una sau două cote reduse (cel puțin 5%) pentru produse esențiale precum alimente, cărți, transport de pasageri și medicamente, precum și cote super-reduse (sub 5%) sau cote intermediare (12% sau mai mult) în anumite state.',
+        'guide_formulas_title' => 'Adăugarea și extragerea exactă a TVA-ului',
+        'guide_formulas_body' => 'Pentru a adăuga TVA la o sumă netă, înmulțiți cu 1 + cota / 100. Pentru a extrage TVA-ul dintr-un total brut cu TVA inclus, împărțiți la 1 + cota / 100 în loc să scădeți procentul direct.',
+        'guide_formulas_example' => 'Exemplu la 21%: 1.000 EUR net + 21% TVA = 1.210 EUR brut. Extragerea TVA de 21% din 1.000 EUR brut: 1.000 / 1,21 = 826,45 EUR net și 173,55 EUR TVA.',
+        'guide_crossborder_title' => 'Vânzări transfrontaliere B2B și B2C',
+        'guide_crossborder_body' => 'Pentru serviciile B2B transfrontaliere în UE, taxarea inversă transferă de regulă obligația de plată către clientul persoană juridică după verificarea codului de TVA în VIES. Pentru vânzările la distanță B2C și serviciile digitale peste plafonul anual de 10.000 EUR se aplică cota țării clientului prin ghișeul unic (OSS).',
+        'guide_sources_title' => 'Surse de date și verificare',
+        'guide_sources_body' => 'Cotele de pe EU VAT Info provin din baza de date TEDB a Comisiei Europene, Europa Ta și autoritățile fiscale naționale, fiind verificate săptămânal și administrate independent de UAB BusinessPress.',
+        'guide_read_guides' => 'Citește ghidurile TVA UE',
+        'guide_validate_vat' => 'Verifică un cod de TVA UE',
+        'guide_about_data' => 'Despre date și editor',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Cota standard s-a schimbat de la :old% la :new% pe :date.',
     'faq_number_q' => 'Cum arată un cod de TVA din :country?',
     'faq_number_a' => 'Codurile de TVA din :country încep cu :prefix și au formatul :format, unde 9 este o cifră, L o literă, iar X o literă sau o cifră. Puteți verifica un cod în registrul VIES al UE cu instrumentul nostru de verificare.',
+        'guide_add_title' => 'Adăugarea TVA la o sumă netă',
+        'guide_add_body' => 'Înmulțiți prețul net cu (1 + cota / 100) pentru totalul brut sau cu (cota / 100) pentru a afla doar TVA-ul. De exemplu, 19% TVA la 500 EUR înseamnă 95 EUR TVA și 595 EUR brut.',
+        'guide_remove_title' => 'Extragerea TVA dintr-o sumă brută',
+        'guide_remove_body' => 'Împărțiți suma brută la (1 + cota / 100) pentru a obține baza netă, apoi scădeți-o din totalul brut pentru a afla TVA-ul. Scăderea directă a procentului din brut distorsionează baza impozabilă și generează diferențe în deconturi.',
+        'guide_which_rate_title' => 'Alegerea țării și a cotei corecte',
+        'guide_which_rate_body' => 'Livrările interne urmează cota țării vânzătorului, în timp ce serviciile digitale și vânzările la distanță B2C peste 10.000 EUR pe an urmează cota țării clientului. Tranzacțiile B2B intracomunitare beneficiază adesea de scutire sau taxare inversă după verificarea în VIES.',
   ),
   'trust' => 
   array (

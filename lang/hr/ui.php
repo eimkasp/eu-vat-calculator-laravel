@@ -75,6 +75,10 @@ return array (
     'developers' => 'Za programere',
     'mcp_server' => 'MCP poslužitelj',
     'data_source_note' => 'Stope potječu od Europske komisije i provjeravaju se svaki tjedan',
+        'about' => 'O nama',
+        'contact' => 'Kontakt',
+        'terms' => 'Uvjeti korištenja',
+        'independence_note' => 'Izdavač UAB BusinessPress. Neovisan vodič — nije povezan s Europskom unijom ni Europskom komisijom.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novosti i resursi o PDV-u',
     'map_card_title' => 'Europa na prvi pogled',
     'map_card_text' => 'Pogledajte sve standardne stope PDV-a na interaktivnoj karti Europe.',
+        'guide_heading' => 'Kako funkcioniraju stope PDV-a u Europskoj uniji',
+        'guide_intro' => 'Porez na dodanu vrijednost (PDV) u 27 država članica EU-a temelji se na Direktivi o PDV-u, dok svaka zemlja određuje vlastite nacionalne stope unutar zajedničkih minimalnih pragova.',
+        'guide_rates_title' => 'Opće, snižene i posebne stope',
+        'guide_rates_body' => 'Svaka država članica primjenjuje opću stopu PDV-a od najmanje 15% na većinu roba i usluga — od 17% u Luksemburgu do 27% u Mađarskoj. Većina zemalja ima i jednu ili dvije snižene stope (najmanje 5%) za osnovne potrepštine poput hrane, knjiga, putničkog prijevoza i lijekova, te super-snižene (ispod 5%) ili prijelazne stope (12% ili više) u pojedinim državama.',
+        'guide_formulas_title' => 'Točno dodavanje i izdvajanje PDV-a',
+        'guide_formulas_body' => 'Za dodavanje PDV-a neto iznosu pomnožite s 1 + stopa / 100. Za izdvajanje PDV-a iz bruto iznosa s uključenim porezom podijelite s 1 + stopa / 100 umjesto izravnog oduzimanja postotka.',
+        'guide_formulas_example' => 'Primjer za 21%: 1.000 EUR neto + 21% PDV = 1.210 EUR bruto. Izdvajanje 21% PDV-a iz 1.000 EUR bruto: 1.000 / 1,21 = 826,45 EUR neto i 173,55 EUR PDV-a.',
+        'guide_crossborder_title' => 'Prekogranična B2B i B2C prodaja',
+        'guide_crossborder_body' => 'Kod prekograničnih B2B usluga u EU-u prijenos porezne obveze obično prebacuje PDV na poslovnog kupca nakon provjere PDV broja u VIES-u. Kod prekogranične B2C prodaje na daljinu i digitalnih usluga iznad praga od 10.000 EUR godišnje primjenjuje se stopa zemlje kupca putem sustava OSS.',
+        'guide_sources_title' => 'Izvori podataka i provjera',
+        'guide_sources_body' => 'Stope na EU VAT Info preuzimaju se iz baze TEDB Europske komisije, portala Vaša Europa i nacionalnih poreznih uprava, provjeravaju se tjedno te ih neovisno održava UAB BusinessPress.',
+        'guide_read_guides' => 'Pročitajte vodiče za EU PDV',
+        'guide_validate_vat' => 'Provjerite EU PDV broj',
+        'guide_about_data' => 'O podacima i izdavaču',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Opća stopa promijenila se s :old % na :new % dana :date.',
     'faq_number_q' => 'Kako izgleda PDV broj iz zemlje :country?',
     'faq_number_a' => 'PDV brojevi iz zemlje :country počinju s :prefix i imaju oblik :format, gdje je 9 znamenka, L slovo, a X slovo ili znamenka. Broj možete provjeriti u registru VIES EU-a pomoću našeg alata za provjeru PDV brojeva.',
+        'guide_add_title' => 'Dodavanje PDV-a neto iznosu',
+        'guide_add_body' => 'Pomnožite neto cijenu s (1 + stopa / 100) za bruto ukupni iznos ili sa (stopa / 100) za sam iznos PDV-a. Primjerice, 19% PDV-a na 500 EUR iznosi 95 EUR PDV-a i 595 EUR bruto.',
+        'guide_remove_title' => 'Izdvajanje PDV-a iz bruto iznosa',
+        'guide_remove_body' => 'Podijelite bruto iznos s (1 + stopa / 100) kako biste dobili neto osnovicu, a zatim je oduzmite od bruto iznosa za izračun PDV-a. Izravno oduzimanje postotka umanjuje poreznu osnovicu i uzrokuje greške u poreznim prijavama.',
+        'guide_which_rate_title' => 'Odabir prave zemlje i stope',
+        'guide_which_rate_body' => 'Domaće isporuke slijede stopu zemlje prodavatelja, dok B2C digitalne usluge i prodaja na daljinu iznad 10.000 EUR godišnje slijede stopu zemlje kupca. Prekogranične B2B isporuke često podliježu nultoj stopi ili prijenosu porezne obveze nakon VIES provjere.',
   ),
   'trust' => 
   array (
