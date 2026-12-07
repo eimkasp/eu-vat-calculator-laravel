@@ -41,8 +41,16 @@ struct EUVATInfoApp: App {
     }
 }
 
+/// The tabs in the order they appear. The app opens on the calculator: most people come for a total.
+/// The comparison is a view of the rates, so it opens inside the Countries tab rather than as a tab of its own.
 enum AppTab: Hashable {
-    case rates, calculator, validator, compare, history
+    case calculator, rates, validator, history
+}
+
+/// The screens the Countries tab can push: a country, or the comparison.
+enum RatesRoute: Hashable {
+    case country(String)
+    case compare
 }
 
 /// Which tab is showing and what each stack has open. Country screens are identified by ISO code,
@@ -50,10 +58,21 @@ enum AppTab: Hashable {
 @MainActor
 @Observable
 final class AppRouter {
-    var tab: AppTab = .rates
-    var ratesPath: [String] = []
-    var comparePath: [String] = []
+    var tab: AppTab = .calculator
+    var ratesPath: [RatesRoute] = []
     var historyPath: [String] = []
+
+    /// Shows the comparison in the Countries tab, on top of whatever the tab has open there.
+    func openComparison() {
+        if tab == .rates {
+            if ratesPath.last != .compare {
+                ratesPath.append(.compare)
+            }
+        } else {
+            ratesPath = [.compare]
+            tab = .rates
+        }
+    }
 }
 
 struct RootView: View {
@@ -65,21 +84,17 @@ struct RootView: View {
         @Bindable var router = router
 
         TabView(selection: $router.tab) {
-            RatesView()
-                .tabItem { Label(L10n.countries, systemImage: "percent") }
-                .tag(AppTab.rates)
-
             CalculatorView()
                 .tabItem { Label(L10n.bottomNavCalculator, systemImage: "plus.forwardslash.minus") }
                 .tag(AppTab.calculator)
 
+            RatesView()
+                .tabItem { Label(L10n.countries, systemImage: "globe.europe.africa") }
+                .tag(AppTab.rates)
+
             ValidatorView()
                 .tabItem { Label(L10n.bottomNavValidator, systemImage: "checkmark.seal") }
                 .tag(AppTab.validator)
-
-            CompareView()
-                .tabItem { Label(L10n.compareIndexSubmit, systemImage: "rectangle.split.2x1") }
-                .tag(AppTab.compare)
 
             HistoryView()
                 .tabItem { Label(L10n.bottomNavHistory, systemImage: "clock.arrow.circlepath") }
@@ -95,9 +110,14 @@ struct RootView: View {
 
     /// Opens the tool a Home Screen shortcut asked for.
     private func openRequestedTab() {
-        guard let tab = quickActions.requested else { return }
+        guard let destination = quickActions.requested else { return }
 
-        router.tab = tab
+        switch destination {
+        case .rates: router.tab = .rates
+        case .validator: router.tab = .validator
+        case .compare: router.openComparison()
+        }
+
         quickActions.requested = nil
     }
 }

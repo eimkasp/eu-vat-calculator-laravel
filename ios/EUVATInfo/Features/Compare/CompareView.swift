@@ -85,38 +85,35 @@ struct CompareView: View {
     @State private var picking: Picking?
 
     var body: some View {
-        @Bindable var router = router
         let countries = model.countries(in: store)
 
-        NavigationStack(path: $router.comparePath) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    StaleDataNotice()
-                    chooser(countries)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
+                StaleDataNotice()
+                chooser(countries)
 
-                    if countries.count >= 2 {
-                        table(countries)
-                        FreshnessLine(updated: store.fetchedAt, isEU: countries.allSatisfy(\.isEUMember))
+                if countries.count >= 2 {
+                    table(countries)
+                    FreshnessLine(updated: store.fetchedAt, isEU: countries.allSatisfy(\.isEUMember))
 
-                        Text(L10n.compareDisclaimer)
-                            .font(.footnote)
-                            .foregroundStyle(Palette.inkMuted)
-                    } else {
-                        Notice(tone: .neutral, title: L10n.compareIndexError)
-                    }
+                    Text(L10n.compareDisclaimer)
+                        .font(.footnote)
+                        .foregroundStyle(Palette.inkMuted)
+                } else {
+                    Notice(tone: .neutral, title: L10n.compareIndexError)
                 }
-                .padding(.vertical, 16)
-                .contentColumn()
             }
-            .workspaceBackground()
-            .navigationTitle(L10n.navCompare)
-            .navigationDestination(for: String.self) { CountryView(iso: $0) }
-            .sheet(item: $picking) { picking in
-                CountryPicker(title: L10n.compareIndexChoose, countries: store.countries, disabled: Set(countries.map(\.isoCode))) { country in
-                    switch picking {
-                    case .add: model.add(country.isoCode, in: store)
-                    case let .replace(old): model.replace(old, with: country.isoCode, in: store)
-                    }
+            .padding(.vertical, 16)
+            .contentColumn()
+        }
+        .workspaceBackground()
+        .navigationTitle(L10n.navCompare)
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $picking) { picking in
+            CountryPicker(title: L10n.compareIndexChoose, countries: store.countries, disabled: Set(countries.map(\.isoCode))) { country in
+                switch picking {
+                case .add: model.add(country.isoCode, in: store)
+                case let .replace(old): model.replace(old, with: country.isoCode, in: store)
                 }
             }
         }
@@ -124,10 +121,6 @@ struct CompareView: View {
 
     private func chooser(_ countries: [Country]) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(L10n.compareIndexPickerHeading)
-                .font(.label)
-                .foregroundStyle(Palette.inkMuted)
-
             ForEach(countries) { country in
                 HStack(spacing: 8) {
                     CountryKey(country: country) { picking = .replace(country.isoCode) }
@@ -166,7 +159,7 @@ struct CompareView: View {
         return VStack(alignment: .leading, spacing: 0) {
             columns(countries) { country in
                 Button {
-                    router.comparePath.append(country.isoCode)
+                    router.ratesPath.append(.country(country.isoCode))
                 } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         FlagView(iso: country.isoCode, height: 20)

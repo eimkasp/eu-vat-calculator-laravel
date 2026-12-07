@@ -26,7 +26,6 @@ const KEYS = [
     'site_name' => [],
     'countries' => [],
     'country' => [],
-    'search' => [],
     'close' => [],
     'filters' => [],
     'no_results' => [],
@@ -61,10 +60,6 @@ const KEYS = [
     'country_page.key_information' => [],
     'country_page.country_code' => [],
     'country_page.currency' => [],
-    'country_page.eu_member' => [],
-    'country_page.yes' => [],
-    'country_page.no' => [],
-    'country_page.vies_validation' => [],
     'country_page.available' => [],
     'country_page.not_available' => [],
     'country_page.vat_calculator' => [],
@@ -79,7 +74,6 @@ const KEYS = [
     'country_page.vat_validator' => [],
     'calculator.th_amount' => [],
     'calculator.th_add_vat' => ['rate'],
-    'calculator.th_remove_vat' => ['rate'],
 
     // Calculator
     'calculator.title' => [],
@@ -107,8 +101,6 @@ const KEYS = [
     'calculator.copy_result' => [],
     'calculator.copied' => [],
     'calculator.clear_all' => [],
-    'calculator.formula_add' => ['multiplier'],
-    'calculator.formula_remove' => ['multiplier'],
     'calculator.quick_amounts' => [],
     'calculator.recent_calculations' => [],
 
@@ -148,7 +140,6 @@ const KEYS = [
 
     // Comparison
     'nav.compare' => [],
-    'compare_index.picker_heading' => [],
     'compare_index.choose' => [],
     'compare_index.error' => [],
     'compare.reduced_rates' => [],
@@ -165,11 +156,8 @@ const KEYS = [
 
     // History
     'nav.vat_history' => [],
-    'history.all_countries' => [],
     'history.direction' => [],
     'history.all_directions' => [],
-    'history.increases' => [],
-    'history.decreases' => [],
     'history.changed_on' => ['date'],
     'history.effective_from' => ['date'],
     'history.upcoming_badge' => [],

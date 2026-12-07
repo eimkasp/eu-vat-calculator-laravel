@@ -13,6 +13,8 @@ struct CalculatorView: View {
     @FocusState private var focus: Field?
     @ScaledMetric(relativeTo: .largeTitle) private var heroSize: CGFloat = 44
 
+    @State private var showingAbout = false
+
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
@@ -59,6 +61,25 @@ struct CalculatorView: View {
             .scrollDismissesKeyboard(.interactively)
             .workspaceBackground()
             .navigationTitle(L10n.calculatorTitle)
+            .toolbar {
+                // The app opens here, so this is where it says where the figures come from.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        showingAbout = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                    }
+                    .accessibilityLabel(L10n.sitemapAboutTitle)
+                }
+            }
+            .sheet(isPresented: $showingAbout) { AboutView() }
+            .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { note in
+                // Tapping a figure selects it, so typing replaces it instead of adding to it. Only the calculator's
+                // fields use the number pad.
+                guard let field = note.object as? UITextField, field.keyboardType == .decimalPad else { return }
+
+                field.perform(#selector(UITextField.selectAll(_:)), with: nil, afterDelay: 0)
+            }
             .sheet(isPresented: $pickingCountry) {
                 CountryPicker(title: L10n.calculatorSelectCountry, countries: store.countries, selected: model.country(in: store)?.isoCode) {
                     model.countryCode = $0.isoCode
@@ -73,59 +94,6 @@ struct CalculatorView: View {
         return VStack(alignment: .leading, spacing: 16) {
             field(L10n.country) {
                 CountryKey(country: country) { pickingCountry = true }
-            }
-
-            Picker(L10n.calculatorModeLabel, selection: $model.mode) {
-                Text(L10n.calculatorAddVatMode).tag(VatMode.exclude)
-                Text(L10n.calculatorRemoveVatMode).tag(VatMode.include)
-            }
-            .pickerStyle(.segmented)
-            .sensoryFeedback(.selection, trigger: model.mode)
-
-            field(model.mode == .exclude ? L10n.calculatorAmountExclVat : L10n.calculatorAmountInclVat) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    TextField("0", text: $model.amountText)
-                        .keyboardType(.decimalPad)
-                        .focused($focus, equals: .amount)
-                        .font(.system(.title, weight: .semibold).monospacedDigit())
-                        .foregroundStyle(Palette.ink)
-                        .accessibilityLabel(model.mode == .exclude ? L10n.calculatorAmountExclVat : L10n.calculatorAmountInclVat)
-
-                    Text(country.currency)
-                        .font(.machine)
-                        .foregroundStyle(Palette.inkMuted)
-
-                    if focus == .amount {
-                        dismissKey
-                    }
-                }
-                .padding(.leading, 12)
-                .padding(.trailing, focus == .amount ? 0 : 12)
-                .frame(minHeight: 52)
-                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.controlRadius))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Metrics.controlRadius)
-                        .strokeBorder(model.amountIsInvalid ? Palette.danger : focus == .amount ? Palette.action : Palette.inkQuiet, lineWidth: focus == .amount ? 2 : 1)
-                )
-
-                if model.amountIsInvalid {
-                    Label(L10n.calculatorInvalidAmount, systemImage: "exclamationmark.circle")
-                        .labelStyle(.tightIcon)
-                        .font(.footnote)
-                        .foregroundStyle(Palette.danger)
-                }
-
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(CalculatorModel.commonAmounts, id: \.self) { amount in
-                            ChoiceChip(label: Format.amount(amount), selected: model.amount == amount) {
-                                model.setAmount(amount)
-                            }
-                        }
-                    }
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(L10n.calculatorQuickAmounts)
             }
 
             field(L10n.calculatorVatRate) {
@@ -169,6 +137,48 @@ struct CalculatorView: View {
                         .foregroundStyle(model.customRateIsInvalid ? Palette.danger : Palette.inkMuted)
                 }
             }
+
+            Picker(L10n.calculatorModeLabel, selection: $model.mode) {
+                Text(L10n.calculatorAddVatMode).tag(VatMode.exclude)
+                Text(L10n.calculatorRemoveVatMode).tag(VatMode.include)
+            }
+            .pickerStyle(.segmented)
+            .sensoryFeedback(.selection, trigger: model.mode)
+
+            field(model.mode == .exclude ? L10n.calculatorAmountExclVat : L10n.calculatorAmountInclVat) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    TextField("0", text: $model.amountText)
+                        .keyboardType(.decimalPad)
+                        .focused($focus, equals: .amount)
+                        .font(.system(.title, weight: .semibold).monospacedDigit())
+                        .foregroundStyle(Palette.ink)
+                        .accessibilityLabel(model.mode == .exclude ? L10n.calculatorAmountExclVat : L10n.calculatorAmountInclVat)
+
+                    Text(country.currency)
+                        .font(.machine)
+                        .foregroundStyle(Palette.inkMuted)
+
+                    if focus == .amount {
+                        dismissKey
+                    }
+                }
+                .padding(.leading, 12)
+                .padding(.trailing, focus == .amount ? 0 : 12)
+                .frame(minHeight: 52)
+                .background(Palette.surface, in: RoundedRectangle(cornerRadius: Metrics.controlRadius))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Metrics.controlRadius)
+                        .strokeBorder(model.amountIsInvalid ? Palette.danger : focus == .amount ? Palette.action : Palette.inkQuiet, lineWidth: focus == .amount ? 2 : 1)
+                )
+
+                if model.amountIsInvalid {
+                    Label(L10n.calculatorInvalidAmount, systemImage: "exclamationmark.circle")
+                        .labelStyle(.tightIcon)
+                        .font(.footnote)
+                        .foregroundStyle(Palette.danger)
+                }
+            }
+
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -212,14 +222,7 @@ struct CalculatorView: View {
                 amountRow(answerIsGross ? L10n.calculatorNetAmount : L10n.calculatorTotalInclVat, answerIsGross ? calculation.net : calculation.gross, country)
                 Hairline()
                 amountRow(rateLabel, calculation.vat, country)
-                Hairline()
-
-                Text(answerIsGross
-                    ? L10n.calculatorFormulaAdd(multiplier: Format.multiplier(calculation.rate))
-                    : L10n.calculatorFormulaRemove(multiplier: Format.multiplier(calculation.rate)))
-                    .font(.machine)
-                    .foregroundStyle(Palette.inkMuted)
-                    .padding(.vertical, 12)
+                    .padding(.bottom, 8)
 
                 HStack(spacing: 10) {
                     Button {

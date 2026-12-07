@@ -19,7 +19,13 @@ final class SmokeTests: XCTestCase {
         app.launch()
     }
 
+    func testAppOpensOnTheCalculator() {
+        XCTAssertTrue(app.navigationBars["VAT calculator"].waitForExistence(timeout: 10))
+        XCTAssertTrue(text(containing: "€119.00").waitForExistence(timeout: 5))
+    }
+
     func testRatesListOpensACountryAndItsCalculator() {
+        tab("Countries")
         XCTAssertTrue(app.navigationBars["VAT rates"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["European Union"].exists)
         capture("01-rates")
@@ -54,6 +60,7 @@ final class SmokeTests: XCTestCase {
     }
 
     func testFavouritesComeFirstAndTheListShowsOtherRates() {
+        tab("Countries")
         XCTAssertTrue(app.navigationBars["VAT rates"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.staticTexts["Favourites"].exists)
 
@@ -65,9 +72,8 @@ final class SmokeTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Favourites"].waitForExistence(timeout: 5))
         capture("12-rates-favourites")
 
-        // The head of the figures column switches the list to another type of rate.
-        app.buttons.matching(NSPredicate(format: "label == %@", "Type")).firstMatch.tap()
-        app.buttons["Reduced rate"].tap()
+        // The chips above the list switch it to another type of rate.
+        app.buttons["Reduced rate"].firstMatch.tap()
         XCTAssertTrue(text(containing: "Austria, Reduced rate").waitForExistence(timeout: 5))
         capture("13-rates-reduced")
     }
@@ -89,9 +95,11 @@ final class SmokeTests: XCTestCase {
         app.buttons["dismissKeyboard"].tap()
         capture("05-calculator")
 
-        // A common amount is one tap instead of typing.
-        app.buttons["1,000"].tap()
+        amount.tap()
+        amount.clear()
+        amount.typeText("1000")
         XCTAssertTrue(text(containing: "€1,190.00").waitForExistence(timeout: 5))
+        app.buttons["dismissKeyboard"].tap()
 
         app.buttons["Reduced (7%)"].tap()
         XCTAssertTrue(text(containing: "€1,070.00").waitForExistence(timeout: 5))
@@ -153,7 +161,11 @@ final class SmokeTests: XCTestCase {
     }
 
     func testComparisonHoldsUpToThreeCountries() {
-        tab("Compare")
+        // The comparison opens inside the Countries tab, from the button beside the sort menu.
+        tab("Countries")
+        let compare = app.navigationBars.buttons["Compare countries"]
+        XCTAssertTrue(compare.waitForExistence(timeout: 10))
+        compare.tap()
         XCTAssertTrue(app.navigationBars["Compare countries"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Standard rate"].waitForExistence(timeout: 5))
         capture("07-compare")
@@ -176,14 +188,14 @@ final class SmokeTests: XCTestCase {
         capture("09-history")
 
         // The filters sit above the list.
-        app.buttons["Decreases only"].tap()
+        app.buttons["Decreases"].tap()
         XCTAssertTrue(text(containing: "Decrease,").waitForExistence(timeout: 5))
         XCTAssertFalse(text(containing: "Increase,").exists)
         capture("10-history-filtered")
     }
 
     func testAboutNamesTheSources() {
-        XCTAssertTrue(app.navigationBars["VAT rates"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["VAT calculator"].waitForExistence(timeout: 10))
         app.buttons["About EU VAT Info"].tap()
 
         XCTAssertTrue(app.navigationBars["About EU VAT Info"].waitForExistence(timeout: 5))
@@ -193,7 +205,7 @@ final class SmokeTests: XCTestCase {
     }
 
     func testHomeScreenShortcutOpensATool() {
-        XCTAssertTrue(app.navigationBars["VAT rates"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["VAT calculator"].waitForExistence(timeout: 10))
 
         // The shortcuts are listed on first launch; they are offered from the icon on the Home Screen.
         XCUIDevice.shared.press(.home)

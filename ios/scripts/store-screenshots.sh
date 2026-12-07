@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 
 OUT="AppStore/screenshots/raw"
 # Names the UI tests give their screenshots, in listing order.
-SHOTS="01-rates 05-calculator 02-country 07-compare 09-history 06-validator-ready"
+SHOTS="05-calculator 01-rates 02-country 07-compare 09-history 06-validator-ready"
 RUNTIME="$(xcrun simctl list runtimes | awk '/^iOS/ { id = $NF } END { print id }')"
 DEVICE=""
 

@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-11-14T11:25:31Z",
+ "fetched_at": "2026-11-27T13:15:51Z",
  "countries": [
   {
    "name": "Austria",
@@ -367,8 +367,8 @@
      9,
      13.5
     ],
-    "super_reduced": 4.8,
-    "parking": 13.5
+    "super_reduced": null,
+    "parking": null
    },
    "vat_number": {
     "prefix": "IE",
@@ -380,7 +380,7 @@
     ],
     "pattern": "^IE(\\d{7}[A-Z]{1,2}|\\d[A-Z+*]\\d{5}[A-Z])$"
    },
-   "last_updated": "2026-09-29T15:22:09+00:00"
+   "last_updated": "2026-11-27T13:04:48+00:00"
   },
   {
    "name": "Italy",

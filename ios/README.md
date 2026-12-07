@@ -6,13 +6,13 @@ rate changes. No account, no tracking, no third-party code.
 
 | Tab | What it does | Works offline |
 |---|---|---|
-| Countries | One type of rate for every country (standard, reduced, super-reduced or parking), drawn as bars; search, sort and favourites. Each country opens its rates, common amounts, VAT number format and a chart of its rate history | Yes |
-| Calculator | Adds or removes VAT at any of a country's rates or a custom one; common amounts, recent calculations, copy and share with a link to the web page | Yes |
+| Calculator | Adds or removes VAT at any of a country's rates or a custom one; recent calculations, copy and share with a link to the web page | Yes |
+| Countries | One type of rate for every country, chosen with the chips above the list (standard, reduced, super-reduced or parking) and drawn as bars; search, sort and favourites. Each country opens its rates, common amounts, VAT number format and a chart of its rate history. The comparison of two or three countries side by side opens from here | Yes |
 | Validator | Checks an EU VAT number in VIES; paste, an example, the country read from the prefix and the format it should have; keeps the last ten checks on the device | No |
-| Compare | Two or three countries side by side | Yes |
-| History | Recorded rate changes with a chart of increases and decreases per year, filtered by country and direction | Yes |
+| History | Recorded rate changes with a chart of increases and decreases per year; search finds a country and a segmented control keeps one direction | Yes |
 
-Long-press the app's icon on the Home Screen to open the calculator, the validator or the comparison directly.
+The app opens on the calculator. Long-press its icon on the Home Screen to go straight to the rates, the validator
+or the comparison.
 In the list of countries, swipe a row right to add it to the favourites and left to open its calculator; a long
 press offers every tool for that country.
 

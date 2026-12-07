@@ -28,7 +28,7 @@ enum AppLinks {
     static let site: URL = {
         let configured = (Bundle.main.object(forInfoDictionaryKey: "SiteURL") as? String).flatMap(URL.init(string:))
 
-        return configured ?? URL(string: "https://vat.businesspress.io")!
+        return configured ?? URL(string: "https://eu-vat.info")!
     }()
 
     static let commissionRates = URL(string: "https://taxation-customs.ec.europa.eu/taxation/vat/vat-directive/vat-rates_en")!

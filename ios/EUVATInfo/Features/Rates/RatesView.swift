@@ -22,7 +22,6 @@ struct RatesView: View {
     @Environment(ComparisonModel.self) private var comparison
 
     @State private var query = ""
-    @State private var showingAbout = false
     @AppStorage("rates.order") private var order: Order = .name
     /// Which rate the list shows: standard, reduced, super-reduced or parking.
     @AppStorage("rates.kind") private var kind: RateKind = .standard
@@ -40,13 +39,16 @@ struct RatesView: View {
                         .listRowSeparator(.hidden)
                 }
 
-                let pinned = ordered(favourites.countries(among: store.countries))
-                let members = ordered(store.memberStates)
+                if !store.isEmpty {
+                    kindChips
+                        .listRowInsets(EdgeInsets(top: 4, leading: Metrics.gutter, bottom: 8, trailing: Metrics.gutter))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                }
 
-                // The head of the first section carries the switch between the types of rate.
-                section(L10n.appFavourites, pinned, highest: highest, leads: true, marksFavourites: false)
-                section(L10n.calculatorGroupsEu, members, highest: highest, leads: pinned.isEmpty)
-                section(L10n.calculatorGroupsOtherEurope, ordered(store.otherCountries), highest: highest, leads: pinned.isEmpty && members.isEmpty)
+                section(L10n.appFavourites, ordered(favourites.countries(among: store.countries)), highest: highest, marksFavourites: false)
+                section(L10n.calculatorGroupsEu, ordered(store.memberStates), highest: highest)
+                section(L10n.calculatorGroupsOtherEurope, ordered(store.otherCountries), highest: highest)
 
                 if !store.isEmpty, query.isEmpty {
                     FreshnessLine(updated: store.fetchedAt)
@@ -64,15 +66,20 @@ struct RatesView: View {
             .searchable(text: $query, prompt: L10n.calculatorSearchCountries)
             .autocorrectionDisabled()
             .navigationTitle(L10n.countryPageVatRates)
-            .navigationDestination(for: String.self) { CountryView(iso: $0) }
+            .navigationDestination(for: RatesRoute.self) { route in
+                switch route {
+                case let .country(iso): CountryView(iso: iso)
+                case .compare: CompareView()
+                }
+            }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        showingAbout = true
+                        router.openComparison()
                     } label: {
-                        Image(systemName: "info.circle")
+                        Image(systemName: "rectangle.split.2x1")
                     }
-                    .accessibilityLabel(L10n.sitemapAboutTitle)
+                    .accessibilityLabel(L10n.navCompare)
                 }
 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -86,7 +93,6 @@ struct RatesView: View {
                     .accessibilityLabel(L10n.filters)
                 }
             }
-            .sheet(isPresented: $showingAbout) { AboutView() }
             .animation(.easeOut(duration: 0.2), value: kind)
             .animation(.easeOut(duration: 0.2), value: order)
         }
@@ -132,50 +138,30 @@ struct RatesView: View {
     }
 
     @ViewBuilder
-    private func section(_ heading: String, _ countries: [Country], highest: Double, leads: Bool, marksFavourites: Bool = true) -> some View {
+    private func section(_ heading: String, _ countries: [Country], highest: Double, marksFavourites: Bool = true) -> some View {
         if !countries.isEmpty {
             Section {
                 ForEach(countries) { country in
                     row(country, highest: highest, marksFavourite: marksFavourites)
                 }
             } header: {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(heading)
-                        .foregroundStyle(Palette.inkMuted)
-
-                    Spacer(minLength: 12)
-
-                    if leads {
-                        kindMenu
-                    } else {
-                        Text(kind.title)
-                            .foregroundStyle(Palette.inkMuted)
-                    }
-                }
-                .font(.label)
+                Text(heading)
+                    .font(.label)
+                    .foregroundStyle(Palette.inkMuted)
             }
         }
     }
 
-    /// The head of the figures column, which is also where the type of rate is chosen.
-    private var kindMenu: some View {
-        Menu {
-            Picker(L10n.type, selection: $kind) {
-                ForEach(RateKind.allCases, id: \.self) { Text($0.title).tag($0) }
+    /// The type of rate the list shows, in sight above it like the filters of the history.
+    private var kindChips: some View {
+        FlowLayout(spacing: 8) {
+            ForEach(RateKind.allCases, id: \.self) { option in
+                ChoiceChip(label: option.title, selected: kind == option) { kind = option }
             }
-        } label: {
-            HStack(spacing: 4) {
-                Text(kind.title)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(Palette.action)
-            .frame(minHeight: 32)
-            .contentShape(Rectangle())
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(L10n.type)
-        .accessibilityValue(kind.title)
     }
 
     private func row(_ country: Country, highest: Double, marksFavourite: Bool) -> some View {
@@ -183,7 +169,7 @@ struct RatesView: View {
         let figure = values.isEmpty ? L10n.compareNone : Format.rates(values)
         let favourite = favourites.contains(country.isoCode)
 
-        return NavigationLink(value: country.isoCode) {
+        return NavigationLink(value: RatesRoute.country(country.isoCode)) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     FlagView(iso: country.isoCode)
@@ -210,12 +196,13 @@ struct RatesView: View {
                     height: 3
                 )
             }
-            .padding(.vertical, 4)
+            .padding(.vertical, 6)
             .accessibilityElement(children: .combine)
             .accessibilityLabel("\(country.localizedName), \(kind.title) \(figure)")
         }
         .listRowBackground(Palette.surface)
-        .listRowSeparatorTint(Palette.line)
+        // The bar under each country already parts the rows; a rule as well would draw two lines.
+        .listRowSeparator(.hidden)
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
                 favourites.toggle(country.isoCode)
@@ -255,21 +242,21 @@ struct RatesView: View {
         }
     }
 
-    /// Carries a country into one of the tools.
-    private func open(_ tab: AppTab, _ country: Country) {
-        switch tab {
+    private enum Tool { case calculator, validator, compare }
+
+    /// Carries a country into one of the tools. The comparison opens here, in the Countries tab.
+    private func open(_ tool: Tool, _ country: Country) {
+        switch tool {
         case .calculator:
             calculator.open(country, choice: kindChoice(for: country))
+            router.tab = .calculator
         case .validator:
             validator.choose(country)
+            router.tab = .validator
         case .compare:
             comparison.include(country.isoCode)
-            router.comparePath = []
-        case .rates, .history:
-            break
+            router.openComparison()
         }
-
-        router.tab = tab
     }
 
     /// The calculator opens at the rate the list is showing, when the country has it.

@@ -33,9 +33,6 @@ struct RecentCalculation: Codable, Identifiable, Hashable, Sendable {
 @MainActor
 @Observable
 final class CalculatorModel {
-    /// The amounts of the website's top calculations (`TopCalculations::AMOUNTS`).
-    static let commonAmounts: [Double] = [100, 200, 500, 1000, 2500, 5000, 10000]
-
     var countryCode: String? {
         didSet { defaults.set(countryCode, forKey: Self.countryKey) }
     }

@@ -9,8 +9,6 @@ enum L10n {
     static var countries: String { text("countries") }
     /// Country
     static var country: String { text("country") }
-    /// Search
-    static var search: String { text("search") }
     /// Close
     static var close: String { text("close") }
     /// Filters
@@ -71,14 +69,6 @@ enum L10n {
     static var countryPageCountryCode: String { text("country_page.country_code") }
     /// Currency
     static var countryPageCurrency: String { text("country_page.currency") }
-    /// EU member
-    static var countryPageEuMember: String { text("country_page.eu_member") }
-    /// Yes
-    static var countryPageYes: String { text("country_page.yes") }
-    /// No
-    static var countryPageNo: String { text("country_page.no") }
-    /// VIES validation
-    static var countryPageViesValidation: String { text("country_page.vies_validation") }
     /// Available
     static var countryPageAvailable: String { text("country_page.available") }
     /// Not available
@@ -107,8 +97,6 @@ enum L10n {
     static var calculatorThAmount: String { text("calculator.th_amount") }
     /// Adding :rate% VAT
     static func calculatorThAddVat(rate: String) -> String { text("calculator.th_add_vat", rate) }
-    /// Removing :rate% VAT
-    static func calculatorThRemoveVat(rate: String) -> String { text("calculator.th_remove_vat", rate) }
     /// VAT calculator
     static var calculatorTitle: String { text("calculator.title") }
     /// Select country
@@ -159,10 +147,6 @@ enum L10n {
     static var calculatorCopied: String { text("calculator.copied") }
     /// Clear all
     static var calculatorClearAll: String { text("calculator.clear_all") }
-    /// Net × :multiplier = gross
-    static func calculatorFormulaAdd(multiplier: String) -> String { text("calculator.formula_add", multiplier) }
-    /// Gross ÷ :multiplier = net
-    static func calculatorFormulaRemove(multiplier: String) -> String { text("calculator.formula_remove", multiplier) }
     /// Common amounts
     static var calculatorQuickAmounts: String { text("calculator.quick_amounts") }
     /// Recent calculations
@@ -233,8 +217,6 @@ enum L10n {
     static var viesPageTryExample: String { text("vies_page.try_example") }
     /// Compare countries
     static var navCompare: String { text("nav.compare") }
-    /// Compare any two or three countries
-    static var compareIndexPickerHeading: String { text("compare_index.picker_heading") }
     /// Choose a country
     static var compareIndexChoose: String { text("compare_index.choose") }
     /// Choose at least two different countries.
@@ -263,16 +245,10 @@ enum L10n {
     static var compareDisclaimer: String { text("compare.disclaimer") }
     /// VAT history
     static var navVatHistory: String { text("nav.vat_history") }
-    /// All countries
-    static var historyAllCountries: String { text("history.all_countries") }
     /// Direction
     static var historyDirection: String { text("history.direction") }
     /// All directions
     static var historyAllDirections: String { text("history.all_directions") }
-    /// Increases only
-    static var historyIncreases: String { text("history.increases") }
-    /// Decreases only
-    static var historyDecreases: String { text("history.decreases") }
     /// Changed on :date
     static func historyChangedOn(date: String) -> String { text("history.changed_on", date) }
     /// effective from :date

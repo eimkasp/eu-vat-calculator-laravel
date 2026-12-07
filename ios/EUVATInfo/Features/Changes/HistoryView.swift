@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Every recorded change of a VAT rate, newest first, with filters by country and direction.
+/// Every recorded change of a VAT rate, newest first. Search finds a country; the segmented control keeps
+/// increases or decreases only.
 struct HistoryView: View {
     private enum DirectionFilter: Hashable {
         case all, increases, decreases
@@ -14,7 +15,7 @@ struct HistoryView: View {
     @Environment(RatesStore.self) private var store
     @Environment(AppRouter.self) private var router
 
-    @State private var countryFilter: String?
+    @State private var query = ""
     @State private var directionFilter: DirectionFilter = .all
 
     var body: some View {
@@ -86,60 +87,25 @@ struct HistoryView: View {
                 .listColumn()
                 .workspaceBackground()
                 .refreshable { await store.refresh() }
+                .searchable(text: $query, prompt: L10n.calculatorSearchCountries)
+                .autocorrectionDisabled()
                 .navigationTitle(L10n.navVatHistory)
                 .navigationDestination(for: String.self) { CountryView(iso: $0) }
-                .animation(.easeOut(duration: 0.2), value: countryFilter)
+                .animation(.easeOut(duration: 0.2), value: query)
                 .animation(.easeOut(duration: 0.2), value: directionFilter)
             }
         }
     }
 
-    /// The filters, in sight above the list: the country, then the direction of the change.
+    /// The direction of the change, in sight above the list. The country is found with the search field.
     private var filters: some View {
-        FlowLayout(spacing: 8) {
-            countryMenu
-
-            ChoiceChip(label: L10n.historyAllDirections, selected: directionFilter == .all) { directionFilter = .all }
-            ChoiceChip(label: L10n.historyIncreases, selected: directionFilter == .increases) { directionFilter = .increases }
-            ChoiceChip(label: L10n.historyDecreases, selected: directionFilter == .decreases) { directionFilter = .decreases }
+        Picker(L10n.historyDirection, selection: $directionFilter) {
+            Text(L10n.historyAllDirections).tag(DirectionFilter.all)
+            Text(L10n.historyStatIncreases).tag(DirectionFilter.increases)
+            Text(L10n.historyStatDecreases).tag(DirectionFilter.decreases)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var countryMenu: some View {
-        let chosen = countryFilter.flatMap(store.country(iso:))
-        let shape = RoundedRectangle(cornerRadius: Metrics.controlRadius)
-
-        return Menu {
-            Picker(L10n.country, selection: $countryFilter) {
-                Text(L10n.historyAllCountries).tag(String?.none)
-
-                ForEach(countriesWithChanges) { country in
-                    Text(country.localizedName).tag(String?.some(country.isoCode))
-                }
-            }
-        } label: {
-            HStack(spacing: 6) {
-                if let chosen {
-                    FlagView(iso: chosen.isoCode, height: 12)
-                }
-
-                Text(chosen?.localizedName ?? L10n.historyAllCountries)
-                    .font(.subheadline.weight(.medium))
-                    .lineLimit(1)
-                Image(systemName: "chevron.down")
-                    .font(.caption2.weight(.semibold))
-                    .accessibilityHidden(true)
-            }
-            .foregroundStyle(chosen == nil ? Palette.ink : Palette.actionDeep)
-            .padding(.horizontal, 12)
-            .frame(minHeight: Metrics.touch)
-            .background(chosen == nil ? Palette.keyFace : Palette.actionSoft, in: shape)
-            .overlay(shape.strokeBorder(chosen == nil ? Palette.lineStrong : Palette.action, lineWidth: 1))
-            .contentShape(shape)
-        }
-        .accessibilityLabel(L10n.country)
-        .accessibilityValue(chosen?.localizedName ?? L10n.historyAllCountries)
+        .pickerStyle(.segmented)
+        .sensoryFeedback(.selection, trigger: directionFilter)
     }
 
     /// The first change of a year answers to the year; every other row keeps its own identity.
@@ -152,25 +118,21 @@ struct HistoryView: View {
     }
 
     private var isFiltered: Bool {
-        countryFilter != nil || directionFilter != .all
+        !query.isEmpty || directionFilter != .all
     }
 
     private func clearFilters() {
-        countryFilter = nil
+        query = ""
         directionFilter = .all
     }
 
     private var filtered: [RateChange] {
-        store.changes.filter { change in
-            (countryFilter == nil || change.country.code == countryFilter)
+        let needle = query.searchNormalized
+
+        return store.changes.filter { change in
+            (needle.isEmpty || (store.country(iso: change.country.code)?.searchText.contains(needle) ?? false))
                 && (directionFilter == .all || (directionFilter == .increases) == (change.direction == .increase))
         }
-    }
-
-    private var countriesWithChanges: [Country] {
-        let codes = Set(store.changes.map(\.country.code))
-
-        return store.countries.filter { codes.contains($0.isoCode) }
     }
 
     private func year(_ change: RateChange) -> Int? {

@@ -26,13 +26,8 @@ struct CountryView: View {
                     FreshnessLine(updated: country.lastUpdated ?? store.fetchedAt, isEU: country.isEUMember)
                     actions(country)
                     commonAmounts(country)
-                    keyInformation(country)
-
-                    if let format = country.vatNumber {
-                        numberFormat(format, country)
-                    }
-
                     history(country)
+                    keyInformation(country)
 
                     Link(destination: AppLinks.guide(for: country)) {
                         Label(L10n.calculatorViewVatGuide(country: country.localizedName), systemImage: "arrow.up.right")
@@ -164,38 +159,59 @@ struct CountryView: View {
 
     // MARK: - Actions
 
+    /// One primary key, the calculator; the other two tools sit beside each other underneath it, named as their tabs are.
     private func actions(_ country: Country) -> some View {
-        VStack(spacing: 10) {
-            Button(L10n.countryPageVatCalculator) {
+        let validate = Button {
+            validator.choose(country)
+            router.tab = .validator
+        } label: {
+            Label(L10n.bottomNavValidator, systemImage: "checkmark.seal")
+                .labelStyle(.tightIcon)
+                .lineLimit(1)
+        }
+        .buttonStyle(KeyButtonStyle(kind: .secondary, fullWidth: true))
+        .accessibilityLabel(L10n.countryPageValidateVatCta(country: country.localizedName))
+
+        let compare = Button {
+            comparison.include(country.isoCode)
+            router.openComparison()
+        } label: {
+            Label(L10n.compareIndexSubmit, systemImage: "rectangle.split.2x1")
+                .labelStyle(.tightIcon)
+                .lineLimit(1)
+        }
+        .buttonStyle(KeyButtonStyle(kind: .secondary, fullWidth: true))
+        .accessibilityLabel(L10n.countryPageCompareWith(country: country.localizedName))
+
+        return VStack(spacing: 10) {
+            Button {
                 calculator.open(country)
                 router.tab = .calculator
+            } label: {
+                Label(L10n.countryPageVatCalculator, systemImage: "plus.forwardslash.minus")
+                    .labelStyle(.tightIcon)
             }
             .buttonStyle(.primaryKey)
 
-            if country.vatNumber != nil {
-                Button(L10n.countryPageValidateVatCta(country: country.localizedName)) {
-                    validator.choose(country)
-                    router.tab = .validator
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 10) {
+                    if country.vatNumber != nil { validate }
+                    compare
                 }
-                .buttonStyle(KeyButtonStyle(kind: .secondary, fullWidth: true))
+                VStack(spacing: 10) {
+                    if country.vatNumber != nil { validate }
+                    compare
+                }
             }
-
-            Button(L10n.countryPageCompareWith(country: country.localizedName)) {
-                comparison.include(country.isoCode)
-                router.comparePath = []
-                router.tab = .compare
-            }
-            .buttonStyle(KeyButtonStyle(kind: .secondary, fullWidth: true))
         }
     }
 
     // MARK: - Common amounts
 
-    /// What the standard rate does to round amounts. A row opens the calculator on that amount.
+    /// What round amounts come to with the standard rate added. A row opens the calculator on that amount.
     private func commonAmounts(_ country: Country) -> some View {
         let rate = country.rates.standard
         let adding = L10n.calculatorThAddVat(rate: Format.rateNumber(rate))
-        let removing = L10n.calculatorThRemoveVat(rate: Format.rateNumber(rate))
 
         return VStack(alignment: .leading, spacing: 0) {
             Text(L10n.calculatorQuickAmounts)
@@ -210,9 +226,6 @@ struct CountryView: View {
                 Text(adding)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                Text(removing)
-                    .multilineTextAlignment(.trailing)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
                 Color.clear
                     .frame(width: 10, height: 1)
             }
@@ -223,7 +236,6 @@ struct CountryView: View {
 
             ForEach(Self.amounts, id: \.self) { amount in
                 let gross = Format.money(VatCalculation(amount: amount, rate: rate, mode: .exclude).gross, currency: country.currency)
-                let net = Format.money(VatCalculation(amount: amount, rate: rate, mode: .include).net, currency: country.currency)
 
                 Hairline()
 
@@ -236,8 +248,7 @@ struct CountryView: View {
                             .foregroundStyle(Palette.inkMuted)
                             .frame(maxWidth: .infinity, alignment: .leading)
                         Text(gross)
-                            .frame(maxWidth: .infinity, alignment: .trailing)
-                        Text(net)
+                            .fontWeight(.medium)
                             .frame(maxWidth: .infinity, alignment: .trailing)
                         Image(systemName: "chevron.right")
                             .font(.caption2.weight(.semibold))
@@ -245,7 +256,7 @@ struct CountryView: View {
                             .frame(width: 10)
                             .accessibilityHidden(true)
                     }
-                    .font(.subheadline.monospacedDigit())
+                    .font(.body.monospacedDigit())
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -253,7 +264,7 @@ struct CountryView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(Format.wholeMoney(amount, currency: country.currency)). \(adding): \(gross). \(removing): \(net)")
+                .accessibilityLabel("\(Format.wholeMoney(amount, currency: country.currency)). \(adding): \(gross)")
                 .accessibilityHint(L10n.countryPageVatCalculator)
             }
         }
@@ -279,40 +290,24 @@ struct CountryView: View {
             InfoRow(label: L10n.countryPageCurrency) {
                 Text(country.currency).font(.machine).foregroundStyle(Palette.ink)
             }
-            Hairline()
-            InfoRow(L10n.countryPageEuMember, country.isEUMember ? L10n.countryPageYes : L10n.countryPageNo)
-            Hairline()
-            InfoRow(L10n.countryPageViesValidation, country.vatNumber != nil ? L10n.countryPageAvailable : L10n.countryPageNotAvailable)
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .card()
-    }
 
-    private func numberFormat(_ format: Country.VatNumber, _ country: Country) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L10n.calculatorVatNumberFormat)
-                .font(.section)
-                .foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(format.masks, id: \.self) { mask in
-                    Text(mask)
+            if let format = country.vatNumber {
+                Hairline()
+                InfoRow(label: L10n.calculatorVatNumberFormat) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        ForEach(format.masks, id: \.self) { mask in
+                            Text(mask)
+                        }
+                    }
+                    .font(.machine)
+                    .foregroundStyle(Palette.ink)
+                    .textSelection(.enabled)
                 }
-            }
-            .font(.machine)
-            .foregroundStyle(Palette.ink)
-            .textSelection(.enabled)
 
-            Text(L10n.viesPageFormatLegend)
-                .font(.footnote)
-                .foregroundStyle(Palette.inkMuted)
-
-            if format.prefix != country.isoCode {
-                Text(L10n.viesPageFormatNoteGr)
+                Text(format.prefix == country.isoCode ? L10n.viesPageFormatLegend : "\(L10n.viesPageFormatLegend) \(L10n.viesPageFormatNoteGr)")
                     .font(.footnote)
                     .foregroundStyle(Palette.inkMuted)
+                    .padding(.bottom, 4)
             }
         }
         .padding(16)

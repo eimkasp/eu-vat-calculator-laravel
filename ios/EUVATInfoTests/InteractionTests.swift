@@ -130,11 +130,6 @@ struct CalculatorShortcutTests {
         model.restore(RecentCalculation(countryCode: "XX", amount: 1, rate: 1, mode: .exclude), in: store)
         #expect(model.countryCode == "DE")
     }
-
-    @Test("offers the amounts of the website's top calculations")
-    func commonAmounts() {
-        #expect(CalculatorModel.commonAmounts == [100, 200, 500, 1000, 2500, 5000, 10000])
-    }
 }
 
 @Suite("Validator shortcuts")
@@ -241,13 +236,11 @@ struct ChangesByYearTests {
 
 @Suite("Numbers for fields and tables")
 struct FieldFormatTests {
-    @Test("writes amounts for keys, tables and fields")
+    @Test("writes amounts for tables and fields")
     func formats() {
         let english = Locale(identifier: "en_US")
         let german = Locale(identifier: "de_DE")
 
-        #expect(Format.amount(1000, locale: english) == "1,000")
-        #expect(Format.amount(2500, locale: german) == "2.500")
         #expect(Format.wholeMoney(5000, currency: "EUR", locale: english) == "€5,000")
         #expect(Format.fieldValue(1000, locale: english) == "1000")
         #expect(Format.fieldValue(99.5, locale: german) == "99,5")

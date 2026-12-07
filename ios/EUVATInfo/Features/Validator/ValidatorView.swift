@@ -120,21 +120,15 @@ struct ValidatorView: View {
                 CountryKey(country: country) { pickingCountry = true }
 
                 if let format = country?.vatNumber {
-                    // The shape the number should have, beside the country it belongs to.
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    // The shape the number should have, under the country it belongs to.
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(L10n.calculatorVatNumberFormat)
-                            .font(.footnote)
                             .foregroundStyle(Palette.inkMuted)
-                        Spacer(minLength: 8)
-
-                        VStack(alignment: .trailing, spacing: 2) {
-                            ForEach(format.masks, id: \.self) { mask in
-                                Text(mask)
-                            }
-                        }
-                        .font(.machine)
-                        .foregroundStyle(Palette.ink)
+                        Text(format.masks.joined(separator: "   "))
+                            .font(.system(.footnote, design: .monospaced))
+                            .foregroundStyle(Palette.ink)
                     }
+                    .font(.footnote)
                     .accessibilityElement(children: .combine)
                 }
             }

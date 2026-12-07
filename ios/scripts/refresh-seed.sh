@@ -5,7 +5,7 @@
 #   EU_VAT_BASE_URL=http://127.0.0.1:8000 ios/scripts/refresh-seed.sh
 set -eu
 
-BASE="${EU_VAT_BASE_URL:-https://vat.businesspress.io}"
+BASE="${EU_VAT_BASE_URL:-https://eu-vat.info}"
 OUT="$(cd "$(dirname "$0")/.." && pwd)/EUVATInfo/Resources/Seed/snapshot.json"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT

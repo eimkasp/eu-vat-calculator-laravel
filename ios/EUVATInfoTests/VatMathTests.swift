@@ -172,8 +172,6 @@ struct FormatTests {
         #expect(Format.percent(5.5, locale: english) == "5.5%")
         #expect(Format.percent(5.5, locale: german) == "5,5\u{00A0}%")
         #expect(Format.rateNumber(2.1, locale: german) == "2,1")
-        #expect(Format.multiplier(5.5, locale: english) == "1.055")
-        #expect(Format.multiplier(21, locale: english) == "1.21")
     }
 
     @Test("writes money with two decimals")

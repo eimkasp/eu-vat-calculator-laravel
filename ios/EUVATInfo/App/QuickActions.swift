@@ -7,11 +7,16 @@ import UIKit
 final class QuickActionCenter {
     static let shared = QuickActionCenter()
 
-    /// The tab a shortcut asked for, until the interface has opened it.
-    var requested: AppTab?
+    /// Where a shortcut can lead.
+    enum Destination: Hashable {
+        case rates, validator, compare
+    }
 
-    private static let tabs: [(type: String, tab: AppTab, icon: String)] = [
-        ("calculator", .calculator, "plus.forwardslash.minus"),
+    /// The place a shortcut asked for, until the interface has opened it.
+    var requested: Destination?
+
+    private static let tabs: [(type: String, destination: Destination, icon: String)] = [
+        ("rates", .rates, "globe.europe.africa"),
         ("validator", .validator, "checkmark.seal"),
         ("compare", .compare, "rectangle.split.2x1"),
     ]
@@ -21,7 +26,7 @@ final class QuickActionCenter {
         UIApplication.shared.shortcutItems = Self.tabs.map { entry in
             UIApplicationShortcutItem(
                 type: entry.type,
-                localizedTitle: Self.title(entry.tab),
+                localizedTitle: Self.title(entry.destination),
                 localizedSubtitle: nil,
                 icon: UIApplicationShortcutIcon(systemImageName: entry.icon)
             )
@@ -32,18 +37,16 @@ final class QuickActionCenter {
     func handle(_ item: UIApplicationShortcutItem) -> Bool {
         guard let entry = Self.tabs.first(where: { $0.type == item.type }) else { return false }
 
-        requested = entry.tab
+        requested = entry.destination
 
         return true
     }
 
-    private static func title(_ tab: AppTab) -> String {
-        switch tab {
-        case .calculator: L10n.calculatorTitle
+    private static func title(_ destination: Destination) -> String {
+        switch destination {
+        case .rates: L10n.countryPageVatRates
         case .validator: L10n.viesPageNavTitle
         case .compare: L10n.navCompare
-        case .rates: L10n.countryPageVatRates
-        case .history: L10n.navVatHistory
         }
     }
 }

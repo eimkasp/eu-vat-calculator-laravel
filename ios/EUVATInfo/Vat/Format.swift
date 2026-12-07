@@ -21,11 +21,6 @@ enum Format {
         value.formatted(.currency(code: currency).precision(.fractionLength(0)).locale(locale))
     }
 
-    /// A round amount on a key: "1,000".
-    static func amount(_ value: Double, locale: Locale = AppLocale.current) -> String {
-        value.formatted(.number.precision(.fractionLength(0 ... 2)).locale(locale))
-    }
-
     /// A number as it is typed into a field: no grouping, and the decimal separator of the device's number pad.
     static func fieldValue(_ value: Double, locale: Locale = .autoupdatingCurrent) -> String {
         value.formatted(.number.grouping(.never).precision(.fractionLength(0 ... 2)).locale(locale))
@@ -41,11 +36,6 @@ enum Format {
         let locale = locale.language.languageCode == "en" ? Locale(identifier: "en_GB") : locale
 
         return date.formatted(.dateTime.day().month(.abbreviated).year().locale(locale))
-    }
-
-    /// The factor a net amount is multiplied by: "1.21", "1.055".
-    static func multiplier(_ rate: Double, locale: Locale = AppLocale.current) -> String {
-        (1 + rate / 100).formatted(.number.precision(.fractionLength(0 ... 4)).locale(locale))
     }
 
     /// Several rates, joined the way the language joins a list: "5.5%, 10%".
