@@ -75,6 +75,10 @@ return array (
     'developers' => 'Programadores',
     'mcp_server' => 'Servidor MCP',
     'data_source_note' => 'Taxas provenientes da Comissão Europeia e verificadas semanalmente',
+        'about' => 'Sobre',
+        'contact' => 'Contacto',
+        'terms' => 'Termos de utilização',
+        'independence_note' => 'Publicado pela UAB BusinessPress. Referência independente — sem afiliação à União Europeia nem à Comissão Europeia.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novidades e recursos sobre o IVA',
     'map_card_title' => 'A Europa num relance',
     'map_card_text' => 'Veja todas as taxas normais de IVA num mapa interativo da Europa.',
+        'guide_heading' => 'Como funcionam as taxas de IVA na União Europeia',
+        'guide_intro' => 'O Imposto sobre o Valor Acrescentado (IVA) nos 27 Estados-Membros da UE segue a Diretiva do IVA da UE, definindo cada país as suas taxas nacionais dentro dos mínimos comunitários.',
+        'guide_rates_title' => 'Taxas normal, reduzidas e especiais',
+        'guide_rates_body' => 'Cada Estado-Membro aplica uma taxa normal mínima de 15% à maioria dos bens e serviços — desde 17% no Luxemburgo até 27% na Hungria. A maioria dos países dispõe ainda de uma ou duas taxas reduzidas (mínimo de 5%) para bens essenciais como alimentação, livros, transporte de passageiros e medicamentos, bem como taxas super-reduzidas (abaixo de 5%) ou intermédias (12% ou mais) em certos Estados.',
+        'guide_formulas_title' => 'Adicionar e extrair IVA com rigor',
+        'guide_formulas_body' => 'Para adicionar IVA a um valor líquido, multiplique por 1 + taxa / 100. Para extrair o IVA de um total bruto com imposto incluído, divida por 1 + taxa / 100 em vez de subtrair diretamente a percentagem.',
+        'guide_formulas_example' => 'Exemplo a 21%: 1.000 EUR líquidos + 21% IVA = 1.210 EUR brutos. Extrair 21% de IVA de 1.000 EUR brutos: 1.000 / 1,21 = 826,45 EUR líquidos e 173,55 EUR de IVA.',
+        'guide_crossborder_title' => 'Vendas transfronteiriças B2B e B2C',
+        'guide_crossborder_body' => 'Nos serviços B2B transfronteiriços na UE, a autoliquidação transfere normalmente a obrigação do IVA para o cliente empresarial após validação do NIF no VIES. Nas vendas à distância B2C e serviços digitais acima do limiar anual de 10.000 EUR na UE, aplica-se a taxa do país do cliente através do Balcão Único (OSS).',
+        'guide_sources_title' => 'Fontes de dados e verificação',
+        'guide_sources_body' => 'As taxas no EU VAT Info têm origem na base TEDB da Comissão Europeia, no portal A Sua Europa e nas autoridades fiscais nacionais, sendo verificadas semanalmente e mantidas de forma independente pela UAB BusinessPress.',
+        'guide_read_guides' => 'Ler guias de IVA da UE',
+        'guide_validate_vat' => 'Validar número de IVA no VIES',
+        'guide_about_data' => 'Sobre os dados e o editor',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'A taxa normal passou de :old% para :new% em :date.',
     'faq_number_q' => 'Como é um número de IVA de :country?',
     'faq_number_a' => 'Os números de IVA de :country começam por :prefix e seguem o formato :format, em que 9 é um algarismo, L uma letra e X uma letra ou um algarismo. Pode verificar um número no registo VIES da UE com o nosso validador de números de IVA.',
+        'guide_add_title' => 'Adicionar IVA a um valor líquido',
+        'guide_add_body' => 'Multiplique o preço líquido por (1 + taxa / 100) para obter o total bruto ou por (taxa / 100) para apurar apenas o IVA. Por exemplo, 19% de IVA sobre 500 EUR resulta em 95 EUR de IVA e 595 EUR brutos.',
+        'guide_remove_title' => 'Extrair IVA de um valor bruto',
+        'guide_remove_body' => 'Divida o montante bruto por (1 + taxa / 100) para determinar a base líquida e subtraia-a ao total bruto para obter o IVA. Subtrair diretamente a percentagem ao bruto subestima a base tributável e gera diferenças nas declarações.',
+        'guide_which_rate_title' => 'Escolher o país e a taxa certos',
+        'guide_which_rate_body' => 'As operações internas seguem a taxa do país do vendedor, enquanto serviços digitais e vendas à distância B2C acima de 10.000 EUR por ano seguem a taxa do país do cliente. As transmissões B2B intracomunitárias beneficiam frequentemente de isenção ou autoliquidação após verificação no VIES.',
   ),
   'trust' => 
   array (

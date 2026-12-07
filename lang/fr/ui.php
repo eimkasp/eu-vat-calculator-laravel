@@ -75,6 +75,10 @@ return array (
     'developers' => 'Développeurs',
     'mcp_server' => 'Serveur MCP',
     'data_source_note' => 'Taux issus de la Commission européenne et vérifiés chaque semaine',
+        'about' => 'À propos',
+        'contact' => 'Contact',
+        'terms' => 'Conditions d’utilisation',
+        'independence_note' => 'Publié par UAB BusinessPress. Référence indépendante — non affiliée à l’Union européenne ni à la Commission européenne.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Actualités et ressources TVA',
     'map_card_title' => 'L\'Europe en un coup d\'œil',
     'map_card_text' => 'Visualisez tous les taux de TVA standard sur une carte interactive de l\'Europe.',
+        'guide_heading' => 'Fonctionnement des taux de TVA dans l’Union européenne',
+        'guide_intro' => 'La taxe sur la valeur ajoutée (TVA) dans les 27 États membres suit la directive TVA de l’UE, chaque pays fixant ses taux nationaux dans le respect des seuils minimaux européens.',
+        'guide_rates_title' => 'Taux normal, taux réduits et taux particuliers',
+        'guide_rates_body' => 'Chaque État membre applique un taux normal d’au moins 15 % à la majorité des biens et services, allant de 17 % au Luxembourg à 27 % en Hongrie. La plupart des pays disposent aussi d’un ou deux taux réduits (au moins 5 %) pour les biens essentiels comme l’alimentation, les livres, le transport de voyageurs et les médicaments, ainsi que de taux super-réduits (sous 5 %) ou taux parking (12 % ou plus) dans certains États.',
+        'guide_formulas_title' => 'Ajouter et extraire la TVA avec exactitude',
+        'guide_formulas_body' => 'Pour ajouter la TVA à un montant HT, multipliez par 1 + taux / 100. Pour extraire la TVA d’un total TTC, divisez par 1 + taux / 100 au lieu de soustraire directement le pourcentage — une erreur courante de facturation.',
+        'guide_formulas_example' => 'Exemple à 21 % : 1 000 EUR HT + 21 % de TVA = 1 210 EUR TTC. Extraire 21 % de TVA de 1 000 EUR TTC : 1 000 / 1,21 = 826,45 EUR HT et 173,55 EUR de TVA.',
+        'guide_crossborder_title' => 'Ventes transfrontalières B2B et B2C',
+        'guide_crossborder_body' => 'Pour les prestations B2B transfrontalières dans l’UE, l’autoliquidation transfère généralement la TVA au client professionnel après vérification de son numéro de TVA dans VIES. Pour les ventes à distance B2C et services numériques au-delà du seuil annuel de 10 000 EUR dans l’UE, la TVA du pays du client s’applique via le guichet unique (OSS).',
+        'guide_sources_title' => 'Sources des données et vérification',
+        'guide_sources_body' => 'Les taux d’EU VAT Info proviennent de la base TEDB de la Commission européenne, de L’Europe est à vous et des administrations fiscales nationales ; ils sont vérifiés chaque semaine et publiés indépendamment par UAB BusinessPress.',
+        'guide_read_guides' => 'Lire les guides TVA de l’UE',
+        'guide_validate_vat' => 'Vérifier un numéro de TVA',
+        'guide_about_data' => 'À propos des données et de l’éditeur',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Le taux normal est passé de :old % à :new % le :date.',
     'faq_number_q' => 'À quoi ressemble un numéro de TVA du pays :country ?',
     'faq_number_a' => 'Les numéros de TVA du pays :country commencent par :prefix et suivent le format :format, où 9 est un chiffre, L une lettre et X une lettre ou un chiffre. Vous pouvez vérifier un numéro dans le registre VIES de l\'UE avec notre outil de vérification.',
+        'guide_add_title' => 'Ajouter la TVA à un montant HT',
+        'guide_add_body' => 'Multipliez le prix HT par (1 + taux / 100) pour obtenir le total TTC, ou par (taux / 100) pour isoler la TVA seule. Par exemple, ajouter 19 % de TVA à 500 EUR donne 95 EUR de TVA et 595 EUR TTC.',
+        'guide_remove_title' => 'Extraire la TVA d’un montant TTC',
+        'guide_remove_body' => 'Divisez le montant TTC par (1 + taux / 100) pour trouver le prix HT, puis soustrayez ce montant HT du TTC pour obtenir la TVA. Soustraire directement le pourcentage du TTC fausse la base imposable et crée des écarts dans les déclarations.',
+        'guide_which_rate_title' => 'Choisir le bon pays et le bon taux',
+        'guide_which_rate_body' => 'Les opérations nationales suivent normalement le taux du pays du vendeur, tandis que les services numériques et ventes à distance B2C au-delà de 10 000 EUR par an suivent le taux du pays de l’acheteur. Les opérations B2B intracommunautaires bénéficient souvent d’une exonération ou de l’autoliquidation après contrôle VIES.',
   ),
   'trust' => 
   array (

@@ -75,6 +75,10 @@ return array (
     'developers' => 'Ontwikkelaars',
     'mcp_server' => 'MCP-server',
     'data_source_note' => 'Tarieven afkomstig van de Europese Commissie en wekelijks gecontroleerd',
+        'about' => 'Over ons',
+        'contact' => 'Contact',
+        'terms' => 'Gebruiksvoorwaarden',
+        'independence_note' => 'Uitgegeven door UAB BusinessPress. Onafhankelijke referentie — niet gelieerd aan de Europese Unie of de Europese Commissie.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'BTW-nieuws en bronnen',
     'map_card_title' => 'Europa in één oogopslag',
     'map_card_text' => 'Bekijk alle standaard BTW-tarieven op een interactieve kaart van Europa.',
+        'guide_heading' => 'Zo werken de btw-tarieven in de Europese Unie',
+        'guide_intro' => 'De belasting over de toegevoegde waarde (btw) in de 27 EU-lidstaten volgt de Europese btw-richtlijn, waarbij elk land zijn eigen nationale tarieven vaststelt binnen de EU-minimumgrenzen.',
+        'guide_rates_title' => 'Standaard-, verlaagde en bijzondere tarieven',
+        'guide_rates_body' => 'Elke EU-lidstaat hanteert een standaardtarief van minstens 15% op de meeste goederen en diensten — van 17% in Luxemburg tot 27% in Hongarije. De meeste landen kennen daarnaast een of twee verlaagde tarieven (minstens 5%) voor onder meer voeding, boeken, personenvervoer en geneesmiddelen, en enkele landen hanteren sterk verlaagde tarieven (onder 5%) of tussentarieven (minstens 12%).',
+        'guide_formulas_title' => 'Btw nauwkeurig bijtellen en terugrekenen',
+        'guide_formulas_body' => 'Om btw bij een nettobedrag op te tellen, vermenigvuldigt u met 1 + tarief / 100. Om btw uit een brutobedrag inclusief btw te halen, deelt u door 1 + tarief / 100 in plaats van het percentage rechtstreeks af te trekken.',
+        'guide_formulas_example' => 'Voorbeeld bij 21%: 1.000 EUR netto + 21% btw = 1.210 EUR bruto. 21% btw uit 1.000 EUR bruto halen: 1.000 / 1,21 = 826,45 EUR netto en 173,55 EUR btw.',
+        'guide_crossborder_title' => 'Grensoverschrijdende B2B- en B2C-leveringen',
+        'guide_crossborder_body' => 'Bij grensoverschrijdende B2B-diensten binnen de EU verlegt de verleggingsregeling (reverse charge) de btw-aangifte meestal naar de zakelijke klant nadat het btw-nummer in VIES is geverifieerd. Voor B2C-afstandsverkopen en digitale diensten boven de EU-drempel van 10.000 EUR per jaar geldt het tarief van het klantland via het One Stop Shop-portaal (OSS).',
+        'guide_sources_title' => 'Gegevensbronnen en controle',
+        'guide_sources_body' => 'De tarieven op EU VAT Info zijn afkomstig uit de TEDB-databank van de Europese Commissie, Uw Europa en nationale belastingdiensten; ze worden wekelijks gecontroleerd en onafhankelijk beheerd door UAB BusinessPress.',
+        'guide_read_guides' => 'Lees de EU-btw-gidsen',
+        'guide_validate_vat' => 'Controleer een EU-btw-nummer',
+        'guide_about_data' => 'Over onze gegevens en uitgever',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Het algemene tarief ging op :date van :old% naar :new%.',
     'faq_number_q' => 'Hoe ziet een btw-nummer uit :country eruit?',
     'faq_number_a' => 'Btw-nummers uit :country beginnen met :prefix en hebben de opbouw :format, waarbij 9 een cijfer is, L een letter en X een letter of een cijfer. U kunt een nummer in het VIES-register van de EU controleren met onze btw-nummercontrole.',
+        'guide_add_title' => 'Btw bij een nettobedrag optellen',
+        'guide_add_body' => 'Vermenigvuldig de nettoprijs met (1 + tarief / 100) voor het totaalbedrag inclusief btw, of met (tarief / 100) voor alleen het btw-bedrag. Bij 19% btw over 500 EUR is dat 95 EUR btw en 595 EUR bruto.',
+        'guide_remove_title' => 'Btw uit een brutobedrag halen',
+        'guide_remove_body' => 'Deel het brutobedrag door (1 + tarief / 100) om het nettobedrag te vinden en trek dat af van het brutobedrag om de btw te berekenen. Het percentage rechtstreeks aftrekken geeft een onjuiste maatstaf en afrondingsverschillen op de btw-aangifte.',
+        'guide_which_rate_title' => 'Het juiste land en tarief kiezen',
+        'guide_which_rate_body' => 'Binnenlandse leveringen volgen het tarief van het land van de verkoper, terwijl B2C-digitale diensten en afstandsverkopen boven 10.000 EUR per jaar het tarief van het klantland volgen. Grensoverschrijdende B2B-leveringen vallen na VIES-controle vaak onder het nultarief of btw-verlegging.',
   ),
   'trust' => 
   array (

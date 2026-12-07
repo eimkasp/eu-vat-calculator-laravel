@@ -88,6 +88,10 @@ return [
         'developers' => 'Developers',
         'mcp_server' => 'MCP server',
         'data_source_note' => 'Rates sourced from the European Commission and checked every week',
+        'about' => 'About',
+        'contact' => 'Contact',
+        'terms' => 'Terms of use',
+        'independence_note' => 'Published by UAB BusinessPress. Independent reference — not affiliated with the European Union or the European Commission.',
     ],
 
     // ── Home Page ───────────────────────────────────────────────────────
@@ -116,6 +120,20 @@ return [
         'sidebar_label' => 'VAT updates and resources',
         'map_card_title' => 'Europe at a glance',
         'map_card_text' => 'See every standard VAT rate on an interactive map of Europe.',
+        'guide_heading' => 'How European Union VAT rates work',
+        'guide_intro' => 'Value Added Tax (VAT) across the 27 EU member states follows the EU VAT Directive, while each country sets its own national percentages within Union-wide minimums.',
+        'guide_rates_title' => 'Standard, reduced and special rates',
+        'guide_rates_body' => 'Every EU member state applies a standard VAT rate of at least 15% to most goods and services, ranging from 17% in Luxembourg to 27% in Hungary. Most countries also maintain one or two reduced rates (at least 5%) for essentials such as food, books, passenger transport and medicines, plus legacy super-reduced (below 5%) or parking rates (12% or more) in specific countries.',
+        'guide_formulas_title' => 'Adding and removing VAT accurately',
+        'guide_formulas_body' => 'To add VAT to a net price, multiply by 1 + rate / 100. To extract VAT from a VAT-inclusive gross total, divide by 1 + rate / 100 rather than subtracting the percentage directly—a common invoicing error.',
+        'guide_formulas_example' => 'Example at 21%: 1,000 EUR net + 21% VAT = 1,210 EUR gross. Extracting 21% VAT from 1,000 EUR gross: 1,000 / 1.21 = 826.45 EUR net and 173.55 EUR VAT.',
+        'guide_crossborder_title' => 'Cross-border B2B and B2C sales',
+        'guide_crossborder_body' => 'For cross-border B2B services within the EU, the reverse charge usually shifts VAT accounting to the business customer once you verify their VAT number in VIES. For cross-border B2C distance sales and digital services above the EU-wide 10,000 EUR annual threshold, destination VAT applies and can be declared through the One Stop Shop (OSS).',
+        'guide_sources_title' => 'Data sources and verification',
+        'guide_sources_body' => 'Rates on EU VAT Info are sourced from the European Commission Taxes in Europe Database (TEDB), Your Europe and national tax authorities, checked weekly and maintained independently by UAB BusinessPress.',
+        'guide_read_guides' => 'Read EU VAT guides',
+        'guide_validate_vat' => 'Verify an EU VAT number',
+        'guide_about_data' => 'About our data & publisher',
     ],
 
     // ── VAT Calculator ──────────────────────────────────────────────────
@@ -240,6 +258,12 @@ return [
         'faq_changed_a' => 'The standard rate changed from :old% to :new% on :date.',
         'faq_number_q' => 'What does a VAT number from :country look like?',
         'faq_number_a' => 'VAT numbers from :country start with :prefix and follow the format :format, where 9 is a digit, L a letter and X a letter or a digit. You can check one against the EU\'s VIES register with the VAT number validator.',
+        'guide_add_title' => 'Adding VAT to a net amount',
+        'guide_add_body' => 'Multiply your net price by (1 + rate / 100) to get the VAT-inclusive gross total, or multiply by (rate / 100) to isolate the VAT amount alone. For example, adding 19% VAT to 500 EUR gives 95 EUR in VAT and a 595 EUR gross invoice total.',
+        'guide_remove_title' => 'Removing VAT from a gross amount',
+        'guide_remove_body' => 'Divide the gross amount by (1 + rate / 100) to find the original net price, then subtract that net figure from the gross total to find the VAT portion. Subtracting the percentage directly from the gross total understates the net price and causes rounding mismatches on VAT returns.',
+        'guide_which_rate_title' => 'Choosing the right country and rate',
+        'guide_which_rate_body' => 'Domestic supplies normally follow the seller\'s country rate, whereas B2C digital services and distance sales above 10,000 EUR per year follow the customer\'s EU country rate. B2B cross-border supplies often qualify for zero-rating or reverse charge once the customer\'s VAT number is confirmed in VIES.',
     ],
 
     // ── Trust Indicators ────────────────────────────────────────────────

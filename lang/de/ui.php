@@ -75,6 +75,10 @@ return array (
     'developers' => 'Entwickler',
     'mcp_server' => 'MCP-Server',
     'data_source_note' => 'Sätze stammen von der Europäischen Kommission und werden wöchentlich überprüft',
+        'about' => 'Über uns',
+        'contact' => 'Kontakt',
+        'terms' => 'Nutzungsbedingungen',
+        'independence_note' => 'Herausgegeben von UAB BusinessPress. Unabhängiges Nachschlagewerk — nicht mit der Europäischen Union oder der Europäischen Kommission verbunden.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'MwSt.-News und Ressourcen',
     'map_card_title' => 'Europa auf einen Blick',
     'map_card_text' => 'Sehen Sie alle MwSt.-Regelsätze auf einer interaktiven Europakarte.',
+        'guide_heading' => 'So funktionieren die Mehrwertsteuersätze in der EU',
+        'guide_intro' => 'Die Mehrwertsteuer (MwSt.) in den 27 EU-Mitgliedstaaten folgt der EU-Mehrwertsteuerrichtlinie, wobei jedes Land seine nationalen Steuersätze innerhalb unionsweiter Mindestgrenzen festlegt.',
+        'guide_rates_title' => 'Regelsatz, ermäßigte und besondere Steuersätze',
+        'guide_rates_body' => 'Jeder EU-Mitgliedstaat erhebt einen Regelsatz von mindestens 15 % auf die meisten Waren und Dienstleistungen — von 17 % in Luxemburg bis 27 % in Ungarn. Die meisten Länder nutzen zudem ein oder zwei ermäßigte Sätze (mindestens 5 %) für Güter des täglichen Bedarfs wie Lebensmittel, Bücher, Personenverkehr und Arzneimittel sowie vereinzelt stark ermäßigte Sätze unter 5 % oder vorläufige Sätze ab 12 %.',
+        'guide_formulas_title' => 'Mehrwertsteuer korrekt aufschlagen und herausrechnen',
+        'guide_formulas_body' => 'Um MwSt. auf einen Nettobetrag aufzuschlagen, multiplizieren Sie mit 1 + Steuersatz / 100. Um die MwSt. aus einem Bruttobetrag herauszurechnen, teilen Sie durch 1 + Steuersatz / 100, statt den Prozentsatz direkt abzuziehen.',
+        'guide_formulas_example' => 'Beispiel bei 21 %: 1.000 EUR netto + 21 % MwSt. = 1.210 EUR brutto. Herausrechnen von 21 % aus 1.000 EUR brutto: 1.000 / 1,21 = 826,45 EUR netto und 173,55 EUR MwSt.',
+        'guide_crossborder_title' => 'Grenzüberschreitende B2B- und B2C-Umsätze',
+        'guide_crossborder_body' => 'Bei grenzüberschreitenden B2B-Dienstleistungen in der EU verlagert das Reverse-Charge-Verfahren die Steuerschuld auf den Geschäftskunden, sobald dessen USt-IdNr. im VIES bestätigt ist. Für B2C-Fernverkäufe und digitale Leistungen oberhalb der EU-Schwelle von 10.000 EUR jährlich gilt das Bestimmungslandprinzip über das One-Stop-Shop-Verfahren (OSS).',
+        'guide_sources_title' => 'Datenquellen und Prüfung',
+        'guide_sources_body' => 'Die Sätze auf EU VAT Info stammen aus der TEDB-Datenbank der Europäischen Kommission, Your Europe und nationalen Steuerbehörden; sie werden wöchentlich geprüft und unabhängig von UAB BusinessPress gepflegt.',
+        'guide_read_guides' => 'EU-MwSt.-Leitfäden lesen',
+        'guide_validate_vat' => 'USt-IdNr. im VIES prüfen',
+        'guide_about_data' => 'Über Daten und Herausgeber',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Der Regelsatz änderte sich am :date von :old % auf :new %.',
     'faq_number_q' => 'Wie sieht eine USt-IdNr. aus :country aus?',
     'faq_number_a' => 'USt-IdNr. aus :country beginnen mit :prefix und haben das Format :format, wobei 9 für eine Ziffer, L für einen Buchstaben und X für einen Buchstaben oder eine Ziffer steht. Mit unserer USt-IdNr.-Prüfung können Sie eine Nummer im VIES-Register der EU prüfen.',
+        'guide_add_title' => 'Mehrwertsteuer auf einen Nettobetrag aufschlagen',
+        'guide_add_body' => 'Multiplizieren Sie den Nettopreis mit (1 + Satz / 100) für den Bruttobetrag oder mit (Satz / 100) für den reinen Steuerbetrag. Bei 19 % MwSt. auf 500 EUR ergeben sich 95 EUR MwSt. und 595 EUR brutto.',
+        'guide_remove_title' => 'Mehrwertsteuer aus einem Bruttobetrag herausrechnen',
+        'guide_remove_body' => 'Teilen Sie den Bruttobetrag durch (1 + Satz / 100), um den Nettobetrag zu ermitteln, und ziehen Sie diesen vom Bruttobetrag ab. Ein direkter Prozentabzug vom Bruttopreis verfälscht den Nettowert und führt zu Rundungsfehlern in der Umsatzsteuervoranmeldung.',
+        'guide_which_rate_title' => 'Richtiges Land und richtigen Steuersatz wählen',
+        'guide_which_rate_body' => 'Inlandslieferungen unterliegen dem Steuersatz des Verkäuferlandes, während B2C-Digitalleistungen und Fernverkäufe über 10.000 EUR im Jahr dem Satz des Kundenlandes unterliegen. Grenzüberschreitende B2B-Umsätze sind nach VIES-Prüfung häufig steuerfrei oder unterliegen dem Reverse-Charge-Verfahren.',
   ),
   'trust' => 
   array (

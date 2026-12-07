@@ -16,11 +16,13 @@ use App\Http\Controllers\WellKnownController;
 use App\Http\Middleware\AllowEmbedding;
 use App\Http\Middleware\CanonicalizeSharedCalculation;
 use App\Http\Middleware\CanonicalizeVatComparison;
+use App\Livewire\AboutPage;
 use App\Livewire\BlogIndex;
 use App\Livewire\BlogShow;
 use App\Livewire\BrandGuidelines;
 use App\Livewire\Changelog;
 use App\Livewire\ChromeExtension;
+use App\Livewire\ContactPage;
 use App\Livewire\CountryVatCategory;
 use App\Livewire\CountryVatHistory;
 use App\Livewire\Donate;
@@ -31,6 +33,7 @@ use App\Livewire\McpServer;
 use App\Livewire\PrivacyPolicy;
 use App\Livewire\SharedCalculation;
 use App\Livewire\Styleguide;
+use App\Livewire\TermsPage;
 use App\Livewire\Tools;
 use App\Livewire\TopCalculations;
 use App\Livewire\TopCalculationsAmount;
@@ -131,6 +134,9 @@ $registerRoutes = function () {
     Route::get('/brand', BrandGuidelines::class)->name('brand');
     Route::get('/entity-map', EntityMapPage::class)->name('entity-map');
     Route::get('/chrome-extension', ChromeExtension::class)->name('chrome-extension');
+    Route::get('/about', AboutPage::class)->name('about');
+    Route::get('/contact', ContactPage::class)->name('contact');
+    Route::get('/terms', TermsPage::class)->name('terms');
     Route::get('/donate', Donate::class)->name('donate');
     Route::get('/privacy', PrivacyPolicy::class)->name('privacy');
     Route::get('/sitemap', HtmlSitemap::class)->name('html-sitemap');
@@ -252,7 +258,15 @@ Route::get('/ads.txt', function () {
     abort_unless($adsTxt !== null, 404);
 
     return response($adsTxt)->header('Content-Type', 'text/plain; charset=UTF-8');
-})->name('ads-txt');
+})
+    ->withoutMiddleware([
+        EncryptCookies::class,
+        AddQueuedCookiesToResponse::class,
+        StartSession::class,
+        ShareErrorsFromSession::class,
+        PreventRequestForgery::class,
+    ])
+    ->name('ads-txt');
 
 // Bazaar-compatible x402 resource discovery (scanner probes this path)
 Route::get('/platform/v2/x402/discovery/resources', [X402Controller::class, 'discoveryResources']);

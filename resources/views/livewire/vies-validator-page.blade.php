@@ -27,6 +27,10 @@
     ];
 @endphp
 
+@if($pageCountry && ! $inVies)
+    @section('ads', 'off')
+@endif
+
 @section('seo')
     <x-seo-meta
         :title="$pageCountry ? __('ui.vies_page.country_title', ['country' => $pageCountry->display_name]) : __('ui.vies_page.title')"

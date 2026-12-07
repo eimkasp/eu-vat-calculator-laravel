@@ -75,6 +75,10 @@ return array (
     'developers' => 'Pre vývojárov',
     'mcp_server' => 'MCP server',
     'data_source_note' => 'Sadzby pochádzajú od Európskej komisie a overujú sa každý týždeň',
+        'about' => 'O projekte',
+        'contact' => 'Kontakt',
+        'terms' => 'Podmienky používania',
+        'independence_note' => 'Vydáva UAB BusinessPress. Nezávislá referencia — nie je prepojená s Európskou úniou ani Európskou komisiou.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novinky v DPH a zdroje',
     'map_card_title' => 'Európa na prvý pohľad',
     'map_card_text' => 'Pozrite si všetky štandardné sadzby DPH na interaktívnej mape Európy.',
+        'guide_heading' => 'Ako fungujú sadzby DPH v Európskej únii',
+        'guide_intro' => 'Daň z pridanej hodnoty (DPH) v 27 členských štátoch EÚ sa riadi smernicou o DPH, pričom každý štát určuje vlastné sadzby v rámci minimálnych limitov Únie.',
+        'guide_rates_title' => 'Základné, znížené a osobitné sadzby',
+        'guide_rates_body' => 'Každý členský štát EÚ uplatňuje základnú sadzbu najmenej 15 % na väčšinu tovarov a služieb — od 17 % v Luxembursku po 27 % v Maďarsku. Väčšina krajín má aj jednu alebo dve znížené sadzby (najmenej 5 %) na potraviny, knihy, osobnú dopravu a lieky a niektoré štáty používajú superznížené (pod 5 %) alebo prechodné sadzby (od 12 %).',
+        'guide_formulas_title' => 'Presné pripočítanie a odpočítanie DPH',
+        'guide_formulas_body' => 'Na pripočítanie DPH k základu bez dane vynásobte sumu hodnotou 1 + sadzba / 100. Na výpočet DPH zo sumy s daňou vydeľte sumu hodnotou 1 + sadzba / 100 namiesto priameho odpočítania percenta.',
+        'guide_formulas_example' => 'Príklad pri 21 %: 1 000 EUR bez DPH + 21 % DPH = 1 210 EUR s DPH. Vyňatie 21 % DPH z 1 000 EUR s DPH: 1 000 / 1,21 = 826,45 EUR základ a 173,55 EUR DPH.',
+        'guide_crossborder_title' => 'Cezhraničné B2B a B2C predaje',
+        'guide_crossborder_body' => 'Pri cezhraničných B2B službách v EÚ prenesenie daňovej povinnosti zvyčajne presúva odvod DPH na odberateľa po overení jeho IČ DPH vo VIES. Pri B2C predaji na diaľku a digitálnych službách nad ročný limit 10 000 EUR platí sadzba krajiny zákazníka cez režim OSS.',
+        'guide_sources_title' => 'Zdroje údajov a overovanie',
+        'guide_sources_body' => 'Sadzby na EU VAT Info pochádzajú z databázy Európskej komisie TEDB, portálu Vaša Európa a národných daňových správ; kontrolujú sa týždenne a nezávisle ich spravuje UAB BusinessPress.',
+        'guide_read_guides' => 'Čítať príručky DPH v EÚ',
+        'guide_validate_vat' => 'Overiť IČ DPH v EÚ',
+        'guide_about_data' => 'O údajoch a vydavateľovi',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Základná sadzba sa zmenila z :old % na :new % dňa :date.',
     'faq_number_q' => 'Ako vyzerá IČ DPH z krajiny :country?',
     'faq_number_a' => 'IČ DPH z krajiny :country sa začína predponou :prefix a má formát :format, kde 9 je číslica, L písmeno a X písmeno alebo číslica. Overiť ho môžete v registri VIES Európskej únie pomocou nášho nástroja na overenie IČ DPH.',
+        'guide_add_title' => 'Pripočítanie DPH k sume bez dane',
+        'guide_add_body' => 'Vynásobte cenu bez DPH hodnotou (1 + sadzba / 100) pre celkovú sumu s daňou alebo hodnotou (sadzba / 100) pre samotnú daň. Napríklad 19 % DPH z 500 EUR je 95 EUR dane a 595 EUR spolu.',
+        'guide_remove_title' => 'Odpočítanie DPH zo sumy s daňou',
+        'guide_remove_body' => 'Vydeľte sumu s DPH hodnotou (1 + sadzba / 100) na zistenie základu dane a odpočítajte ho od sumy s daňou. Priame odpočítanie percenta z konečnej sumy skresľuje základ dane a spôsobuje chyby v daňovom priznaní.',
+        'guide_which_rate_title' => 'Výber správnej krajiny a sadzby',
+        'guide_which_rate_body' => 'Domáce dodania podliehajú sadzbe krajiny predajcu, zatiaľ čo B2C digitálne služby a predaj na diaľku nad 10 000 EUR ročne sadzbe krajiny odberateľa. Cezhraničné B2B dodania často podliehajú oslobodeniu alebo preneseniu daňovej povinnosti po overení vo VIES.',
   ),
   'trust' => 
   array (

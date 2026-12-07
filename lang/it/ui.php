@@ -75,6 +75,10 @@ return array (
     'developers' => 'Sviluppatori',
     'mcp_server' => 'Server MCP',
     'data_source_note' => 'Aliquote provenienti dalla Commissione Europea e verificate ogni settimana',
+        'about' => 'Chi siamo',
+        'contact' => 'Contatti',
+        'terms' => 'Termini di utilizzo',
+        'independence_note' => 'Pubblicato da UAB BusinessPress. Riferimento indipendente — non affiliato all’Unione europea né alla Commissione europea.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novità e risorse IVA',
     'map_card_title' => 'L\'Europa a colpo d\'occhio',
     'map_card_text' => 'Tutte le aliquote IVA standard su una mappa interattiva dell\'Europa.',
+        'guide_heading' => 'Come funzionano le aliquote IVA nell’Unione europea',
+        'guide_intro' => 'L’imposta sul valore aggiunto (IVA) nei 27 Stati membri dell’UE segue la Direttiva IVA europea, mentre ciascun Paese stabilisce le proprie aliquote nazionali entro i minimi comuni.',
+        'guide_rates_title' => 'Aliquote ordinaria, ridotte e speciali',
+        'guide_rates_body' => 'Ogni Stato membro applica un’aliquota ordinaria di almeno il 15% alla maggior parte dei beni e servizi, dal 17% in Lussemburgo al 27% in Ungheria. Quasi tutti i Paesi prevedono inoltre una o due aliquote ridotte (almeno 5%) per beni essenziali come alimenti, libri, trasporto passeggeri e medicinali, oltre ad aliquote super-ridotte (sotto il 5%) o transitorie (12% o più) in alcuni Stati.',
+        'guide_formulas_title' => 'Aggiungere e scorporare l’IVA con precisione',
+        'guide_formulas_body' => 'Per aggiungere l’IVA a un imponibile netto, moltiplicate per 1 + aliquota / 100. Per scorporare l’IVA da un totale lordo IVA inclusa, dividete per 1 + aliquota / 100 anziché sottrarre direttamente la percentuale.',
+        'guide_formulas_example' => 'Esempio al 21%: 1.000 EUR netti + 21% IVA = 1.210 EUR lordi. Scorporo del 21% da 1.000 EUR lordi: 1.000 / 1,21 = 826,45 EUR netti e 173,55 EUR di IVA.',
+        'guide_crossborder_title' => 'Vendite transfrontaliere B2B e B2C',
+        'guide_crossborder_body' => 'Per i servizi B2B transfrontalieri nell’UE, il reverse charge trasferisce di norma l’obbligo IVA al cliente aziendale previa verifica della partita IVA nel VIES. Per vendite a distanza B2C e servizi digitali oltre la soglia annua UE di 10.000 EUR si applica l’IVA del Paese del cliente tramite lo sportello unico (OSS).',
+        'guide_sources_title' => 'Fonti dei dati e verifica',
+        'guide_sources_body' => 'Le aliquote su EU VAT Info provengono dal database TEDB della Commissione europea, da La tua Europa e dalle amministrazioni fiscali nazionali; sono controllate ogni settimana e gestite in modo indipendente da UAB BusinessPress.',
+        'guide_read_guides' => 'Leggi le guide IVA UE',
+        'guide_validate_vat' => 'Verifica una partita IVA UE',
+        'guide_about_data' => 'Informazioni su dati ed editore',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'L\'aliquota ordinaria è passata dal :old% al :new% il :date.',
     'faq_number_q' => 'Com\'è fatta una partita IVA di :country?',
     'faq_number_a' => 'Le partite IVA di :country iniziano con :prefix e seguono il formato :format, dove 9 è una cifra, L una lettera e X una lettera o una cifra. Puoi verificarne una nel registro VIES dell\'UE con il nostro strumento di verifica.',
+        'guide_add_title' => 'Aggiungere l’IVA a un importo netto',
+        'guide_add_body' => 'Moltiplicate il prezzo netto per (1 + aliquota / 100) per il totale lordo, oppure per (aliquota / 100) per la sola imposta. Ad esempio, il 19% di IVA su 500 EUR genera 95 EUR di IVA e 595 EUR lordi.',
+        'guide_remove_title' => 'Scorporare l’IVA da un importo lordo',
+        'guide_remove_body' => 'Dividete l’importo lordo per (1 + aliquota / 100) per ottenere l’imponibile netto, poi sottraetelo dal lordo per ricavare l’IVA. Sottrarre direttamente la percentuale dal lordo sottostima l’imponibile e genera errori nelle liquidazioni.',
+        'guide_which_rate_title' => 'Scegliere il Paese e l’aliquota giusti',
+        'guide_which_rate_body' => 'Le operazioni nazionali seguono l’aliquota del Paese del venditore, mentre i servizi digitali e le vendite a distanza B2C oltre 10.000 EUR annui seguono l’aliquota del Paese del cliente. Le operazioni B2B intracomunitarie sono spesso non imponibili o soggette a reverse charge dopo verifica VIES.',
   ),
   'trust' => 
   array (

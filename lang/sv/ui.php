@@ -75,6 +75,10 @@ return array (
     'developers' => 'Utvecklare',
     'mcp_server' => 'MCP-server',
     'data_source_note' => 'Satserna kommer från Europeiska kommissionen och kontrolleras varje vecka',
+        'about' => 'Om oss',
+        'contact' => 'Kontakt',
+        'terms' => 'Användarvillkor',
+        'independence_note' => 'Utgiven av UAB BusinessPress. Oberoende referens — inte ansluten till Europeiska unionen eller Europeiska kommissionen.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Momsnyheter och resurser',
     'map_card_title' => 'Europa i en överblick',
     'map_card_text' => 'Se alla normala momssatser på en interaktiv karta över Europa.',
+        'guide_heading' => 'Så fungerar momssatser i Europeiska unionen',
+        'guide_intro' => 'Mervärdesskatt (moms) i EU:s 27 medlemsländer följer EU:s momsdirektiv, medan varje land fastställer sina egna nationella skattesatser inom unionens miniminivåer.',
+        'guide_rates_title' => 'Standardskattesats, reducerade och särskilda skattesatser',
+        'guide_rates_body' => 'Varje EU-land tillämpar en standardskattesats på minst 15 % för de flesta varor och tjänster — från 17 % i Luxemburg till 27 % i Ungern. De flesta länder har också en eller två reducerade skattesatser (minst 5 %) för bland annat livsmedel, böcker, persontransporter och läkemedel samt superreducerade (under 5 %) eller parkeringsskattesatser (minst 12 %) i vissa länder.',
+        'guide_formulas_title' => 'Lägg på och räkna av moms exakt',
+        'guide_formulas_body' => 'För att lägga moms på ett nettobelopp multiplicerar du med 1 + skattesats / 100. För att räkna ut momsen ur ett bruttobelopp inklusive moms dividerar du med 1 + skattesats / 100 i stället för att dra av procenttalet direkt.',
+        'guide_formulas_example' => 'Exempel vid 21 %: 1 000 EUR netto + 21 % moms = 1 210 EUR brutto. Räkna ut 21 % moms ur 1 000 EUR brutto: 1 000 / 1,21 = 826,45 EUR netto och 173,55 EUR moms.',
+        'guide_crossborder_title' => 'Gränsöverskridande B2B- och B2C-försäljning',
+        'guide_crossborder_body' => 'Vid gränsöverskridande B2B-tjänster inom EU flyttar omvänd skattskyldighet normalt momsredovisningen till företagskunden efter kontroll av momsnumret i VIES. Vid B2C-distansförsäljning och digitala tjänster över den årliga EU-gränsen på 10 000 EUR gäller kundlandets skattesats via One Stop Shop (OSS).',
+        'guide_sources_title' => 'Datakällor och verifiering',
+        'guide_sources_body' => 'Skattesatserna på EU VAT Info hämtas från Europeiska kommissionens TEDB-databas, Ditt Europa och nationella skattemyndigheter; de kontrolleras varje vecka och drivs oberoende av UAB BusinessPress.',
+        'guide_read_guides' => 'Läs EU:s momsguider',
+        'guide_validate_vat' => 'Kontrollera ett EU-momsnummer',
+        'guide_about_data' => 'Om data och utgivare',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Normalsatsen ändrades från :old % till :new % den :date.',
     'faq_number_q' => 'Hur ser ett momsnummer från :country ut?',
     'faq_number_a' => 'Momsnummer från :country börjar med :prefix och följer formatet :format, där 9 är en siffra, L en bokstav och X en bokstav eller en siffra. Du kan kontrollera ett nummer i EU:s VIES-register med vår momsnummerkontroll.',
+        'guide_add_title' => 'Lägga till moms på ett nettobelopp',
+        'guide_add_body' => 'Multiplicera nettopriset med (1 + skattesats / 100) för totalen inklusive moms, eller med (skattesats / 100) för enbart momsbeloppet. Med 19 % moms på 500 EUR blir momsen 95 EUR och totalen 595 EUR.',
+        'guide_remove_title' => 'Räkna bort moms från ett bruttobelopp',
+        'guide_remove_body' => 'Dividera bruttobeloppet med (1 + skattesats / 100) för att få nettobeloppet och dra sedan bort det från bruttobeloppet för att få momsen. Att dra av procentsatsen direkt ger fel beskattningsunderlag och avvikande momsdeklarationer.',
+        'guide_which_rate_title' => 'Välja rätt land och skattesats',
+        'guide_which_rate_body' => 'Inhemsk försäljning följer normalt säljarens skattesats, medan B2C-digitala tjänster och distansförsäljning över 10 000 EUR per år följer kundens EU-land. Gränsöverskridande B2B-leveranser kan ofta faktureras momsfritt eller med omvänd skattskyldighet efter VIES-kontroll.',
   ),
   'trust' => 
   array (

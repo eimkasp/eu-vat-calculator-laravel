@@ -75,6 +75,10 @@ return array (
     'developers' => 'Forbróirí',
     'mcp_server' => 'Freastalaí MCP',
     'data_source_note' => 'Rátaí ón gCoimisiún Eorpach, fíoraithe gach seachtain',
+        'about' => 'Fúinn',
+        'contact' => 'Teagmháil',
+        'terms' => 'Téarmaí úsáide',
+        'independence_note' => 'Foilsithe ag UAB BusinessPress. Tagairt neamhspleách — níl baint aige leis an Aontas Eorpach ná leis an gCoimisiún Eorpach.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Nuashonruithe agus acmhainní CBL',
     'map_card_title' => 'An Eoraip d\'aon amharc',
     'map_card_text' => 'Féach ar gach ráta caighdeánach CBL ar léarscáil idirghníomhach den Eoraip.',
+        'guide_heading' => 'Mar a oibríonn rátaí CBL san Aontas Eorpach',
+        'guide_intro' => 'Leanann Cáin Bhreisluacha (CBL) sna 27 mBallstát Treoir CBL an AE, agus socraíonn gach tír a rátaí náisiúnta féin laistigh d’íosmhéideanna an Aontais.',
+        'guide_rates_title' => 'Rátaí caighdeánacha, laghdaithe agus speisialta',
+        'guide_rates_body' => 'Cuireann gach Ballstát ráta caighdeánach 15% ar a laghad i bhfeidhm ar fhormhór na n-earraí agus na seirbhísí, ó 17% i Lucsamburg go 27% san Ungáir. Bíonn ráta laghdaithe amháin nó dhó (5% ar a laghad) ag formhór na dtíortha le haghaidh bia, leabhar, iompair paisinéirí agus leigheasanna, chomh maith le rátaí sár-laghdaithe (faoi 5%) nó rátaí páirceála (12% nó níos mó) i dtíortha áirithe.',
+        'guide_formulas_title' => 'CBL a shuimiú agus a bhaint go cruinn',
+        'guide_formulas_body' => 'Chun CBL a chur le méid glan, iolraigh faoi 1 + ráta / 100. Chun CBL a bhaint as iomlán comhlán lena n-áirítear CBL, roinn ar 1 + ráta / 100 seachas an céatadán a dhealú go díreach.',
+        'guide_formulas_example' => 'Sampla ag 21%: 1,000 EUR glan + 21% CBL = 1,210 EUR comhlán. 21% CBL a bhaint as 1,000 EUR comhlán: 1,000 / 1.21 = 826.45 EUR glan agus 173.55 EUR CBL.',
+        'guide_crossborder_title' => 'Díolacháin trasteorann B2B agus B2C',
+        'guide_crossborder_body' => 'I gcás seirbhísí trasteorann B2B san AE, aistríonn an muirear droim ar ais an dliteanas CBL chuig an gcustaiméir gnó nuair a dheimhnítear a uimhir CBL in VIES. Maidir le cian-díolacháin B2C agus seirbhísí digiteacha os cionn na tairsí bliantúla 10,000 EUR, cuirtear CBL tír an chustaiméara i bhfeidhm tríd an Ionad Ilfhreastail (OSS).',
+        'guide_sources_title' => 'Foinsí sonraí agus fíorú',
+        'guide_sources_body' => 'Tagann na rátaí ar EU VAT Info ó bhunachar sonraí TEDB an Choimisiúin Eorpaigh, Your Europe agus údaráis chánach náisiúnta; seiceáiltear iad go seachtainiúil agus coinníonn UAB BusinessPress iad go neamhspleách.',
+        'guide_read_guides' => 'Léigh treoracha CBL an AE',
+        'guide_validate_vat' => 'Fíoraigh uimhir CBL an AE',
+        'guide_about_data' => 'Faoi na sonraí & an bhfoilsitheoir',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'D\'athraigh an ráta caighdeánach ó :old% go :new% ar :date.',
     'faq_number_q' => 'Cén chuma atá ar uimhir CBL ó :country?',
     'faq_number_a' => 'Tosaíonn uimhreacha CBL ó :country le :prefix agus leanann siad an fhormáid :format, áit a bhfuil 9 ina dhigit, L ina litir agus X ina litir nó ina dhigit. Is féidir leat uimhir a sheiceáil i gclár VIES an AE leis an uirlis seiceála uimhreacha CBL.',
+        'guide_add_title' => 'CBL a chur le méid glan',
+        'guide_add_body' => 'Iolraigh an praghas glan faoi (1 + ráta / 100) chun an t-iomlán comhlán a fháil, nó faoi (ráta / 100) chun méid an CBL amháin a fháil. Mar shampla, tugann 19% CBL ar 500 EUR 95 EUR CBL agus 595 EUR san iomlán.',
+        'guide_remove_title' => 'CBL a bhaint as méid comhlán',
+        'guide_remove_body' => 'Roinn an méid comhlán ar (1 + ráta / 100) chun an praghas glan a aimsiú, agus dealraigh é sin ón iomlán comhlán chun an CBL a fháil. Laghdaíonn dealú díreach an chéatadáin ón iomlán comhlán an bonn glan go mícheart.',
+        'guide_which_rate_title' => 'An tír agus an ráta ceart a roghnú',
+        'guide_which_rate_body' => 'Leanann soláthairtí intíre ráta tír an díoltóra de ghnáth, ach leanann seirbhísí digiteacha agus cian-díolacháin B2C os cionn 10,000 EUR sa bhliain ráta tír an chustaiméara. Is minic a bhíonn ráta nialasach nó muirear droim ar ais i gceist le soláthairtí trasteorann B2B tar éis seiceála in VIES.',
   ),
   'trust' => 
   array (

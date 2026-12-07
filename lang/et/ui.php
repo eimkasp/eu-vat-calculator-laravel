@@ -75,6 +75,10 @@ return array (
     'developers' => 'Arendajatele',
     'mcp_server' => 'MCP server',
     'data_source_note' => 'Määrad pärinevad Euroopa Komisjonilt ja neid kontrollitakse iga nädal',
+        'about' => 'Meist',
+        'contact' => 'Kontakt',
+        'terms' => 'Kasutustingimused',
+        'independence_note' => 'Väljaandja UAB BusinessPress. Sõltumatu teatmik — ei ole seotud Euroopa Liidu ega Euroopa Komisjoniga.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Käibemaksu uudised ja ressursid',
     'map_card_title' => 'Euroopa ühe pilguga',
     'map_card_text' => 'Vaadake kõiki käibemaksu tavamäärasid Euroopa interaktiivsel kaardil.',
+        'guide_heading' => 'Kuidas Euroopa Liidu käibemaksumäärad toimivad',
+        'guide_intro' => 'Käibemaks (VAT) kõigis 27 EL-i liikmesriigis lähtub EL-i käibemaksudirektiivist, kuid iga riik kehtestab oma riiklikud määrad üleliiduliste alammäärade piires.',
+        'guide_rates_title' => 'Standard-, vähendatud ja erimäärad',
+        'guide_rates_body' => 'Iga EL-i liikmesriik rakendab enamikule kaupadele ja teenustele vähemalt 15% standardmäära — alates 17% Luksemburgis kuni 27% Ungaris. Enamikus riikides kehtib ka üks või kaks vähendatud määra (vähemalt 5%) põhikaupadele nagu toit, raamatud, reisijatevedu ja ravimid ning üksikutes riikides ülivähendatud (alla 5%) või üleminekumäärad (vähemalt 12%).',
+        'guide_formulas_title' => 'Käibemaksu täpne lisamine ja lahutamine',
+        'guide_formulas_body' => 'Käibemaksu lisamiseks netosummale korrutage arvuga 1 + määr / 100. Käibemaksu eraldamiseks käibemaksuga brutosummast jagage arvuga 1 + määr / 100, mitte ärge lahutage protsenti otse.',
+        'guide_formulas_example' => 'Näide 21% määraga: 1 000 EUR neto + 21% käibemaks = 1 210 EUR bruto. 21% käibemaksu eraldamine 1 000 EUR brutosummast: 1 000 / 1,21 = 826,45 EUR neto ja 173,55 EUR käibemaks.',
+        'guide_crossborder_title' => 'Piiriülesed B2B ja B2C tehingud',
+        'guide_crossborder_body' => 'EL-isisese piiriülese B2B-teenuse puhul läheb käibemaksukohustus pöördmaksustamisega enamasti ärikliendile pärast tema KMKR-numbri kontrollimist VIES-is. Üle 10 000 EUR aastase piiriülese B2C-kaugmüügi ja digiteenuste korral rakendub sihtriigi määr, mida saab deklareerida OSS-erikorras.',
+        'guide_sources_title' => 'Andmeallikad ja kontroll',
+        'guide_sources_body' => 'EU VAT Info määrad pärinevad Euroopa Komisjoni TEDB andmebaasist, portaalist Teie Euroopa ja riiklikelt maksuametitelt; neid kontrollitakse kord nädalas ning haldab sõltumatult UAB BusinessPress.',
+        'guide_read_guides' => 'Loe EL-i käibemaksujuhendeid',
+        'guide_validate_vat' => 'Kontrolli EL-i KMKR-numbrit',
+        'guide_about_data' => 'Andmetest ja väljaandjast',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Üldmäär muutus :old%-lt :new%-le kuupäeval :date.',
     'faq_number_q' => 'Milline on riigi :country KMKR-number?',
     'faq_number_a' => 'Riigi :country KMKR-numbrid algavad eesliitega :prefix ja on vormingus :format, kus 9 on number, L täht ja X täht või number. Numbrit saate ELi VIES-registris kontrollida meie KMKR-numbri kontrolliga.',
+        'guide_add_title' => 'Käibemaksu lisamine netosummale',
+        'guide_add_body' => 'Korrutage netohind arvuga (1 + määr / 100), et saada brutokogusumma, või arvuga (määr / 100), et leida ainult käibemaks. Näiteks 19% lisamine 500 EUR summale annab 95 EUR käibemaksu ja 595 EUR bruto.',
+        'guide_remove_title' => 'Käibemaksu eraldamine brutosummast',
+        'guide_remove_body' => 'Jagage brutosumma arvuga (1 + määr / 100), et leida netohind, ning lahutage see brutosummast käibemaksu saamiseks. Protsendi otsene lahutamine brutohinnast vähendab netosummat valesti ja tekitab käibedeklaratsioonis vahesid.',
+        'guide_which_rate_title' => 'Õige riigi ja määra valimine',
+        'guide_which_rate_body' => 'Riigisisestele tehingutele kehtib üldjuhul müüja riigi määr, kuid B2C digiteenustele ja kaugmüügile üle 10 000 EUR aastas kehtib kliendi riigi määr. Piiriülesed B2B-tarned võivad pärast VIES-kontrolli kuuluda nullmäära või pöördmaksustamise alla.',
   ),
   'trust' => 
   array (

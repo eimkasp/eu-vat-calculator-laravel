@@ -75,6 +75,10 @@ return array (
     'developers' => 'Za razvijalce',
     'mcp_server' => 'Strežnik MCP',
     'data_source_note' => 'Stopnje so pridobljene od Evropske komisije in se preverjajo vsak teden',
+        'about' => 'O nas',
+        'contact' => 'Kontakt',
+        'terms' => 'Pogoji uporabe',
+        'independence_note' => 'Izdajatelj UAB BusinessPress. Neodvisen priročnik — ni povezan z Evropsko unijo ali Evropsko komisijo.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novice o DDV in viri',
     'map_card_title' => 'Evropa na prvi pogled',
     'map_card_text' => 'Oglejte si vse splošne stopnje DDV na interaktivnem zemljevidu Evrope.',
+        'guide_heading' => 'Kako delujejo stopnje DDV v Evropski uniji',
+        'guide_intro' => 'Davek na dodano vrednost (DDV) v 27 državah članicah EU sledi direktivi EU o DDV, pri čemer vsaka država določi svoje nacionalne stopnje znotraj skupnih najnižjih mej.',
+        'guide_rates_title' => 'Splošne, znižane in posebne stopnje',
+        'guide_rates_body' => 'Vsaka država članica EU za večino blaga in storitev uporablja splošno stopnjo najmanj 15 % — od 17 % v Luksemburgu do 27 % na Madžarskem. Večina držav uporablja tudi eno ali dve znižani stopnji (najmanj 5 %) za hrano, knjige, potniški prevoz in zdravila, nekatere pa še super znižane (pod 5 %) ali prehodne stopnje (najmanj 12 %).',
+        'guide_formulas_title' => 'Natančno prištevanje in izločanje DDV',
+        'guide_formulas_body' => 'Če želite neto znesku prišteti DDV, ga pomnožite z 1 + stopnja / 100. Če želite DDV izločiti iz bruto zneska z vključenim davkom, ga delite z 1 + stopnja / 100 namesto neposrednega odštevanja odstotka.',
+        'guide_formulas_example' => 'Primer pri 21 %: 1.000 EUR neto + 21 % DDV = 1.210 EUR bruto. Izločitev 21 % DDV iz 1.000 EUR bruto: 1.000 / 1,21 = 826,45 EUR neto in 173,55 EUR DDV.',
+        'guide_crossborder_title' => 'Čezmejna B2B in B2C prodaja',
+        'guide_crossborder_body' => 'Pri čezmejnih storitvah B2B v EU obrnjena davčna obveznost običajno prenese DDV na poslovnega kupca po potrditvi njegove identifikacijske številke za DDV v VIES. Za čezmejno prodajo B2C na daljavo in digitalne storitve nad letnim pragom 10.000 EUR velja stopnja države kupca prek ureditve VEM (OSS).',
+        'guide_sources_title' => 'Viri podatkov in preverjanje',
+        'guide_sources_body' => 'Stopnje na EU VAT Info izvirajo iz zbirke TEDB Evropske komisije, portala Tvoja Evropa in nacionalnih davčnih uprav; preverjajo se tedensko in jih neodvisno vzdržuje UAB BusinessPress.',
+        'guide_read_guides' => 'Preberite vodnike za DDV v EU',
+        'guide_validate_vat' => 'Preverite ID za DDV v EU',
+        'guide_about_data' => 'O podatkih in izdajatelju',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Splošna stopnja se je :date spremenila s :old % na :new %.',
     'faq_number_q' => 'Kako je videti številka za DDV iz države :country?',
     'faq_number_a' => 'Številke za DDV iz države :country se začnejo s :prefix in imajo obliko :format, kjer je 9 števka, L črka, X pa črka ali števka. Številko lahko preverite v registru VIES EU z našim orodjem za preverjanje številk za DDV.',
+        'guide_add_title' => 'Prištevanje DDV neto znesku',
+        'guide_add_body' => 'Neto ceno pomnožite z (1 + stopnja / 100) za bruto znesek ali s (stopnja / 100) samo za znesek davka. Na primer, 19 % DDV na 500 EUR znaša 95 EUR davka in 595 EUR bruto.',
+        'guide_remove_title' => 'Izločanje DDV iz bruto zneska',
+        'guide_remove_body' => 'Bruto znesek delite z (1 + stopnja / 100), da dobite neto osnovo, nato pa jo odštejte od bruto zneska za znesek DDV. Neposredno odštevanje odstotka od bruto cene izkrivi davčno osnovo.',
+        'guide_which_rate_title' => 'Izbira prave države in stopnje',
+        'guide_which_rate_body' => 'Domače dobave sledijo stopnji države prodajalca, medtem ko digitalne storitve in prodaja B2C na daljavo nad 10.000 EUR letno sledijo stopnji države kupca. Čezmejne dobave B2B so po preverjanju v VIES pogosto oproščene ali podvržene obrnjeni davčni obveznosti.',
   ),
   'trust' => 
   array (

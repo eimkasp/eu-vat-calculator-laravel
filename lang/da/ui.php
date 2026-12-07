@@ -75,6 +75,10 @@ return array (
     'developers' => 'Udviklere',
     'mcp_server' => 'MCP-server',
     'data_source_note' => 'Satserne stammer fra Europa-Kommissionen og kontrolleres hver uge',
+        'about' => 'Om os',
+        'contact' => 'Kontakt',
+        'terms' => 'Brugervilkår',
+        'independence_note' => 'Udgivet af UAB BusinessPress. Uafhængig reference — ikke tilknyttet Den Europæiske Union eller Europa-Kommissionen.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Momsnyheder og ressourcer',
     'map_card_title' => 'Europa i overblik',
     'map_card_text' => 'Se alle standardmomssatser på et interaktivt kort over Europa.',
+        'guide_heading' => 'Sådan fungerer momssatser i EU',
+        'guide_intro' => 'Moms (VAT) i de 27 EU-medlemsstater følger EU’s momsdirektiv, mens hvert land fastsætter sine egne nationale satser inden for EU’s minimumskrav.',
+        'guide_rates_title' => 'Standardsatser, reducerede og særlige satser',
+        'guide_rates_body' => 'Hvert EU-land anvender en standardmomssats på mindst 15 % på de fleste varer og tjenester — fra 17 % i Luxembourg til 27 % i Ungarn. De fleste lande har også en eller to reducerede satser (mindst 5 %) for bl.a. fødevarer, bøger, persontransport og medicin samt superreducerede satser (under 5 %) eller parkeringssatser (mindst 12 %) i enkelte lande.',
+        'guide_formulas_title' => 'Præcis tillæg og fratræk af moms',
+        'guide_formulas_body' => 'For at lægge moms til et nettobeløb ganges med 1 + sats / 100. For at udskille moms fra et bruttobeløb inkl. moms divideres med 1 + sats / 100 frem for at trække procentsatsen direkte fra.',
+        'guide_formulas_example' => 'Eksempel ved 21 %: 1.000 EUR netto + 21 % moms = 1.210 EUR brutto. Udskillelse af 21 % moms fra 1.000 EUR brutto: 1.000 / 1,21 = 826,45 EUR netto og 173,55 EUR moms.',
+        'guide_crossborder_title' => 'Grænseoverskridende B2B- og B2C-salg',
+        'guide_crossborder_body' => 'Ved grænseoverskridende B2B-tjenester i EU flytter omvendt betalingspligt normalt momsafregningen til erhvervskunden, når momsnummeret er verificeret i VIES. Ved B2C-fjernsalg og digitale ydelser over EU-grænsen på 10.000 EUR om året gælder kundens landesats via One Stop Shop (OSS).',
+        'guide_sources_title' => 'Datakilder og kontrol',
+        'guide_sources_body' => 'Satserne på EU VAT Info stammer fra Europa-Kommissionens TEDB-database, Dit Europa og nationale skattemyndigheder; de kontrolleres ugentligt og drives uafhængigt af UAB BusinessPress.',
+        'guide_read_guides' => 'Læs EU-momsguider',
+        'guide_validate_vat' => 'Kontrollér et EU-momsnummer',
+        'guide_about_data' => 'Om data og udgiver',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Standardsatsen ændrede sig fra :old % til :new % den :date.',
     'faq_number_q' => 'Hvordan ser et momsnummer fra :country ud?',
     'faq_number_a' => 'Momsnumre fra :country begynder med :prefix og følger formatet :format, hvor 9 er et ciffer, L et bogstav og X et bogstav eller et ciffer. Du kan tjekke et nummer i EU\'s VIES-register med vores momsnummertjek.',
+        'guide_add_title' => 'Tillæg af moms til et nettobeløb',
+        'guide_add_body' => 'Gang nettoprisen med (1 + sats / 100) for at få totalen inkl. moms, eller med (sats / 100) for selve momsbeløbet. Med 19 % moms på 500 EUR bliver momsen 95 EUR og bruttobeløbet 595 EUR.',
+        'guide_remove_title' => 'Fratræk af moms fra et bruttobeløb',
+        'guide_remove_body' => 'Divider bruttobeløbet med (1 + sats / 100) for at finde nettobeløbet, og træk det fra bruttobeløbet for at få momsen. Direkte fratræk af procentsatsen giver et forkert nettogrundlag og afstemningsfejl.',
+        'guide_which_rate_title' => 'Valg af rette land og sats',
+        'guide_which_rate_body' => 'Indenlandske leverancer følger normalt sælgerens momssats, mens B2C digitale tjenester og fjernsalg over 10.000 EUR årligt følger kundens EU-land. Grænseoverskridende B2B-salg kan ofte faktureres uden moms eller med omvendt betalingspligt efter VIES-kontrol.',
   ),
   'trust' => 
   array (

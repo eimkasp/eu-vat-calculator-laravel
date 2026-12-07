@@ -75,6 +75,10 @@ return array (
     'developers' => 'Pro vývojáře',
     'mcp_server' => 'MCP server',
     'data_source_note' => 'Sazby pocházejí od Evropské komise a jsou ověřovány každý týden',
+        'about' => 'O projektu',
+        'contact' => 'Kontakt',
+        'terms' => 'Podmínky použití',
+        'independence_note' => 'Vydává UAB BusinessPress. Nezávislý přehled — není spojen s Evropskou unií ani Evropskou komisí.',
   ),
   'home_page' => 
   array (
@@ -102,6 +106,20 @@ return array (
     'sidebar_label' => 'Novinky v DPH a zdroje',
     'map_card_title' => 'Evropa na první pohled',
     'map_card_text' => 'Prohlédněte si všechny standardní sazby DPH na interaktivní mapě Evropy.',
+        'guide_heading' => 'Jak fungují sazby DPH v Evropské unii',
+        'guide_intro' => 'Daň z přidané hodnoty (DPH) ve 27 členských státech EU se řídí směrnicí o DPH, přičemž každý stát stanovuje vlastní sazby v rámci minimálních limitů Unie.',
+        'guide_rates_title' => 'Základní, snížené a zvláštní sazby',
+        'guide_rates_body' => 'Každý členský stát EU uplatňuje základní sazbu nejméně 15 % na většinu zboží a služeb — od 17 % v Lucembursku po 27 % v Maďarsku. Většina zemí má také jednu nebo dvě snížené sazby (nejméně 5 %) pro potraviny, knihy, osobní dopravu či léky a vybrané státy zachovávají supersnížené sazby pod 5 % nebo parkovací sazby od 12 %.',
+        'guide_formulas_title' => 'Přesný výpočet přičtení a odečtení DPH',
+        'guide_formulas_body' => 'Pro přičtení DPH k ceně bez daně vynásobte částku hodnotou 1 + sazba / 100. Pro vyčíslení DPH z celkové částky s daní vydělte hodnotou 1 + sazba / 100, nikoli prostým odečtením procenta.',
+        'guide_formulas_example' => 'Příklad při 21 %: 1 000 EUR bez DPH + 21 % DPH = 1 210 EUR s DPH. Vyjmutí 21 % DPH z 1 000 EUR s DPH: 1 000 / 1,21 = 826,45 EUR základ a 173,55 EUR DPH.',
+        'guide_crossborder_title' => 'Přeshraniční B2B a B2C plnění',
+        'guide_crossborder_body' => 'U přeshraničních B2B služeb v EU přenáší přenesení daňové povinnosti (reverse charge) odvod DPH na odběratele po ověření jeho DIČ ve VIES. U přeshraničních B2C prodejů na dálku a digitálních služeb nad roční limit 10 000 EUR platí sazba země zákazníka, kterou lze vykazovat přes režim OSS.',
+        'guide_sources_title' => 'Zdroje dat a ověřování',
+        'guide_sources_body' => 'Sazby na EU VAT Info pocházejí z databáze Evropské komise TEDB, portálu Vaše Evropa a národních finančních správ; jsou týdně kontrolovány a nezávisle provozovány společností UAB BusinessPress.',
+        'guide_read_guides' => 'Průvodce DPH v EU',
+        'guide_validate_vat' => 'Ověřit DIČ v EU',
+        'guide_about_data' => 'O datech a vydavateli',
   ),
   'calculator' => 
   array (
@@ -226,6 +244,12 @@ return array (
     'faq_changed_a' => 'Základní sazba se změnila z :old % na :new % dne :date.',
     'faq_number_q' => 'Jak vypadá DIČ ze země :country?',
     'faq_number_a' => 'DIČ ze země :country začíná předponou :prefix a má formát :format, kde 9 je číslice, L písmeno a X písmeno nebo číslice. Ověřit ho můžete v registru VIES Evropské unie pomocí našeho nástroje pro ověření DIČ.',
+        'guide_add_title' => 'Přičtení DPH k základu daně',
+        'guide_add_body' => 'Vynásobte cenu bez DPH hodnotou (1 + sazba / 100) pro získání částky s DPH, nebo hodnotou (sazba / 100) pro samotnou daň. Například 19 % DPH z 500 EUR činí 95 EUR daně a 595 EUR celkem.',
+        'guide_remove_title' => 'Výpočet DPH z částky včetně daně',
+        'guide_remove_body' => 'Vydělte částku s DPH hodnotou (1 + sazba / 100) pro získání základu daně a rozdíl tvoří samotná DPH. Přímé odečtení procenta z koncové ceny zkresluje základ daně i kontrolní hlášení.',
+        'guide_which_rate_title' => 'Volba správné země a sazby',
+        'guide_which_rate_body' => 'Tuzemská plnění se řídí sazbou země prodejce, zatímco B2C digitální služby a prodeje na dálku nad 10 000 EUR ročně podléhají sazbě země zákazníka. Přeshraniční B2B dodávky často podléhají osvobození nebo přenesení daňové povinnosti po ověření ve VIES.',
   ),
   'trust' => 
   array (

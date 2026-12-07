@@ -16,7 +16,7 @@
         <x-slot:actions>
             <span class="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-sm text-ink-muted">
                 <x-ui.icon name="clock" class="size-4" />
-                <span>Last updated <time class="tabular" datetime="2026-11-27">27 November 2026</time></span>
+                <span>Last updated <time class="tabular" datetime="2026-12-07">7 December 2026</time></span>
             </span>
         </x-slot:actions>
     </x-page-header>
@@ -28,7 +28,7 @@
                 {{-- 1. Introduction --}}
                 <h2>1. Introduction</h2>
                 <p>
-                    EU VAT Info ("we", "us", or "our") operates the website
+                    <strong>UAB BusinessPress</strong> ("we", "us", or "our") publishes and operates EU VAT Info at
                     <a href="{{ $siteUrl }}">{{ $siteHost }}</a> and the EU VAT Info mobile applications
                     for iOS and Android (collectively, the "Service"). This Privacy Policy explains how we collect,
                     use, disclose, and safeguard your information when you use our Service.
@@ -207,11 +207,17 @@
 
                 {{-- 14. Contact Us --}}
                 <h2>14. Contact Us</h2>
-                <p>If you have questions about this Privacy Policy or our data practices, please contact us:</p>
+                <p>If you have questions about this Privacy Policy, our data practices, or your rights under GDPR, please contact the publisher:</p>
                 <ul>
+                    <li><strong>Publisher:</strong> UAB BusinessPress (<a href="https://businesspress.io" target="_blank" rel="noopener noreferrer">businesspress.io<x-ui.new-tab /></a>)</li>
                     <li><strong>Email:</strong> <a href="mailto:privacy@businesspress.io">privacy@businesspress.io</a></li>
                     <li><strong>Website:</strong> <a href="{{ $siteUrl }}">{{ $siteHost }}</a></li>
                 </ul>
+                <p>
+                    See also <a href="{{ locale_path('/about') }}">About EU VAT Info</a>,
+                    <a href="{{ locale_path('/contact') }}">Contact us</a> and
+                    <a href="{{ locale_path('/terms') }}">Terms of use</a>.
+                </p>
 
             </div>
         </div>
