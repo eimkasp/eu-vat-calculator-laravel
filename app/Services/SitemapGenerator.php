@@ -2,8 +2,6 @@
 
 namespace App\Services;
 
-use App\Livewire\SharedCalculation;
-use App\Livewire\TopCalculations;
 use App\Models\Country;
 use App\Models\VatRateChange;
 use App\Support\Seo\SeoPolicy;
@@ -13,7 +11,7 @@ use Illuminate\Support\Facades\File;
 
 class SitemapGenerator
 {
-    public const SECTIONS = ['core', 'countries', 'validators', 'changes', 'calculations', 'categories', 'editorial'];
+    public const SECTIONS = ['core', 'countries', 'validators', 'changes', 'categories', 'editorial'];
 
     /** Sections listed in the index only while they have pages (categories need verified rules). */
     public const OPTIONAL_SECTIONS = ['categories'];
@@ -96,7 +94,6 @@ class SitemapGenerator
             'countries' => $this->countryRecords('/vat-calculator'),
             'validators' => $this->countryRecords('/vat-number-validator'),
             'changes' => $this->changeRecords(),
-            'calculations' => $this->calculationRecords(),
             'categories' => $this->categoryRecords(),
             'editorial' => $this->editorialRecords(),
         };
@@ -124,14 +121,11 @@ class SitemapGenerator
             ['path' => '/vat-validation-api', 'lastmod' => $lastmod, 'locales' => $this->englishOnly()],
             ['path' => '/vat-map', 'lastmod' => $lastmod],
             ['path' => '/tools', 'lastmod' => $lastmod],
-            ['path' => '/top-vat-calculations', 'lastmod' => $lastmod],
-            ...array_map(fn (int $amount) => ['path' => '/top-vat-calculations/'.$amount, 'lastmod' => $lastmod], TopCalculations::AMOUNTS),
             ['path' => '/datasets/eu-vat-rates', 'lastmod' => $datasetLastmod, 'locales' => $this->englishOnly()],
             ['path' => '/mcp-server', 'lastmod' => $release],
             ['path' => '/styleguide', 'locales' => $this->englishOnly(), 'lastmod' => $release],
             ['path' => '/brand', 'locales' => $this->englishOnly(), 'lastmod' => $release],
             ['path' => '/entity-map', 'locales' => $this->englishOnly(), 'lastmod' => $lastmod],
-            ['path' => '/sitemap', 'lastmod' => $lastmod],
             ['path' => '/compare', 'lastmod' => $lastmod],
             ['path' => '/chrome-extension', 'locales' => $this->englishOnly(), 'lastmod' => $release],
             ['path' => '/about', 'locales' => $this->englishOnly(), 'lastmod' => $release],
@@ -261,26 +255,6 @@ class SitemapGenerator
         }
 
         return $records;
-    }
-
-    /**
-     * The indexable shared calculations: every top amount at each member state's standard rate, in both directions,
-     * exactly the set CalculationIndexing accepts. The pages carry their own hreflang, so the entries list no
-     * alternates and the section stays small enough to crawl.
-     */
-    protected function calculationRecords(): Collection
-    {
-        $updated = Country::query()->where('is_eu_member', true)->pluck('updated_at', 'slug');
-
-        return collect(TopCalculations::euCountries())
-            ->filter(fn (array $country) => $country['standard_rate'] > 0)
-            ->flatMap(fn (array $country) => collect(TopCalculations::AMOUNTS)->crossJoin(['exclude', 'include'])
-                ->map(fn (array $pair) => [
-                    'path' => '/vat-calculation/'.$country['slug'].'/'.$pair[0].'/'.SharedCalculation::segment($country['standard_rate']).'/'.$pair[1],
-                    'lastmod' => CarbonImmutable::parse($updated[$country['slug']] ?? now()->startOfDay())->toAtomString(),
-                    'alternates' => false,
-                ]))
-            ->values();
     }
 
     protected function editorialRecords(): Collection

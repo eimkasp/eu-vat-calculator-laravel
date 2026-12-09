@@ -167,13 +167,21 @@ Route::get('/vat-change-alerts/unsubscribe/{subscription}', [VatChangeSubscripti
     ->name('vat-change-alerts.unsubscribe');
 
 // Non-localised routes (sitemap, embed, API, etc.)
-Route::get('/sitemap/generate', [SitemapController::class, 'index'])->name('sitemap.generate');
-Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::withoutMiddleware([
+    EncryptCookies::class,
+    AddQueuedCookiesToResponse::class,
+    StartSession::class,
+    ShareErrorsFromSession::class,
+    PreventRequestForgery::class,
+])->group(function () {
+    Route::get('/sitemap/generate', [SitemapController::class, 'index'])->name('sitemap.generate');
+    Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+    Route::get('/sitemaps/{section}.xml', [SitemapController::class, 'section'])
+        ->where('section', 'core|countries|validators|changes|categories|editorial')
+        ->name('sitemap.section');
+});
 Route::get('/datasets/eu-vat-rates.csv', [VatDatasetDownloadController::class, 'csv'])->name('vat-dataset.csv');
 Route::get('/datasets/eu-vat-rates.json', [VatDatasetDownloadController::class, 'json'])->name('vat-dataset.json');
-Route::get('/sitemaps/{section}.xml', [SitemapController::class, 'section'])
-    ->where('section', 'core|countries|validators|changes|calculations|categories|editorial')
-    ->name('sitemap.section');
 
 // RFC 9727 — API Catalog
 Route::get('/.well-known/api-catalog', [WellKnownController::class, 'apiCatalog'])->name('api-catalog');

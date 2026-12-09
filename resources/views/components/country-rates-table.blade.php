@@ -114,9 +114,16 @@
                             </div>
                         </td>
                         <td class="py-1.5 pr-5 text-right sm:pr-6">
-                            <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="inline-flex size-9 items-center justify-center rounded-control text-ink-quiet transition-colors hover:bg-action-soft hover:text-action" aria-label="{{ __('ui.home_page.calculate_for', ['country' => $country->display_name]) }}">
-                                <x-ui.icon name="arrow-right" class="size-4" />
-                            </a>
+                            <div class="inline-flex items-center justify-end gap-1">
+                                @if($country->is_eu_member && $country->vies_available)
+                                    <a href="{{ locale_path('/vat-number-validator/'.$country->slug) }}" class="inline-flex size-9 items-center justify-center rounded-control text-ink-quiet transition-colors hover:bg-action-soft hover:text-action" title="{{ __('ui.vies_page.country_h1', ['country' => $country->display_name]) }}" aria-label="{{ __('ui.vies_page.country_h1', ['country' => $country->display_name]) }}">
+                                        <x-ui.icon name="shield-check" class="size-4" />
+                                    </a>
+                                @endif
+                                <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="inline-flex size-9 items-center justify-center rounded-control text-ink-quiet transition-colors hover:bg-action-soft hover:text-action" aria-label="{{ __('ui.home_page.calculate_for', ['country' => $country->display_name]) }}">
+                                    <x-ui.icon name="arrow-right" class="size-4" />
+                                </a>
+                            </div>
                         </td>
                     </tr>
                 @endforeach

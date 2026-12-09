@@ -81,6 +81,51 @@ class SeoPolicy
             : 'noindex, follow';
     }
 
+    /**
+     * Exact paths and path prefixes whose body text is English in every language.
+     * Internal links to these paths stay on the canonical English URL instead of creating /{locale} duplicates.
+     */
+    public const ENGLISH_ONLY_EXACT_PATHS = [
+        '/about',
+        '/blog',
+        '/brand',
+        '/changelog',
+        '/chrome-extension',
+        '/contact',
+        '/datasets/eu-vat-rates',
+        '/donate',
+        '/entity-map',
+        '/privacy',
+        '/styleguide',
+        '/terms',
+        '/vat-validation-api',
+    ];
+
+    public const ENGLISH_ONLY_PREFIXES = [
+        '/blog/',
+        '/vat-changes/',
+        '/vat-guides/',
+        '/vat-rates/',
+    ];
+
+    public static function isEnglishOnlyPath(string $path): bool
+    {
+        $normalized = '/'.ltrim((string) parse_url($path, PHP_URL_PATH), '/');
+        $trimmed = $normalized === '/' ? '/' : rtrim($normalized, '/');
+
+        if (in_array($trimmed, self::ENGLISH_ONLY_EXACT_PATHS, true)) {
+            return true;
+        }
+
+        foreach (self::ENGLISH_ONLY_PREFIXES as $prefix) {
+            if (str_starts_with($normalized, $prefix)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public function isTranslatedRoute(?string $route): bool
     {
         return ! in_array(preg_replace('/^locale\./', '', (string) $route), self::ENGLISH_BODY_ROUTES, true);
@@ -102,11 +147,7 @@ class SeoPolicy
         }
 
         if (request()->routeIs('shared-calculation', 'locale.shared-calculation')) {
-            return CalculationIndexing::isTopCalculation(
-                (string) request()->route('country'),
-                (float) request()->route('amount'),
-                (float) request()->route('rate'),
-            );
+            return false;
         }
 
         return true;

@@ -34,7 +34,27 @@ it('keeps translated pages self-canonical with hreflang in every language', func
         ->assertSee('<meta name="robots" content="index, follow">', false)
         ->assertSee('<link rel="canonical" href="https://eu-vat.info'.$path.'">', false)
         ->assertSee('hreflang="x-default"', false);
-})->with(['/de/tools', '/fr/mcp-server', '/hu/top-vat-calculations', '/sl/top-vat-calculations/1000']);
+})->with(['/de/tools', '/fr/mcp-server', '/hu/vat-map', '/sl/vat-changes']);
+
+it('links internal English-only routes directly to their canonical English URLs from localized pages', function () {
+    Country::factory()->create([
+        'name' => 'Germany',
+        'slug' => 'germany',
+        'iso_code' => 'DE',
+        'standard_rate' => 19,
+        'is_eu_member' => true,
+        'vies_available' => true,
+    ]);
+
+    $this->get('/de/vat-calculator/germany')
+        ->assertOk()
+        ->assertSee('href="/about"', false)
+        ->assertSee('href="/blog"', false)
+        ->assertSee('href="/chrome-extension"', false)
+        ->assertDontSee('href="/de/about"', false)
+        ->assertDontSee('href="/de/blog"', false)
+        ->assertDontSee('href="/de/chrome-extension"', false);
+});
 
 it('only names routes that exist', function () {
     foreach (SeoPolicy::ENGLISH_BODY_ROUTES as $name) {
@@ -82,11 +102,11 @@ it('lists a sitemap URL in every language only when its page is translated', fun
     }
 
     expect(array_keys($listed))->toContain(
-        '/', '/top-vat-calculations/1000', '/vat-calculator/germany', '/vat-number-validator/france', '/vat-changes', '/vat-rates/germany/history',
+        '/', '/vat-calculator/germany', '/vat-number-validator/france', '/vat-changes', '/vat-rates/germany/history',
         '/vat-changes/germany/standard/2026-01-01', '/vat-changes/year/2026', '/vat-changes/upcoming', '/vat-rates/categories', '/vat-rates/categories/books',
         '/vat-rates/spain/categories/books', '/vat-guides/b2b-services', '/blog', '/blog/upcoming-vat-changes-2026-2027', '/datasets/eu-vat-rates',
-        '/vat-validation-api', '/styleguide', '/vat-calculation/germany/1000/20/exclude', '/vat-calculation/germany/100/20/include'
-    );
+        '/vat-validation-api', '/styleguide'
+    )->not->toContain('/top-vat-calculations', '/top-vat-calculations/1000', '/vat-calculation/germany/1000/20/exclude', '/sitemap');
 
     foreach ($listed as $path => $count) {
         $route = app('router')->getRoutes()->match(Request::create($path === '/' ? '/' : $path));

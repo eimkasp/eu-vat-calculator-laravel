@@ -112,13 +112,13 @@
 
                 <h2>7. Privacy, changes and contact</h2>
                 <p>
-                    Your use of the Service is also subject to our <a href="{{ locale_path('/privacy') }}">Privacy Policy</a>.
+                    Your use of the Service is also subject to our <a href="{{ locale_path('/privacy') }}" rel="nofollow">Privacy Policy</a>.
                     We may update these Terms of Use from time to time by posting a revised version on this page.
                 </p>
                 <p>
                     Questions about these Terms or publisher matters can be sent to
                     <a href="mailto:privacy@businesspress.io">privacy@businesspress.io</a> or via our
-                    <a href="{{ locale_path('/contact') }}">contact page</a>.
+                    <a href="{{ locale_path('/contact') }}" rel="nofollow">contact page</a>.
                 </p>
             </div>
         </div>

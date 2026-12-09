@@ -18,7 +18,7 @@
 @endphp
 
 @section('seo')
-    <x-seo-meta :title="__('ui.top_calc.amount_meta_title', ['amount' => number_format($amount)])" :description="$description" type="website">
+    <x-seo-meta :title="__('ui.top_calc.amount_meta_title', ['amount' => number_format($amount)])" :description="$description" robots="noindex, follow" type="website">
         <x-json-ld :data="[
             '@type' => 'ItemList',
             'name' => $heading,
@@ -82,10 +82,10 @@
                                     <span class="block h-1.5 overflow-hidden rounded-xs bg-action-soft"><span class="block h-full bg-action" style="width: {{ round($add->vat / $maxVat * 100) }}%"></span></span>
                                 </td>
                                 <td class="tabular text-right">
-                                    <a href="{{ SharedCalculation::calculationUrl($country['slug'], $amount, $country['standard_rate'], 'exclude') }}" class="font-semibold text-ink hover:text-action hover:underline">{{ Money::format($add->gross, 'EUR') }}</a>
+                                    <a href="{{ SharedCalculation::calculationUrl($country['slug'], $amount, $country['standard_rate'], 'exclude') }}" rel="nofollow" class="font-semibold text-ink hover:text-action hover:underline">{{ Money::format($add->gross, 'EUR') }}</a>
                                 </td>
                                 <td class="tabular border-l border-line text-right">
-                                    <a href="{{ SharedCalculation::calculationUrl($country['slug'], $amount, $country['standard_rate'], 'include') }}" class="font-semibold text-ink hover:text-action hover:underline">{{ Money::format($remove->net, 'EUR') }}</a>
+                                    <a href="{{ SharedCalculation::calculationUrl($country['slug'], $amount, $country['standard_rate'], 'include') }}" rel="nofollow" class="font-semibold text-ink hover:text-action hover:underline">{{ Money::format($remove->net, 'EUR') }}</a>
                                 </td>
                                 <td class="tabular pr-5 text-right text-ink-muted sm:pr-6">{{ Money::format($remove->vat, 'EUR') }}</td>
                             </tr>

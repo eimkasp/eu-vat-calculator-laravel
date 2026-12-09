@@ -1,5 +1,5 @@
 @section('seo')
-    <x-seo-meta :title="__('ui.sitemap.meta_title')" :description="__('ui.sitemap.meta_desc')" :url="url(locale_path('/sitemap'))">
+    <x-seo-meta :title="__('ui.sitemap.meta_title')" :description="__('ui.sitemap.meta_desc')" :url="url(locale_path('/sitemap'))" robots="noindex, follow">
         <x-json-ld :data="[
             '@type' => 'CollectionPage',
             'name' => __('ui.sitemap.schema_name'),

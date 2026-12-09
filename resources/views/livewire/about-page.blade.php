@@ -100,7 +100,7 @@
                     </p>
                     <p>
                         If you spot an outdated rate, a missing legislative reference or a translation issue, please let us
-                        know via our <a href="{{ locale_path('/contact') }}">contact page</a> and include a link to the
+                        know via our <a href="{{ locale_path('/contact') }}" rel="nofollow">contact page</a> and include a link to the
                         official tax authority announcement so we can verify and update the record promptly.
                     </p>
 
@@ -108,8 +108,8 @@
                     <p>
                         The calculators, VIES validator, rate tables, REST API, MCP server and CSV/JSON datasets are free
                         to use without registration. Site operations, server infrastructure and ongoing data verification
-                        are supported by non-intrusive advertising (disclosed in our <a href="{{ locale_path('/privacy') }}">privacy policy</a>)
-                        and optional community sponsorship on <a href="{{ locale_path('/donate') }}">GitHub Sponsors and x402</a>.
+                        are supported by non-intrusive advertising (disclosed in our <a href="{{ locale_path('/privacy') }}" rel="nofollow">privacy policy</a>)
+                        and optional community sponsorship on <a href="{{ locale_path('/donate') }}" rel="nofollow">GitHub Sponsors and x402</a>.
                     </p>
 
                     <h2>6. Important tax disclaimer</h2>
@@ -117,7 +117,7 @@
                         Information on EU VAT Info is provided for general reference only and does not constitute tax,
                         legal or accounting advice. VAT treatment depends on supply classification, place-of-supply rules,
                         customer status and national exemptions. Always confirm material transactions with the relevant
-                        national tax authority or a qualified adviser. See our <a href="{{ locale_path('/terms') }}">terms of use</a>
+                        national tax authority or a qualified adviser. See our <a href="{{ locale_path('/terms') }}" rel="nofollow">terms of use</a>
                         for full details.
                     </p>
                 </div>
@@ -149,9 +149,9 @@
                 <section class="app-surface p-5" aria-labelledby="about-links-heading">
                     <h2 id="about-links-heading" class="text-base font-semibold text-ink">Governance and policies</h2>
                     <ul class="mt-3 space-y-2 text-sm">
-                        <li><a href="{{ locale_path('/contact') }}" class="app-link">Contact UAB BusinessPress</a></li>
-                        <li><a href="{{ locale_path('/terms') }}" class="app-link">Terms of use and tax disclaimer</a></li>
-                        <li><a href="{{ locale_path('/privacy') }}" class="app-link">Privacy policy</a></li>
+                        <li><a href="{{ locale_path('/contact') }}" rel="nofollow" class="app-link">Contact UAB BusinessPress</a></li>
+                        <li><a href="{{ locale_path('/terms') }}" rel="nofollow" class="app-link">Terms of use and tax disclaimer</a></li>
+                        <li><a href="{{ locale_path('/privacy') }}" rel="nofollow" class="app-link">Privacy policy</a></li>
                         <li><a href="{{ locale_path('/datasets/eu-vat-rates') }}" class="app-link">Open EU VAT rates dataset</a></li>
                         <li><a href="{{ locale_path('/blog') }}" class="app-link">EU VAT guides and updates</a></li>
                     </ul>

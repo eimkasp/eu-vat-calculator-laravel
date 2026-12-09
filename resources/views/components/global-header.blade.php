@@ -34,7 +34,8 @@
                 <div id="tools-menu" x-cloak x-show="open" x-transition:enter="transition duration-150 ease-out-quint" x-transition:enter-start="-translate-y-1 opacity-0" x-transition:leave="transition duration-100 ease-out" x-transition:leave-end="opacity-0" class="app-popover absolute left-1/2 top-full z-50 mt-px w-[26rem] -translate-x-1/2 p-2">
                     <div class="grid grid-cols-2 gap-1">
                         @foreach($tools as $tool)
-                            <a href="{{ $tool['url'] }}" @class(['group flex gap-3 rounded-control p-3 transition-colors', 'bg-action-soft' => $tool['active'], 'hover:bg-surface-muted' => ! $tool['active']]) @if($tool['active']) aria-current="page" @endif>
+                            @php($toolNofollow = str_ends_with((string) parse_url($tool['url'], PHP_URL_PATH), '/top-vat-calculations') || parse_url($tool['url'], PHP_URL_PATH) === '/embed')
+                            <a href="{{ $tool['url'] }}"@if($toolNofollow) rel="nofollow"@endif @class(['group flex gap-3 rounded-control p-3 transition-colors', 'bg-action-soft' => $tool['active'], 'hover:bg-surface-muted' => ! $tool['active']]) @if($tool['active']) aria-current="page" @endif>
                                 <span class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-control border border-line bg-surface-subtle text-action">
                                     <x-ui.icon :name="$tool['icon']" class="size-4" />
                                 </span>
@@ -89,7 +90,8 @@
             <p class="mt-4 px-3 font-display text-[0.8125rem] font-medium text-ink-quiet">{{ __('ui.nav.vat_tools') }}</p>
             <div class="grid grid-cols-2 gap-1">
                 @foreach($tools as $tool)
-                    <a href="{{ $tool['url'] }}" @class(['flex min-h-11 items-center gap-2.5 border-l-2 px-3 text-sm font-medium', $mobileActive => $tool['active'], $mobileIdle => ! $tool['active']]) @if($tool['active']) aria-current="page" @endif>
+                    @php($toolNofollow = str_ends_with((string) parse_url($tool['url'], PHP_URL_PATH), '/top-vat-calculations') || parse_url($tool['url'], PHP_URL_PATH) === '/embed')
+                    <a href="{{ $tool['url'] }}"@if($toolNofollow) rel="nofollow"@endif @class(['flex min-h-11 items-center gap-2.5 border-l-2 px-3 text-sm font-medium', $mobileActive => $tool['active'], $mobileIdle => ! $tool['active']]) @if($tool['active']) aria-current="page" @endif>
                         <x-ui.icon :name="$tool['icon']" class="size-4 text-ink-quiet" />
                         <span class="truncate">{{ $tool['label'] }}</span>
                     </a>

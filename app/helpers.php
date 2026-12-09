@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Seo\SeoPolicy;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Route;
 
@@ -24,13 +25,14 @@ if (! function_exists('locale_url')) {
 if (! function_exists('locale_path')) {
     /**
      * Prefix a raw path with the current locale if not default.
+     * English-only routes always link to their canonical English URL to avoid duplicate crawl paths.
      */
     function locale_path(string $path = '/'): string
     {
         $locale = App::getLocale();
         $default = config('translation.default_language', 'en');
 
-        if ($locale !== $default) {
+        if ($locale !== $default && ! SeoPolicy::isEnglishOnlyPath($path)) {
             return '/'.$locale.($path === '/' ? '' : $path);
         }
 
@@ -73,7 +75,7 @@ if (! function_exists('locale_switch_path')) {
         $localized = $route && $name !== '' && (str_starts_with($name, 'locale.') || Route::has('locale.'.$name));
         $prefix = $locale === $default ? '' : '/'.$locale;
 
-        if (! $localized) {
+        if (! $localized || ! app(SeoPolicy::class)->isTranslatedRoute($name)) {
             return $prefix ?: '/';
         }
 

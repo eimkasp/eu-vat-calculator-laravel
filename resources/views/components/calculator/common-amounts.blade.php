@@ -35,13 +35,13 @@
                         <tr>
                             <th scope="row" class="tabular pl-4 font-semibold text-ink sm:pl-6">{{ Money::format($amount, $currency, decimals: 0) }}</th>
                             <td class="text-right">
-                                <a href="{{ SharedCalculation::calculationUrl($country->slug, $amount, $rate, 'exclude') }}" class="tabular inline-flex min-h-10 flex-col items-end justify-center font-semibold text-ink hover:text-action sm:flex-row sm:items-center sm:gap-2">
+                                <a href="{{ SharedCalculation::calculationUrl($country->slug, $amount, $rate, 'exclude') }}" rel="nofollow" class="tabular inline-flex min-h-10 flex-col items-end justify-center font-semibold text-ink hover:text-action sm:flex-row sm:items-center sm:gap-2">
                                     <span class="text-xs font-medium text-ink-muted">+{{ Money::format($add->vat, $currency) }}</span>
                                     {{ Money::format($add->gross, $currency) }}
                                 </a>
                             </td>
                             <td class="pr-4 text-right sm:pr-6">
-                                <a href="{{ SharedCalculation::calculationUrl($country->slug, $amount, $rate, 'include') }}" class="tabular inline-flex min-h-10 flex-col items-end justify-center font-semibold text-ink hover:text-action sm:flex-row sm:items-center sm:gap-2">
+                                <a href="{{ SharedCalculation::calculationUrl($country->slug, $amount, $rate, 'include') }}" rel="nofollow" class="tabular inline-flex min-h-10 flex-col items-end justify-center font-semibold text-ink hover:text-action sm:flex-row sm:items-center sm:gap-2">
                                     <span class="text-xs font-medium text-ink-muted">−{{ Money::format($remove->vat, $currency) }}</span>
                                     {{ Money::format($remove->net, $currency) }}
                                 </a>

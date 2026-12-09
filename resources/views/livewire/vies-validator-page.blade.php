@@ -20,6 +20,16 @@
     $format = $inVies ? config('vat-number-formats.'.strtoupper((string) $pageCountry->iso_code)) : null;
     $endpoint = url('/api/vat/validation/validate');
     $relatedTools = collect(SiteNavigation::tools())->reject(fn (array $tool) => $tool['active'])->take(4);
+    $validatorPairs = ($pageCountry && $pageCountry->is_eu_member)
+        ? app(\App\Services\Seo\InternalLinkService::class)->approvedPairsFor($pageCountry)
+        : collect();
+    $validatorPeers = $validatorPairs->isNotEmpty()
+        ? Country::query()
+            ->whereIn('slug', $validatorPairs->flatten()->reject(fn (string $slug) => $slug === $pageCountry->slug)->all())
+            ->where('is_eu_member', true)
+            ->get()
+            ->keyBy('slug')
+        : collect();
     $sources = [
         'live' => ['globe', __('ui.vies_page.source_live'), 'text-ink'],
         'recent' => ['zap', __('ui.vies_page.source_recent'), 'text-ink'],
@@ -519,6 +529,31 @@
                                 </span>
                             </a>
                         </li>
+                        @if($pageCountry && $pageCountry->is_eu_member && $pageCountry->hasVatHistory())
+                            <li>
+                                <a href="{{ locale_path('/vat-rates/'.$pageCountry->slug.'/history') }}" class="-mx-2 flex items-start gap-3 rounded-control p-2 transition-colors hover:bg-surface-subtle">
+                                    <span class="flex size-8 shrink-0 items-center justify-center rounded-control bg-action-soft text-action"><x-ui.icon name="history" class="size-4" /></span>
+                                    <span class="min-w-0">
+                                        <span class="block text-sm font-semibold text-ink">{{ __('ui.calculator.full_rate_history', ['country' => $pageCountry->display_name]) }}</span>
+                                        <span class="block text-xs leading-5 text-ink-muted">{{ __('ui.nav.history_desc') }}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endif
+                        @foreach($validatorPairs as $pair)
+                            @php($peer = $validatorPeers->get($pair[0] === $pageCountry->slug ? $pair[1] : $pair[0]))
+                            @if($peer)
+                                <li>
+                                    <a href="{{ locale_path('/compare/'.implode('-vs-', $pair).'-vat') }}" class="-mx-2 flex items-start gap-3 rounded-control p-2 transition-colors hover:bg-surface-subtle">
+                                        <span class="flex size-8 shrink-0 items-center justify-center rounded-control bg-action-soft text-action"><x-ui.icon name="arrow-left-right" class="size-4" /></span>
+                                        <span class="min-w-0">
+                                            <span class="block text-sm font-semibold text-ink">{{ __('ui.country_page.compare_with', ['country' => $peer->display_name]) }}</span>
+                                            <span class="block text-xs leading-5 text-ink-muted">{{ __('ui.nav.compare_desc') }}</span>
+                                        </span>
+                                    </a>
+                                </li>
+                            @endif
+                        @endforeach
                         @foreach($relatedTools as $tool)
                             <li>
                                 <a href="{{ $tool['url'] }}" class="-mx-2 flex items-start gap-3 rounded-control p-2 transition-colors hover:bg-surface-subtle">

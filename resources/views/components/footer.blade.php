@@ -74,9 +74,27 @@
                         <h2 class="font-display text-sm font-medium tracking-normal text-ink">{{ $heading }}</h2>
                         <ul class="mt-4 space-y-2.5 text-sm hyphens-auto">
                             @foreach($links as [$label, $url])
-                                @php($external = str_starts_with($url, 'http') && ! str_starts_with($url, url('/')))
+                                @php
+                                    $external = str_starts_with($url, 'http') && ! str_starts_with($url, url('/'));
+                                    $path = (string) parse_url($url, PHP_URL_PATH);
+                                    $nofollow = in_array($path, [
+                                        '/privacy',
+                                        '/terms',
+                                        '/contact',
+                                        '/donate',
+                                        '/changelog',
+                                        '/styleguide',
+                                        '/brand',
+                                        '/embed',
+                                        '/v2/',
+                                        '/v1/',
+                                        '/llms.txt',
+                                        '/sitemap.xml',
+                                        '/api/v1/countries',
+                                    ], true) || preg_match('#^(/[a-z]{2})?/sitemap$#', $path) === 1;
+                                @endphp
                                 <li>
-                                    <a href="{{ $url }}" @if($external) target="_blank" rel="noopener noreferrer" @endif class="text-ink-muted underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-action">@if($external){{ Str::beforeLast($label, ' ') === $label ? '' : Str::beforeLast($label, ' ').' ' }}<span class="whitespace-nowrap">{{ Str::afterLast($label, ' ') }}<x-ui.icon name="arrow-up-right" class="ml-1 inline size-3 align-[-1px] text-ink-quiet" /></span>@else{{ $label }}@endif@if($external)<x-ui.new-tab />@endif</a>
+                                    <a href="{{ $url }}"@if($external) target="_blank" rel="noopener noreferrer"@elseif($nofollow) rel="nofollow"@endif class="text-ink-muted underline decoration-transparent underline-offset-4 transition-colors hover:text-ink hover:decoration-action">@if($external){{ Str::beforeLast($label, ' ') === $label ? '' : Str::beforeLast($label, ' ').' ' }}<span class="whitespace-nowrap">{{ Str::afterLast($label, ' ') }}<x-ui.icon name="arrow-up-right" class="ml-1 inline size-3 align-[-1px] text-ink-quiet" /></span>@else{{ $label }}@endif@if($external)<x-ui.new-tab />@endif</a>
                                 </li>
                             @endforeach
                         </ul>

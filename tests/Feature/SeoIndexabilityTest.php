@@ -1,6 +1,5 @@
 <?php
 
-use App\Livewire\TopCalculations;
 use App\Models\Country;
 use Illuminate\Support\Facades\Route;
 
@@ -70,15 +69,14 @@ it('limits indexing to the locales named in configuration', function () {
         ->assertDontSee('hreflang=', false);
 });
 
-it('indexes top calculations in every language', function (string $path) {
+it('keeps all shared calculation pages out of the index and canonicalizes them to the country calculator', function (string $path) {
     indexingCountry();
 
     $this->get($path)
         ->assertOk()
-        ->assertSee('<meta name="robots" content="index, follow">', false)
-        ->assertSee('<link rel="canonical" href="https://eu-vat.info'.$path.'">', false)
-        ->assertSee('hreflang="x-default"', false)
-        ->assertSee('hreflang="pt"', false);
+        ->assertSee('<meta name="robots" content="noindex, follow">', false)
+        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-calculator/germany">', false)
+        ->assertDontSee('hreflang=', false);
 })->with([
     'English, adding VAT' => '/vat-calculation/germany/1000/19/exclude',
     'English, removing VAT' => '/vat-calculation/germany/10000/19/include',
@@ -123,27 +121,50 @@ it('serves canonical calculation URLs without redirecting', function () {
     $this->get('/vat-calculation/germany/1000.5/19/exclude')->assertOk();
 });
 
-it('lists exactly the indexable top calculations in their own sitemap section', function () {
+it('omits thin calculation and matrix pages from the sitemap and serves sitemaps without session cookies', function () {
     indexingCountry();
-    indexingCountry(['name' => 'Switzerland', 'slug' => 'switzerland', 'iso_code' => 'CH', 'standard_rate' => 8.1, 'is_eu_member' => false]);
 
-    $this->get('/sitemap.xml')->assertOk()->assertSee('https://eu-vat.info/sitemaps/calculations.xml', false);
+    $index = $this->get('/sitemap.xml')
+        ->assertOk()
+        ->assertDontSee('https://eu-vat.info/sitemaps/calculations.xml', false);
 
-    $xml = $this->get('/sitemaps/calculations.xml')->assertOk()->getContent();
-    preg_match_all('#<loc>https://eu-vat\.info([^<]*)</loc>#', $xml, $locs);
-    $english = array_values(array_filter($locs[1], fn (string $path) => str_starts_with($path, '/vat-calculation/')));
+    expect($index->headers->getCookies())->toBeEmpty();
 
-    expect($locs[1])->toHaveCount(count(TopCalculations::AMOUNTS) * 2 * count(config('translation.supported_languages')))
-        ->and($english)->toHaveCount(count(TopCalculations::AMOUNTS) * 2)
-        ->and($english)->toContain('/vat-calculation/germany/100/19/exclude', '/vat-calculation/germany/10000/19/include')
-        ->and($xml)->not->toContain('switzerland')
-        ->and($xml)->not->toContain('xhtml:link');
+    $this->get('/sitemaps/calculations.xml')->assertNotFound();
 
-    foreach (['/vat-calculation/germany/100/19/exclude', '/de/vat-calculation/germany/2500/19/include'] as $path) {
-        expect($locs[1])->toContain($path);
+    $core = $this->get('/sitemaps/core.xml')
+        ->assertOk()
+        ->assertDontSee('/top-vat-calculations', false)
+        ->assertDontSee('<loc>https://eu-vat.info/sitemap</loc>', false);
+
+    expect($core->headers->getCookies())->toBeEmpty();
+
+    foreach (['/top-vat-calculations', '/top-vat-calculations/1000', '/de/top-vat-calculations/1000', '/sitemap'] as $path) {
         $this->get($path)
             ->assertOk()
-            ->assertSee('<meta name="robots" content="index, follow">', false)
-            ->assertSee('<link rel="canonical" href="https://eu-vat.info'.$path.'">', false);
+            ->assertSee('<meta name="robots" content="noindex, follow">', false)
+            ->assertDontSee('hreflang=', false);
     }
+});
+
+it('links directly to country calculators and VIES validators from the homepage', function () {
+    indexingCountry(['vies_available' => true]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('href="/vat-calculator/germany"', false)
+        ->assertSee('href="/vat-number-validator/germany"', false);
+});
+
+it('marks sitewide footer links to legal and utility pages as nofollow while keeping core SEO links followed', function () {
+    $response = $this->get('/')->assertOk();
+
+    foreach (['/privacy', '/terms', '/contact', '/donate', '/changelog', '/sitemap', '/styleguide', '/brand', '/llms.txt', '/sitemap.xml'] as $path) {
+        $response->assertSee('href="'.$path.'" rel="nofollow"', false);
+    }
+
+    $response
+        ->assertSee('href="/vat-calculator" class=', false)
+        ->assertSee('href="/vat-number-validator" class=', false)
+        ->assertSee('href="/vat-map" class=', false);
 });

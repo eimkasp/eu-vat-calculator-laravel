@@ -163,7 +163,7 @@
                                     @php($row = VatCalculation::make($option, $rate, $mode))
                                     <tr class="transition-colors hover:bg-surface-subtle">
                                         <td class="pl-5 sm:pl-6">
-                                            <a href="{{ SharedCalculation::calculationUrl($country, $option, $rate, $mode) }}" class="tabular font-semibold text-ink hover:text-action">{{ $money($row->input()) }}</a>
+                                            <a href="{{ SharedCalculation::calculationUrl($country, $option, $rate, $mode) }}" rel="nofollow" class="tabular font-semibold text-ink hover:text-action">{{ $money($row->input()) }}</a>
                                         </td>
                                         <td class="tabular text-right text-ink-muted">{{ $money($row->vat) }}</td>
                                         <td class="tabular pr-5 text-right font-semibold text-ink sm:pr-6">{{ $money($adding ? $row->gross : $row->net) }}</td>
@@ -195,7 +195,7 @@
                                         @php($row = VatCalculation::make($amount, $other->standard_rate, $mode))
                                         <tr class="transition-colors hover:bg-surface-subtle">
                                             <td class="pl-5 sm:pl-6">
-                                                <a href="{{ SharedCalculation::calculationUrl($other->slug, $amount, $other->standard_rate, $mode) }}" class="flex items-center gap-2.5 font-semibold text-ink hover:text-action">
+                                                <a href="{{ SharedCalculation::calculationUrl($other->slug, $amount, $other->standard_rate, $mode) }}" rel="nofollow" class="flex items-center gap-2.5 font-semibold text-ink hover:text-action">
                                                     <x-ui.flag :iso="$other->iso_code" />
                                                     {{ $other->display_name }}
                                                 </a>
@@ -225,7 +225,7 @@
                             @foreach($this->rateOptions as $option)
                                 @php($current = abs($option['rate'] - $rate) < 0.001)
                                 <li>
-                                    <a href="{{ SharedCalculation::calculationUrl($country, $amount, $option['rate'], $mode) }}" @if($current) aria-current="page" @endif @class(['flex min-h-11 items-center justify-between rounded-control border px-3.5 text-sm font-semibold transition-colors', 'border-action/40 bg-action-soft text-action-deep' => $current, 'border-line text-ink hover:border-line-strong hover:bg-surface-subtle' => ! $current])>
+                                    <a href="{{ SharedCalculation::calculationUrl($country, $amount, $option['rate'], $mode) }}" rel="nofollow" @if($current) aria-current="page" @endif @class(['flex min-h-11 items-center justify-between rounded-control border px-3.5 text-sm font-semibold transition-colors', 'border-action/40 bg-action-soft text-action-deep' => $current, 'border-line text-ink hover:border-line-strong hover:bg-surface-subtle' => ! $current])>
                                         <span>{{ $option['label'] }}</span>
                                         <span class="tabular">{{ Country::formatRate($option['rate']) }}%</span>
                                     </a>
@@ -241,7 +241,7 @@
                         @foreach(['exclude' => ['plus', __('ui.shared_calc.add_vat_to_amount')], 'include' => ['minus', __('ui.shared_calc.remove_vat_from_amount')]] as $value => [$icon, $label])
                             @php($current = $mode === $value)
                             <li>
-                                <a href="{{ SharedCalculation::calculationUrl($country, $amount, $rate, $value) }}" @if($current) aria-current="page" @endif @class(['flex min-h-11 items-center gap-2.5 rounded-control border px-3.5 text-sm font-semibold transition-colors', 'border-action/40 bg-action-soft text-action-deep' => $current, 'border-line text-ink hover:border-line-strong hover:bg-surface-subtle' => ! $current])>
+                                <a href="{{ SharedCalculation::calculationUrl($country, $amount, $rate, $value) }}" rel="nofollow" @if($current) aria-current="page" @endif @class(['flex min-h-11 items-center gap-2.5 rounded-control border px-3.5 text-sm font-semibold transition-colors', 'border-action/40 bg-action-soft text-action-deep' => $current, 'border-line text-ink hover:border-line-strong hover:bg-surface-subtle' => ! $current])>
                                     <x-ui.icon :name="$icon" class="size-4" />
                                     {{ $label }}
                                 </a>
@@ -250,7 +250,7 @@
                     </ul>
                 </nav>
 
-                <a href="{{ locale_path('/top-vat-calculations') }}" class="group app-surface flex items-start gap-3 p-5 transition-colors hover:border-action/40">
+                <a href="{{ locale_path('/top-vat-calculations') }}" rel="nofollow" class="group app-surface flex items-start gap-3 p-5 transition-colors hover:border-action/40">
                     <span class="flex size-9 shrink-0 items-center justify-center rounded-control bg-action-soft text-action" aria-hidden="true"><x-ui.icon name="trending-up" class="size-4" /></span>
                     <span class="min-w-0">
                         <span class="flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-action">

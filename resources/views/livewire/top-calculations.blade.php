@@ -9,7 +9,7 @@
 @endphp
 
 @section('seo')
-    <x-seo-meta :title="__('ui.top_calc.page_title')" :description="__('ui.top_calc.page_description')" type="website">
+    <x-seo-meta :title="__('ui.top_calc.page_title')" :description="__('ui.top_calc.page_description')" robots="noindex, follow" type="website">
         <x-json-ld :data="[
             '@type' => 'ItemList',
             'name' => __('ui.top_calc.page_title'),
@@ -64,7 +64,7 @@
                                 <td class="tabular text-right font-semibold text-ink group-hover:bg-surface-subtle">{{ Country::formatRate($country['standard_rate']) }}%</td>
                                 @foreach($amounts as $option)
                                     <td class="tabular text-right group-hover:bg-surface-subtle last:pr-5 sm:last:pr-6">
-                                        <a href="{{ SharedCalculation::calculationUrl($country['slug'], $option, $country['standard_rate'], 'exclude') }}" class="text-ink-muted hover:text-action hover:underline">{{ Money::format(VatCalculation::addVat($option, $country['standard_rate'])->gross, 'EUR') }}</a>
+                                        <a href="{{ SharedCalculation::calculationUrl($country['slug'], $option, $country['standard_rate'], 'exclude') }}" rel="nofollow" class="text-ink-muted hover:text-action hover:underline">{{ Money::format(VatCalculation::addVat($option, $country['standard_rate'])->gross, 'EUR') }}</a>
                                     </td>
                                 @endforeach
                             </tr>

@@ -119,8 +119,8 @@
                     <h2 id="contact-links-heading" class="text-base font-semibold text-ink">Related pages</h2>
                     <ul class="mt-3 space-y-2 text-sm">
                         <li><a href="{{ locale_path('/about') }}" class="app-link">About EU VAT Info</a></li>
-                        <li><a href="{{ locale_path('/terms') }}" class="app-link">Terms of use and tax disclaimer</a></li>
-                        <li><a href="{{ locale_path('/privacy') }}" class="app-link">Privacy policy</a></li>
+                        <li><a href="{{ locale_path('/terms') }}" rel="nofollow" class="app-link">Terms of use and tax disclaimer</a></li>
+                        <li><a href="{{ locale_path('/privacy') }}" rel="nofollow" class="app-link">Privacy policy</a></li>
                     </ul>
                 </section>
             </aside>

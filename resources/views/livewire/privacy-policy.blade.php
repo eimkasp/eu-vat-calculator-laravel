@@ -215,8 +215,8 @@
                 </ul>
                 <p>
                     See also <a href="{{ locale_path('/about') }}">About EU VAT Info</a>,
-                    <a href="{{ locale_path('/contact') }}">Contact us</a> and
-                    <a href="{{ locale_path('/terms') }}">Terms of use</a>.
+                    <a href="{{ locale_path('/contact') }}" rel="nofollow">Contact us</a> and
+                    <a href="{{ locale_path('/terms') }}" rel="nofollow">Terms of use</a>.
                 </p>
 
             </div>
