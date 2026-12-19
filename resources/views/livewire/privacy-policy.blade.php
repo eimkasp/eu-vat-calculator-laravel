@@ -16,7 +16,7 @@
         <x-slot:actions>
             <span class="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-sm text-ink-muted">
                 <x-ui.icon name="clock" class="size-4" />
-                <span>Last updated <time class="tabular" datetime="2026-12-07">7 December 2026</time></span>
+                <span>Last updated <time class="tabular" datetime="2026-12-19">19 December 2026</time></span>
             </span>
         </x-slot:actions>
     </x-page-header>
@@ -43,7 +43,8 @@
 
                 <h3>2.1 Information You Provide</h3>
                 <ul>
-                    <li><strong>VAT Numbers:</strong> When you use our VAT number validation tool, you submit VAT numbers for verification against the EU VIES system. We cache validation results temporarily to improve performance.</li>
+                    <li><strong>VAT Numbers:</strong> When you use our VAT number validation tool, you submit VAT numbers for verification against the EU VIES system. We cache validation results temporarily to improve performance. If you add your own VAT number to get a consultation number, we pass it to VIES with that check and do not store it.</li>
+                    <li><strong>Rate Reports:</strong> When you report a rate as wrong, we store the country, the rate, the figure you suggest, an optional source link and the page language. No name, email address or IP address is stored with a report.</li>
                     <li><strong>Calculator Inputs:</strong> Amounts and VAT rates you enter into our calculator tools are processed locally and are not stored on our servers.</li>
                     <li><strong>Contact Information:</strong> If you contact us via email, we collect your email address and message content to respond to your inquiry.</li>
                 </ul>

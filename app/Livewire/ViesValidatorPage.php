@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
@@ -22,6 +23,12 @@ class ViesValidatorPage extends Component
 
     private const LOOKUPS_PER_MINUTE = 20;
 
+    /** Numbers checked in one go, the same limit as the batch API. */
+    public const BULK_LIMIT = 10;
+
+    /** VIES answers one number at a time; numbers still waiting after this many seconds are reported as not checked. */
+    private const BULK_SECONDS = 20;
+
     #[Url(except: '')]
     public string $country_code = '';
 
@@ -31,8 +38,25 @@ class ViesValidatorPage extends Component
     #[Locked]
     public ?string $slug = null;
 
+    /** "single" for one number, "bulk" for a list. The browser switches it without a request. */
+    public string $mode = 'single';
+
+    public bool $requesterOpen = false;
+
+    /** The visitor's own VAT number; with it VIES issues a consultation number. It never enters the URL. */
+    public string $requester_number = '';
+
+    public string $bulk_input = '';
+
     /** @var array<string, mixed>|null */
     public ?array $result = null;
+
+    /** @var list<array{number: string, status: string, name: ?string}>|null */
+    #[Locked]
+    public ?array $bulkResults = null;
+
+    #[Locked]
+    public bool $bulkTruncated = false;
 
     public ?string $error = null;
 
@@ -99,6 +123,8 @@ class ViesValidatorPage extends Component
             'vat_number' => __('ui.vies_page.invalid_format'),
         ]);
 
+        $this->mode = 'single';
+        $requester = $this->requester();
         $limiterKey = 'vies-page:'.request()->ip();
 
         if (RateLimiter::tooManyAttempts($limiterKey, self::LOOKUPS_PER_MINUTE)) {
@@ -109,10 +135,18 @@ class ViesValidatorPage extends Component
 
         RateLimiter::hit($limiterKey, 60);
 
-        $data = $service->validate($this->country_code, $this->vat_number);
+        $data = $service->validate($this->country_code, $this->vat_number, requester: $requester);
 
         if (isset($data['error'])) {
             $code = (string) ($data['error_code'] ?? '');
+
+            if ($code === 'INVALID_REQUESTER_INFO') {
+                $this->requesterOpen = true;
+                $this->addError('requester_number', __('ui.vies_page.requester_rejected'));
+
+                return;
+            }
+
             $this->error = $code === 'INVALID_INPUT' || str_starts_with($code, 'VOW-ERR')
                 ? __('ui.vies_page.format_rejected', ['country' => $this->selectedCountry['name'] ?? $this->country_code])
                 : __('ui.vies_page.service_unavailable');
@@ -145,6 +179,7 @@ class ViesValidatorPage extends Component
             'name' => $name,
             'address' => $address,
             'request_identifier' => $this->displayValue($data['request_identifier'] ?? null),
+            'requester' => $requester ? $this->requester_number : null,
             'source' => match ($source) {
                 'vies_api' => 'live',
                 'database_fallback' => 'fallback',
@@ -160,6 +195,73 @@ class ViesValidatorPage extends Component
             valid: $this->result['valid'],
             name: $name,
         );
+    }
+
+    /**
+     * Checks a pasted list, one number per line, each with its country prefix. Lines that cannot be sent to VIES
+     * are reported in place, so the result keeps the order of the list.
+     */
+    public function validateBulk(ViesValidationService $service): void
+    {
+        $this->reset('bulkResults', 'bulkTruncated', 'error');
+        $this->mode = 'bulk';
+
+        $numbers = collect(preg_split('/[\r\n,;]+/', strtoupper($this->bulk_input)) ?: [])
+            ->map(fn (string $line) => substr((string) preg_replace('/[\s.\-\/]+/', '', $line), 0, 32))
+            ->filter()
+            ->unique()
+            ->values();
+
+        if ($numbers->isEmpty()) {
+            $this->addError('bulk_input', __('ui.vies_page.bulk_empty'));
+
+            return;
+        }
+
+        $this->bulkTruncated = $numbers->count() > self::BULK_LIMIT;
+        $numbers = $numbers->take(self::BULK_LIMIT);
+        $limiterKey = 'vies-page:'.request()->ip();
+
+        if (RateLimiter::remaining($limiterKey, self::LOOKUPS_PER_MINUTE) < $numbers->count()) {
+            $this->error = __('ui.vies_page.rate_limited');
+
+            return;
+        }
+
+        $deadline = microtime(true) + self::BULK_SECONDS;
+
+        $this->bulkResults = $numbers->map(function (string $number) use ($service, $limiterKey, $deadline): array {
+            $row = ['number' => $number, 'status' => 'prefix', 'name' => null];
+            $country = $this->countryForPrefix(substr($number, 0, 2));
+            $rest = substr($number, 2);
+
+            if (! $country) {
+                return $row;
+            }
+
+            if (preg_match(self::NUMBER_PATTERN, $rest) !== 1) {
+                return ['status' => 'format'] + $row;
+            }
+
+            if (microtime(true) > $deadline) {
+                return ['status' => 'unavailable'] + $row;
+            }
+
+            RateLimiter::hit($limiterKey, 60);
+            $data = $service->validate($country['iso'], $rest);
+
+            if (isset($data['error'])) {
+                $code = (string) ($data['error_code'] ?? '');
+
+                return ['status' => $code === 'INVALID_INPUT' || str_starts_with($code, 'VOW-ERR') ? 'format' : 'unavailable'] + $row;
+            }
+
+            return [
+                'number' => $country['prefix'].$rest,
+                'status' => ($data['valid'] ?? false) ? 'valid' : 'invalid',
+                'name' => $this->displayValue($data['name'] ?? null),
+            ];
+        })->all();
     }
 
     public function prefillExample(ViesValidationService $service): void
@@ -184,9 +286,8 @@ class ViesValidatorPage extends Component
         $number = strtoupper((string) preg_replace('/[\s.\-\/]+/', '', $this->vat_number));
         $this->country_code = strtoupper(trim($this->country_code));
 
-        if (strlen($number) > 4 && ctype_alpha(substr($number, 0, 2))) {
-            $prefixed = collect($this->countries)->firstWhere('prefix', substr($number, 0, 2))
-                ?? collect($this->countries)->firstWhere('iso', substr($number, 0, 2));
+        if (strlen($number) > 4) {
+            $prefixed = $this->countryForPrefix(substr($number, 0, 2));
 
             if ($prefixed) {
                 $this->country_code = $prefixed['iso'];
@@ -196,6 +297,47 @@ class ViesValidatorPage extends Component
 
         $this->vat_number = substr($number, 0, 32);
         unset($this->selectedCountry);
+    }
+
+    /**
+     * The visitor's own VAT number, split the way VIES expects it, or null when the field is empty.
+     *
+     * @return array{country_code: string, vat_number: string}|null
+     */
+    private function requester(): ?array
+    {
+        $number = substr(strtoupper((string) preg_replace('/[\s.\-\/]+/', '', $this->requester_number)), 0, 32);
+        $this->requester_number = $number;
+
+        if ($number === '') {
+            return null;
+        }
+
+        $country = $this->countryForPrefix(substr($number, 0, 2));
+        $rest = substr($number, 2);
+
+        if (! $country || preg_match(self::NUMBER_PATTERN, $rest) !== 1) {
+            $this->requesterOpen = true;
+
+            throw ValidationException::withMessages(['requester_number' => __('ui.vies_page.requester_invalid')]);
+        }
+
+        $this->requester_number = $country['prefix'].$rest;
+
+        return ['country_code' => $country['iso'], 'vat_number' => $rest];
+    }
+
+    /**
+     * @return array{iso: string, prefix: string, name: string, slug: string}|null
+     */
+    private function countryForPrefix(string $prefix): ?array
+    {
+        if (! ctype_alpha($prefix)) {
+            return null;
+        }
+
+        return collect($this->countries)->firstWhere('prefix', $prefix)
+            ?? collect($this->countries)->firstWhere('iso', $prefix);
     }
 
     private function inputIsWellFormed(): bool

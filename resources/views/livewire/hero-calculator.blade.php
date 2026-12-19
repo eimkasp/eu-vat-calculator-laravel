@@ -287,6 +287,79 @@
                 </span>
             </x-rate-freshness>
 
+            @if($lines)
+                @php($lineColumns = 'grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,1fr)_auto]')
+                <section
+                    id="several-items"
+                    wire:key="lines-{{ $country->slug }}"
+                    x-data="vatLines(@js(['rates' => array_column($rates, 'rate'), 'labels' => ['amount' => __('ui.calculator.lines_amount_label'), 'rate' => __('ui.calculator.lines_rate_label'), 'remove' => __('ui.calculator.lines_remove')]]))"
+                    @class(['app-surface mt-8 scroll-mt-24 overflow-hidden', 'mx-auto max-w-5xl' => ! $wide])
+                    aria-labelledby="lines-heading-{{ $id }}"
+                    data-vat-lines
+                >
+                    <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
+                        <h2 id="lines-heading-{{ $id }}" class="text-lg font-semibold text-ink">{{ __('ui.calculator.lines_heading') }}</h2>
+                        <button type="button" @click="addLine(true)" :disabled="lines.length >= max" class="app-button-secondary h-9 min-h-9 px-3 text-sm">
+                            <x-ui.icon name="plus" class="size-4" />
+                            {{ __('ui.calculator.lines_add') }}
+                        </button>
+                    </div>
+
+                    <div class="hidden {{ $lineColumns }} gap-3 border-b border-line bg-surface-subtle px-6 py-2.5 font-display text-[0.8125rem] font-medium text-ink-muted sm:grid" aria-hidden="true">
+                        <span x-text="mode === 'include' ? @js(__('ui.calculator.amount_incl_vat')) : @js(__('ui.calculator.amount_excl_vat'))">{{ $mode === 'include' ? __('ui.calculator.amount_incl_vat') : __('ui.calculator.amount_excl_vat') }}</span>
+                        <span>{{ __('ui.calculator.rate_label') }}</span>
+                        <span class="text-right">{{ __('ui.calculator.vat_short') }}</span>
+                        <span class="text-right" x-text="mode === 'include' ? @js(__('ui.calculator.net_amount')) : @js(__('ui.calculator.total_incl_vat'))">{{ $mode === 'include' ? __('ui.calculator.net_amount') : __('ui.calculator.total_incl_vat') }}</span>
+                        <span class="w-11"></span>
+                    </div>
+
+                    <ul x-ref="lines" class="divide-y divide-line">
+                        <template x-for="(line, index) in lines" :key="line.id">
+                            <li class="grid {{ $lineColumns }} items-center gap-3 px-5 py-3 sm:px-6">
+                                <input
+                                    x-model="line.amount"
+                                    type="text"
+                                    inputmode="decimal"
+                                    autocomplete="off"
+                                    placeholder="0.00"
+                                    :aria-label="label('amount', index)"
+                                    :aria-invalid="lineInvalid(line).toString()"
+                                    class="app-field tabular h-11 font-semibold"
+                                    :class="lineInvalid(line) && 'border-danger focus:border-danger focus:ring-danger/15'"
+                                >
+                                <select x-model.number="line.rate" :aria-label="label('rate', index)" class="app-select tabular h-11">
+                                    @foreach($rates as $option)
+                                        {{-- The figure leads, so a narrow field cuts the word and never the rate. --}}
+                                        <option value="{{ $option['rate'] }}">{{ \App\Models\Country::formatPercent($option['rate']) }} {{ $option['label'] }}</option>
+                                    @endforeach
+                                    <option value="0">{{ \App\Models\Country::formatPercent(0) }}</option>
+                                </select>
+                                <button type="button" @click="removeLine(index)" :disabled="lines.length <= 1" :aria-label="label('remove', index)" class="app-button-ghost size-11 p-0 sm:order-last">
+                                    <x-ui.icon name="trash" class="size-4" />
+                                </button>
+                                <p class="tabular col-span-full flex items-baseline justify-between gap-3 text-sm text-ink-muted sm:col-span-1 sm:block sm:text-right">
+                                    <span class="sm:hidden">{{ __('ui.calculator.vat_short') }}</span>
+                                    <span x-text="money(lineResult(line).vat)"></span>
+                                </p>
+                                <p class="tabular col-span-full flex items-baseline justify-between gap-3 text-sm font-semibold text-ink sm:col-span-1 sm:block sm:text-right">
+                                    <span class="font-normal text-ink-muted sm:hidden" x-text="mode === 'include' ? @js(__('ui.calculator.net_amount')) : @js(__('ui.calculator.total_incl_vat'))"></span>
+                                    <span x-text="money(mode === 'include' ? lineResult(line).net : lineResult(line).gross)"></span>
+                                </p>
+                            </li>
+                        </template>
+                    </ul>
+
+                    <dl class="grid grid-cols-3 divide-x divide-line border-t border-line bg-surface-subtle" aria-live="polite">
+                        @foreach(['net' => __('ui.calculator.net_amount'), 'vat' => __('ui.calculator.vat_short'), 'gross' => __('ui.calculator.gross_amount')] as $part => $label)
+                            <div class="min-w-0 px-4 py-4 sm:px-6">
+                                <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ $label }}</dt>
+                                <dd data-lines-total="{{ $part }}" @class(['tabular mt-1 truncate font-display text-lg font-semibold sm:text-2xl', 'text-action-deep' => $part === 'vat', 'text-ink' => $part !== 'vat']) x-text="money(totals.{{ $part }})">{{ $money(0) }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
+
             <section x-cloak x-show="$wire.history.length > 0" @class(['mt-8', 'mx-auto max-w-5xl' => ! $wide]) aria-labelledby="history-heading-{{ $id }}">
                 <div class="mb-3 flex items-center justify-between gap-3">
                     <h2 id="history-heading-{{ $id }}" class="inline-flex items-center gap-2 font-display text-sm font-medium text-ink">

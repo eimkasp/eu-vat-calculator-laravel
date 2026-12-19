@@ -57,6 +57,10 @@ class HeroCalculator extends Component
     #[Locked]
     public string $variant = 'full';
 
+    /** Shows the several-items table under the calculator; the calculator pages turn it on. */
+    #[Locked]
+    public bool $lines = false;
+
     #[Locked]
     public ?string $errorMessage = null;
 
@@ -72,8 +76,10 @@ class HeroCalculator extends Component
         ?string $initialAmount = null,
         ?string $initialRate = null,
         ?string $initialMode = null,
+        bool $lines = false,
     ): void {
         $this->surface = $surface;
+        $this->lines = $lines;
         $this->variant = in_array($variant, ['full', 'compact'], true) ? $variant : 'full';
 
         $candidates = [$initialCountry, $this->selectedCountrySlug, request()->cookie('hero_calc_country'), 'germany'];

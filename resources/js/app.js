@@ -36,6 +36,20 @@ function applyTheme(mode) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#151b26' : '#f9fafc');
 }
 
+// Paper is light: print in the light theme whatever the screen shows, then put the screen's theme back.
+let themeBeforePrint = null;
+
+window.addEventListener('beforeprint', () => {
+    themeBeforePrint = document.documentElement.dataset.theme ?? null;
+    document.documentElement.dataset.theme = 'light';
+});
+
+window.addEventListener('afterprint', () => {
+    if (themeBeforePrint) {
+        document.documentElement.dataset.theme = themeBeforePrint;
+    }
+});
+
 async function copyText(text) {
     try {
         await navigator.clipboard.writeText(text);
@@ -523,6 +537,52 @@ document.addEventListener('alpine:init', () => {
             this.persistTimer = setTimeout(() => this.$wire.calculate(this.mode, this.effectiveRate, this.parsedAmount), immediately ? 0 : 1500);
         },
     }));
+    // Several amounts at different rates, under the calculator. It lives inside vatCalculator, so the mode,
+    // locale and money() come from there; each line is rounded on its own and the totals add the lines up.
+    Alpine.data('vatLines', ({ rates = [], labels = {}, max = 20 } = {}) => ({
+        lines: [],
+        max,
+        nextId: 1,
+        init() {
+            this.addLine();
+            this.addLine();
+        },
+        get totals() {
+            return this.lines.reduce((sum, line) => {
+                const result = this.lineResult(line);
+
+                return { net: round2(sum.net + result.net), vat: round2(sum.vat + result.vat), gross: round2(sum.gross + result.gross) };
+            }, { net: 0, vat: 0, gross: 0 });
+        },
+        addLine(focus = false) {
+            if (this.lines.length >= this.max) {
+                return;
+            }
+
+            this.lines.push({ id: this.nextId++, amount: '', rate: Number(rates[0]) || 0 });
+
+            if (focus) {
+                this.$nextTick(() => this.$refs.lines?.querySelector('li:last-of-type input')?.focus());
+            }
+        },
+        removeLine(index) {
+            if (this.lines.length > 1) {
+                this.lines.splice(index, 1);
+            }
+        },
+        lineInvalid(line) {
+            const parsed = parseAmount(line.amount, this.locale);
+
+            return String(line.amount).trim() !== '' && (parsed === null || parsed < 0 || parsed > MAX_AMOUNT);
+        },
+        lineResult(line) {
+            return calculateVat(this.lineInvalid(line) ? 0 : (parseAmount(line.amount, this.locale) ?? 0), line.rate, this.mode);
+        },
+        label(key, index) {
+            return String(labels[key] ?? '').replace(':number', index + 1);
+        },
+    }));
+
     Alpine.data('viesValidator', ({ prefixes = {}, flagBase = '/images/flags', formats = {}, names = {}, mismatchTemplate = '' } = {}) => ({
         detected: false,
         mismatch: '',
@@ -541,6 +601,21 @@ document.addEventListener('alpine:init', () => {
             }
 
             this.checkFormat(value, false);
+        },
+        // Saves the bulk results as a CSV file; a leading quote keeps spreadsheets from reading a cell as a formula.
+        downloadCsv(rows = []) {
+            const cell = (value) => {
+                const text = String(value ?? '');
+
+                return `"${(/^[=+\-@]/.test(text) ? `'${text}` : text).replace(/"/g, '""')}"`;
+            };
+            const lines = [['vat_number', 'status', 'company_name'], ...rows.map((row) => [row.number, row.status, row.name])];
+            const link = document.createElement('a');
+
+            link.href = URL.createObjectURL(new Blob([`\ufeff${lines.map((line) => line.map(cell).join(',')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
+            link.download = 'vat-numbers.csv';
+            link.click();
+            URL.revokeObjectURL(link.href);
         },
         // Hints at a typing mistake once the field is left; VIES stays the authority, so nothing is blocked.
         checkFormat(value, settled = true) {

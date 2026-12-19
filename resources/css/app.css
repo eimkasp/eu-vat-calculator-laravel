@@ -474,7 +474,8 @@
         transition: transform 200ms var(--ease-out-quint);
     }
 
-    [data-value='include'] > .app-segmented-thumb {
+    [data-value='include'] > .app-segmented-thumb,
+    [data-position='end'] > .app-segmented-thumb {
         transform: translateX(100%);
     }
 

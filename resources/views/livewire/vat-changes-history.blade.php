@@ -14,6 +14,7 @@
 
 @section('seo')
     <x-seo-meta :title="__('ui.history.meta_title')" :description="__('ui.history.meta_desc')" :url="$historyCanonical" :robots="$historyRobots">
+        <link rel="alternate" type="application/atom+xml" title="{{ __('ui.history.feed_atom') }}" href="{{ route('vat-changes.feed') }}">
         <x-json-ld :data="[
             '@type' => 'WebPage',
             'name' => __('ui.history.meta_title'),
@@ -43,14 +44,22 @@
 
 <div>
     <x-page-header :title="__('ui.history.title')" :description="__('ui.history.subtitle')" :breadcrumbs="[__('ui.breadcrumbs.vat_changelog') => '']">
-        @if($summary['latest'])
-            <x-slot:actions>
+        <x-slot:actions>
+            @if($summary['latest'])
                 <span class="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-sm text-ink-muted">
                     <x-ui.icon name="clock" class="size-4" />
                     {{ __('ui.history.latest_change', ['date' => \Illuminate\Support\Carbon::parse($summary['latest'])->translatedFormat('j M Y')]) }}
                 </span>
-            </x-slot:actions>
-        @endif
+            @endif
+            <a href="{{ route('vat-changes.feed') }}" data-change-feed="atom" class="app-button-secondary h-9 min-h-9 px-3 text-sm">
+                <x-ui.icon name="rss" class="size-4" />
+                {{ __('ui.history.feed_atom') }}
+            </a>
+            <a href="{{ route('vat-changes.calendar') }}" data-change-feed="calendar" class="app-button-secondary h-9 min-h-9 px-3 text-sm">
+                <x-ui.icon name="calendar" class="size-4" />
+                {{ __('ui.history.feed_calendar') }}
+            </a>
+        </x-slot:actions>
     </x-page-header>
 
     <div class="app-container space-y-8 py-8 sm:py-10">

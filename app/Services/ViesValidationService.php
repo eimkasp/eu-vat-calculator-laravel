@@ -17,30 +17,39 @@ class ViesValidationService
     /**
      * Validate a VAT number against VIES using a Redis/array cache, then the database, then the live API.
      * Caller-specific name/address matching is computed per request and never cached.
+     *
+     * With a requester (the caller's own VAT number) VIES issues a consultation number, the proof that the check
+     * was made. That needs a live answer, so the caches are skipped and nothing stored is offered instead.
+     *
+     * @param  array{country_code?: string, vat_number?: string}|null  $requester
      */
-    public function validate(string $countryCode, string $vatNumber, ?string $companyName = null, ?string $address = null): array
+    public function validate(string $countryCode, string $vatNumber, ?string $companyName = null, ?string $address = null, ?array $requester = null): array
     {
         $countryCode = $this->viesCountryCode($countryCode);
         $vatNumber = $this->cleanVatNumber($vatNumber, $countryCode);
         $cacheKey = "vat_validation_{$countryCode}_{$vatNumber}";
+        $requester = $this->requesterPayload($requester);
+        $dbResult = null;
 
-        if ($cached = Cache::get($cacheKey)) {
-            return $this->withMatching(array_merge($cached, ['source' => 'cache']), $companyName, $address);
-        }
+        if ($requester === []) {
+            if ($cached = Cache::get($cacheKey)) {
+                return $this->withMatching(array_merge($cached, ['source' => 'cache']), $companyName, $address);
+            }
 
-        $dbResult = $this->getFromDatabase($countryCode, $vatNumber);
+            $dbResult = $this->getFromDatabase($countryCode, $vatNumber);
 
-        if ($dbResult && $this->isRecentValidation($dbResult)) {
-            Cache::put($cacheKey, $dbResult, self::CACHE_TTL);
+            if ($dbResult && $this->isRecentValidation($dbResult)) {
+                Cache::put($cacheKey, $dbResult, self::CACHE_TTL);
 
-            return $this->withMatching(array_merge($dbResult, ['source' => 'database']), $companyName, $address);
+                return $this->withMatching(array_merge($dbResult, ['source' => 'database']), $companyName, $address);
+            }
         }
 
         try {
             $response = Http::timeout(10)->acceptJson()->post(self::VIES_API_URL, [
                 'countryCode' => $countryCode,
                 'vatNumber' => $vatNumber,
-            ]);
+            ] + $requester);
 
             $data = (array) $response->json();
 
@@ -56,7 +65,8 @@ class ViesValidationService
                 ];
 
                 $this->saveToDatabase($result);
-                Cache::put($cacheKey, $result, self::CACHE_TTL);
+                // A consultation number belongs to the requester who asked for it, so it never enters the shared cache.
+                Cache::put($cacheKey, array_merge($result, ['request_identifier' => null]), self::CACHE_TTL);
 
                 return $this->withMatching(array_merge($result, ['source' => 'vies_api']), $companyName, $address);
             }
@@ -83,12 +93,28 @@ class ViesValidationService
 
         return [
             'valid' => false,
-            'error' => $invalidInput
-                ? 'The VAT number format is not valid for this member state.'
-                : 'The VIES service is temporarily unavailable. Please try again shortly.',
+            'error' => match (true) {
+                $code === 'INVALID_REQUESTER_INFO' => 'VIES did not accept the requester VAT number.',
+                $invalidInput => 'The VAT number format is not valid for this member state.',
+                default => 'The VIES service is temporarily unavailable. Please try again shortly.',
+            },
             'error_code' => $code,
             'source' => 'error',
         ];
+    }
+
+    /**
+     * @param  array{country_code?: string, vat_number?: string}|null  $requester
+     * @return array{}|array{requesterMemberStateCode: string, requesterNumber: string}
+     */
+    private function requesterPayload(?array $requester): array
+    {
+        $code = $this->viesCountryCode((string) ($requester['country_code'] ?? ''));
+        $number = $this->cleanVatNumber((string) ($requester['vat_number'] ?? ''), $code);
+
+        return $code !== '' && $number !== ''
+            ? ['requesterMemberStateCode' => $code, 'requesterNumber' => $number]
+            : [];
     }
 
     private function presentOrNull(mixed $value): ?string
