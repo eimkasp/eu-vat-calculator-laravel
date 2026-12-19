@@ -36,6 +36,7 @@ class LlmsController extends Controller
             $text .= "- [EU VAT calculator]({$base}/vat-calculator): Add or remove VAT for any EU country. Prefill with ?amount=100&rate=21&mode=exclude.\n";
             $text .= "- [VAT number validator]({$base}/vat-number-validator): Check an EU VAT number against the European Commission's VIES service.\n";
             $text .= "- [VAT rate changes]({$base}/vat-changes): Recorded and upcoming rate changes with their official sources.\n";
+            $text .= "- [VAT rate changes feed]({$base}/vat-changes/feed.xml): The same changes as an Atom feed, and as a calendar at {$base}/vat-changes/calendar.ics.\n";
             $text .= "- [VAT map]({$base}/vat-map): Standard rates across Europe with a ranked table.\n";
             $text .= "- [Popular VAT calculations]({$base}/top-vat-calculations): VAT on common amounts in every EU country.\n";
             $text .= "- [All VAT tools]({$base}/tools): Every calculator, checker and data download on the site.\n\n";

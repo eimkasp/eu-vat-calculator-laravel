@@ -13,7 +13,7 @@
     $mobileIdle = 'border-transparent text-ink-muted hover:bg-surface-muted hover:text-ink';
 @endphp
 
-<header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-40 border-b border-line bg-workspace text-ink">
+<header x-data="{ menu: false }" @keydown.escape.window="menu = false" class="sticky top-0 z-40 border-b border-line bg-workspace text-ink print:hidden">
     <div class="app-container flex h-16 items-center gap-2">
         <a href="{{ locale_path('/') }}" class="-ml-1 flex min-w-0 items-center gap-2.5 whitespace-nowrap rounded-control px-1 py-1 font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink">
             <x-ui.logo />

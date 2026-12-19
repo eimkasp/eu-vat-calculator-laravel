@@ -35,6 +35,15 @@
         'recent' => ['zap', __('ui.vies_page.source_recent'), 'text-ink'],
         'fallback' => ['alert-triangle', __('ui.vies_page.source_fallback'), 'text-warning'],
     ];
+    // Kept in this block: a second block after the inline directives below would swallow the markup between them.
+    $bulkStatuses = [
+        'valid' => ['check', __('ui.vies_page.status_active'), 'bg-success-soft text-success'],
+        'invalid' => ['x', __('ui.vies_page.status_inactive'), 'bg-danger-soft text-danger'],
+        'format' => ['alert-triangle', __('ui.vies_page.bulk_status_format'), 'bg-warning-soft text-warning'],
+        'prefix' => ['alert-triangle', __('ui.vies_page.bulk_status_prefix'), 'bg-warning-soft text-warning'],
+        'unavailable' => ['wifi-off', __('ui.vies_page.bulk_status_unavailable'), 'bg-surface-muted text-ink-muted'],
+    ];
+    $bulkValid = collect($bulkResults ?? [])->where('status', 'valid')->count();
 @endphp
 
 @if($pageCountry && ! $inVies)
@@ -107,7 +116,26 @@
                         </div>
                     </div>
                 @endif
-                <form wire:submit="validateVat" class="p-5 sm:p-7" novalidate>
+                <div class="border-b border-line px-5 py-3 sm:px-7 print:hidden">
+                    <div role="radiogroup" aria-label="{{ __('ui.vies_page.mode_label') }}" @keydown.arrow-right.prevent="$rove($event)" @keydown.arrow-down.prevent="$rove($event)" @keydown.arrow-left.prevent="$rove($event)" @keydown.arrow-up.prevent="$rove($event)" class="app-segmented" data-position="{{ $mode === 'bulk' ? 'end' : 'start' }}" :data-position="$wire.mode === 'bulk' ? 'end' : 'start'">
+                        <span class="app-segmented-thumb" aria-hidden="true"></span>
+                        @foreach(['single' => __('ui.vies_page.mode_single'), 'bulk' => __('ui.vies_page.mode_bulk')] as $value => $label)
+                            <button
+                                type="button"
+                                role="radio"
+                                data-validator-mode="{{ $value }}"
+                                x-on:click="$wire.mode = @js($value)"
+                                :aria-checked="($wire.mode === @js($value)).toString()"
+                                aria-checked="{{ $mode === $value ? 'true' : 'false' }}"
+                                tabindex="{{ $mode === $value ? '0' : '-1' }}"
+                                :tabindex="$wire.mode === @js($value) ? 0 : -1"
+                                class="app-segment"
+                            >{{ $label }}</button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <form wire:submit="validateVat" x-show="$wire.mode !== 'bulk'" @style(['display: none' => $mode === 'bulk']) class="p-5 sm:p-7 print:hidden" novalidate>
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_auto] md:items-end">
                         <div>
                             <label for="vat-number" class="mb-1.5 block font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.vat_number_label') }}</label>
@@ -182,11 +210,68 @@
                             <button type="button" wire:click="prefillExample" class="app-link font-semibold">{{ __('ui.vies_page.try_example') }}</button>
                         @endunless
                     </p>
+
+                    <div class="mt-1">
+                        <button
+                            type="button"
+                            class="app-link inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold"
+                            x-on:click="$wire.requesterOpen = ! $wire.requesterOpen; if ($wire.requesterOpen) $nextTick(() => $refs.requester.focus())"
+                            aria-expanded="{{ $requesterOpen ? 'true' : 'false' }}"
+                            x-bind:aria-expanded="$wire.requesterOpen.toString()"
+                            aria-controls="requester-field"
+                        >
+                            <x-ui.icon name="file-text" class="size-4" />
+                            {{ __('ui.vies_page.requester_toggle') }}
+                        </button>
+                        <div id="requester-field" x-show="$wire.requesterOpen" @style(['display: none' => ! $requesterOpen]) class="mt-1 max-w-sm">
+                            <label for="requester-number" class="mb-1.5 block font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.requester_label') }}</label>
+                            <input
+                                id="requester-number"
+                                x-ref="requester"
+                                wire:model="requester_number"
+                                type="text"
+                                autocomplete="off"
+                                autocapitalize="characters"
+                                spellcheck="false"
+                                maxlength="40"
+                                placeholder="{{ __('ui.vies_page.vat_placeholder') }}"
+                                class="app-field h-11 font-mono text-base uppercase placeholder:font-sans placeholder:normal-case"
+                                @error('requester_number') aria-invalid="true" aria-describedby="requester-number-error" @enderror
+                            >
+                            @error('requester_number')
+                                <p id="requester-number-error" class="mt-1.5 text-xs font-medium text-danger" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    </div>
                 </form>
 
-                <div wire:loading.class="opacity-60" wire:target="validateVat,prefillExample" class="transition-opacity">
+                <form wire:submit="validateBulk" x-show="$wire.mode === 'bulk'" @style(['display: none' => $mode !== 'bulk']) class="p-5 sm:p-7 print:hidden" novalidate>
+                    <label for="vat-bulk" class="mb-1.5 block font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.bulk_label', ['max' => \App\Livewire\ViesValidatorPage::BULK_LIMIT]) }}</label>
+                    <textarea
+                        id="vat-bulk"
+                        wire:model="bulk_input"
+                        rows="5"
+                        autocomplete="off"
+                        autocapitalize="characters"
+                        spellcheck="false"
+                        placeholder="LT100019070512&#10;DE123456789"
+                        class="app-field h-auto min-h-36 py-3 font-mono text-base uppercase leading-7"
+                        aria-required="true"
+                        @error('bulk_input') aria-invalid="true" aria-describedby="vat-bulk-error" @enderror
+                    ></textarea>
+                    @error('bulk_input')
+                        <p id="vat-bulk-error" class="mt-3 flex items-center gap-2 text-sm font-medium text-danger" role="alert"><x-ui.icon name="alert-triangle" class="size-4" />{{ $message }}</p>
+                    @enderror
+                    <button type="submit" class="app-button-primary mt-4 h-12 w-full md:w-auto md:px-6" wire:loading.attr="disabled" wire:target="validateBulk">
+                        <span wire:loading.remove wire:target="validateBulk" class="inline-flex"><x-ui.icon name="shield-check" class="size-4" /></span>
+                        <span wire:loading wire:target="validateBulk" class="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true"></span>
+                        {{ __('ui.vies_page.validate_btn') }}
+                    </button>
+                </form>
+
+                <div wire:loading.class="opacity-60" wire:target="validateVat,prefillExample,validateBulk" class="transition-opacity">
                     <p class="sr-only" role="status">
-                        <span wire:loading wire:target="validateVat,prefillExample">{{ __('ui.vies_page.validating') }}</span>
+                        <span wire:loading wire:target="validateVat,prefillExample,validateBulk">{{ __('ui.vies_page.validating') }}</span>
                         @if(! $error && $result)
                             <span wire:loading.remove wire:target="validateVat,prefillExample">{{ $result['valid'] ? __('ui.vies_page.result_valid') : __('ui.vies_page.result_invalid') }}: {{ $result['prefix'].$result['vat_number'] }}</span>
                         @endif
@@ -203,7 +288,7 @@
                             $fullNumber = $result['prefix'].$result['vat_number'];
                             [$sourceIcon, $sourceLabel, $sourceTone] = $sources[$result['source']] ?? $sources['live'];
                         @endphp
-                        <div wire:key="result-{{ $fullNumber }}" class="border-t border-line" data-validation-result="{{ $result['valid'] ? 'valid' : 'invalid' }}">
+                        <div wire:key="result-{{ $fullNumber }}" x-show="$wire.mode !== 'bulk'" @style(['display: none' => $mode === 'bulk']) class="border-t border-line" data-validation-result="{{ $result['valid'] ? 'valid' : 'invalid' }}">
                             <div @class(['flex flex-wrap items-start gap-3 px-5 py-4 sm:px-7', 'bg-success-soft' => $result['valid'], 'bg-danger-soft' => ! $result['valid']])>
                                 <x-ui.icon :name="$result['valid'] ? 'check-circle' : 'x-circle'" :class="$result['valid'] ? 'mt-0.5 size-6 text-success' : 'mt-0.5 size-6 text-danger'" />
                                 <div class="min-w-0 flex-1">
@@ -212,7 +297,7 @@
                                         {{ $result['valid'] ? __('ui.vies_page.result_valid_desc', ['country' => $resultCountry['name'] ?? $result['country_code']]) : __('ui.vies_page.result_invalid_desc') }}
                                     </p>
                                 </div>
-                                <button type="button" x-on:click="$copy(@js($fullNumber), @js(__('ui.vies_page.copied')))" class="app-button-secondary h-9 min-h-9 px-3 text-sm" aria-label="{{ __('ui.vies_page.copy_number') }}">
+                                <button type="button" x-on:click="$copy(@js($fullNumber), @js(__('ui.vies_page.copied')))" class="app-button-secondary h-9 min-h-9 px-3 text-sm print:hidden" aria-label="{{ __('ui.vies_page.copy_number') }}">
                                     <x-ui.icon name="copy" class="size-4" />
                                     {{ __('ui.calculator.copy') }}
                                 </button>
@@ -263,10 +348,16 @@
                                     </div>
                                 @endif
                                 @if($result['request_identifier'])
-                                    <div class="border-b border-line py-3 sm:col-span-2">
+                                    <div @class(['border-b border-line py-3', 'sm:col-span-2' => ! $result['requester']]) data-consultation-number>
                                         <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.field_request_id') }}</dt>
-                                        <dd class="mt-1 font-mono text-sm text-ink">{{ $result['request_identifier'] }}</dd>
+                                        <dd class="mt-1 font-mono text-base font-semibold text-ink">{{ $result['request_identifier'] }}</dd>
                                     </div>
+                                    @if($result['requester'])
+                                        <div class="border-b border-line py-3">
+                                            <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.vies_page.field_requester') }}</dt>
+                                            <dd class="mt-1 font-mono text-base font-semibold text-ink">{{ $result['requester'] }}</dd>
+                                        </div>
+                                    @endif
                                 @endif
                             </dl>
 
@@ -276,7 +367,13 @@
                                     {!! __('ui.vies_page.checked_on', ['date' => '<time datetime="'.e($checked->toDateString()).'">'.e($checked->locale(app()->getLocale())->translatedFormat('j M Y')).'</time>']) !!}
                                 </p>
                                 @if($result['valid'] && $resultCountry)
-                                    <div class="flex flex-wrap gap-2">
+                                    <div class="flex flex-wrap gap-2 print:hidden">
+                                        @if($result['request_identifier'])
+                                            <button type="button" x-on:click="window.print()" class="app-button-secondary h-9 min-h-9 px-3 text-sm">
+                                                <x-ui.icon name="printer" class="size-4" />
+                                                {{ __('ui.vies_page.print_proof') }}
+                                            </button>
+                                        @endif
                                         <a href="{{ locale_path('/vat-calculator/'.$resultCountry['slug']) }}" class="app-button-secondary h-9 min-h-9 px-3 text-sm">
                                             <x-ui.icon name="calculator" class="size-4" />
                                             {{ __('ui.vies_page.country_calculator_link', ['country' => $resultCountry['name']]) }}
@@ -289,10 +386,60 @@
                             </div>
                         </div>
                     @endif
+
+                    @if(! $error && $bulkResults !== null)
+                        <div wire:key="bulk-results" x-show="$wire.mode === 'bulk'" @style(['display: none' => $mode !== 'bulk']) class="border-t border-line" data-bulk-results>
+                            <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-7">
+                                <h2 class="text-lg font-semibold text-ink">{{ __('ui.vies_page.bulk_summary', ['valid' => $bulkValid, 'total' => count($bulkResults)]) }}</h2>
+                                <button type="button" x-on:click="downloadCsv($wire.bulkResults)" class="app-button-secondary h-9 min-h-9 px-3 text-sm print:hidden">
+                                    <x-ui.icon name="download" class="size-4" />
+                                    {{ __('ui.vies_page.bulk_download') }}
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto border-t border-line">
+                                <table class="app-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col" class="sm:pl-7">{{ __('ui.vies_page.vat_number_label') }}</th>
+                                            <th scope="col">{{ __('ui.vies_page.field_status') }}</th>
+                                            <th scope="col" class="hidden sm:table-cell sm:pr-7">{{ __('ui.vies_page.field_company') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach($bulkResults as $row)
+                                            @php([$rowIcon, $rowLabel, $rowTone] = $bulkStatuses[$row['status']] ?? $bulkStatuses['unavailable'])
+                                            <tr data-bulk-status="{{ $row['status'] }}">
+                                                <td class="sm:pl-7">
+                                                    <span class="font-mono font-semibold break-all text-ink">{{ $row['number'] }}</span>
+                                                    {{-- On a phone the company sits under its number; the third column needs more room than there is. --}}
+                                                    @if($row['name'])
+                                                        <span class="mt-0.5 block text-xs text-ink-muted sm:hidden">{{ $row['name'] }}</span>
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    <span class="app-badge {{ $rowTone }}">
+                                                        <x-ui.icon :name="$rowIcon" class="size-3.5" />
+                                                        {{ $rowLabel }}
+                                                    </span>
+                                                </td>
+                                                <td @class(['hidden sm:table-cell sm:pr-7', 'text-ink' => $row['name'], 'text-ink-quiet' => ! $row['name']])>{{ $row['name'] ?? '—' }}</td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            @if($bulkTruncated)
+                                <p class="flex items-start gap-2 border-t border-line px-5 py-3 text-sm font-medium text-warning sm:px-7" role="status">
+                                    <x-ui.icon name="alert-triangle" class="mt-0.5 size-4 shrink-0" />
+                                    {{ __('ui.vies_page.bulk_truncated', ['max' => \App\Livewire\ViesValidatorPage::BULK_LIMIT]) }}
+                                </p>
+                            @endif
+                        </div>
+                    @endif
                 </div>
             </div>
 
-            <ul class="mt-5 flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-muted">
+            <ul class="mt-5 flex max-w-4xl flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-muted print:hidden">
                 <li class="inline-flex items-center gap-1.5"><x-ui.icon name="shield-check" class="size-4 text-action" />{{ __('ui.vies_page.trust_official') }}</li>
                 <li class="inline-flex items-center gap-1.5"><x-ui.icon name="zap" class="size-4 text-action" />{{ __('ui.vies_page.trust_instant') }}</li>
                 <li class="inline-flex items-center gap-1.5"><x-ui.icon name="check" class="size-4 text-action" />{{ __('ui.vies_page.trust_free') }}</li>
@@ -300,7 +447,7 @@
         </div>
     </section>
 
-    <div class="app-container py-10 sm:py-14">
+    <div class="app-container py-10 sm:py-14 print:hidden">
         <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
             <div class="min-w-0 space-y-8">
                 @if($pageCountry && $format)

@@ -10,6 +10,7 @@ use App\Http\Controllers\RedirectController;
 use App\Http\Controllers\SearchIndexController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
+use App\Http\Controllers\VatChangeFeedController;
 use App\Http\Controllers\VatChangeSubscriptionController;
 use App\Http\Controllers\VatDatasetDownloadController;
 use App\Http\Controllers\WellKnownController;
@@ -179,6 +180,8 @@ Route::withoutMiddleware([
     Route::get('/sitemaps/{section}.xml', [SitemapController::class, 'section'])
         ->where('section', 'core|countries|validators|changes|categories|editorial')
         ->name('sitemap.section');
+    Route::get('/vat-changes/feed.xml', [VatChangeFeedController::class, 'atom'])->name('vat-changes.feed');
+    Route::get('/vat-changes/calendar.ics', [VatChangeFeedController::class, 'calendar'])->name('vat-changes.calendar');
 });
 Route::get('/datasets/eu-vat-rates.csv', [VatDatasetDownloadController::class, 'csv'])->name('vat-dataset.csv');
 Route::get('/datasets/eu-vat-rates.json', [VatDatasetDownloadController::class, 'json'])->name('vat-dataset.json');

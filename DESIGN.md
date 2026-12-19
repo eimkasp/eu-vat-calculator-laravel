@@ -275,7 +275,7 @@ All buttons are 44px-tall keys with `rounded-control`, the display face at 500 a
 </div>
 ```
 
-Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides in 200ms when `data-value` is the second value (`include`). Render `data-value` on the server as well so the first paint is correct.
+Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides in 200ms when `data-value` is the second value (`include`), or when the tray carries `data-position="end"` (the validator's one number / several numbers switch). Render `data-value` on the server as well so the first paint is correct.
 
 ### Chips and badges
 
@@ -340,6 +340,8 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 **Freshness.** Every rate shows when it was last updated and where it comes from, close to the figure it qualifies: put `<x-rate-freshness>` under the calculator, in the header of a rate table and under a result. Say "Rates updated 1 Oct 2026", never "always up to date".
 
 **Forms.** Validate on the client for instant feedback and again on the server. Never auto-submit input that came from a URL unless it passed the strict pattern.
+
+**Print.** The header, footer and tab bar carry `print:hidden`, and printing always uses the light theme. A page that offers printing (the validator's consultation proof) hides everything but the result with `print:hidden`.
 
 **States.** Every async control has a loading state (spinner plus `aria-busy` or disabled button), an empty state with a next step, and an error that says what happened and what to do. Outages are errors about the service, never about the visitor's input.
 

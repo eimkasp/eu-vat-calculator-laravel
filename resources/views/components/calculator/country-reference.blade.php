@@ -73,6 +73,9 @@
                     {{ __('ui.calculator.full_rate_history', ['country' => $country->display_name]) }}
                 </a>
             @endif
+
+            {{-- Page-level extras under the rates, such as the wrong-rate report form. --}}
+            {{ $slot }}
         </div>
 
         <div class="p-5 sm:p-6">

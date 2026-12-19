@@ -74,6 +74,7 @@ routes/
 | `VatValidationCache` | Cached VIES validation results | — |
 | `VatValidationLog` | VIES API request logs | — |
 | `DataSource` | External data source metadata | — |
+| `RateReport` | A visitor's report that a rate looks wrong (no personal data) | belongsTo Country |
 | `User` | Admin users for Filament | — |
 
 ### Livewire Components (Core UI)
@@ -81,9 +82,10 @@ routes/
 | Component | Route | Purpose |
 |-----------|-------|---------|
 | `Home` | `/` | Landing page: hero calculator, rates table, map card |
-| `HeroCalculator` | embedded | The calculator (country page, generic page, home, embed widget) |
+| `HeroCalculator` | embedded | The calculator (country page, generic page, home, embed widget); `:lines="true"` adds the several-items table |
+| `RateReportForm` | embedded | "Report a wrong rate" under the rates on a country calculator page |
 | `VatCalculator` | `/vat-calculator/{slug?}` | Calculator pages; `?amount=&rate=&mode=` prefills |
-| `ViesValidatorPage` | `/vat-number-validator/{slug?}` | VIES VAT number validation |
+| `ViesValidatorPage` | `/vat-number-validator/{slug?}` | VIES VAT number validation: one number, a list of up to 10, and a consultation number when the visitor adds their own VAT number |
 | `VatMap` | `/vat-map` | Accessible Europe choropleth and ranked table |
 | `VatChangesHistory` | `/vat-changes` | Filterable timeline of VAT rate changes |
 | `SharedCalculation` | `/vat-calculation/{country}/{amount}/{rate}/{mode}` | Shareable result pages (indexable only for top calculations, see SEO indexing) |
@@ -125,6 +127,8 @@ POST /api/vat/validation/validate     # Validate VAT number
 POST /api/vat/validation/batch        # Batch validate (max 10)
 GET  /api/vat/validation/health       # VIES service health
 POST /api/mcp                         # MCP server (JSON-RPC)
+GET  /vat-changes/feed.xml            # Atom feed of recorded and upcoming rate changes (English, sessionless)
+GET  /vat-changes/calendar.ics        # The same changes as an iCalendar file (upcoming and the last 24 months)
 GET  /styleguide/design.tokens.json   # Design tokens (DTCG 2025.10, generated from app.css)
 GET  /styleguide.md                   # DESIGN.md as Markdown
 GET  /up                              # Application health check
@@ -180,6 +184,11 @@ GET  /up                              # Application health check
 - Structured data: `<x-json-ld :data="[…]">` (never write `@context` in Blade). The visible breadcrumbs (`<x-site-breadcrumbs>`, also through `<x-page-header>`) add their own BreadcrumbList unless the page already rendered one with `<x-json-ld>`, so do not write a second one. The rates Dataset node comes from `App\Support\Seo\DatasetSchema::rates()`; the WebSite node is always `{host}/#website` named "EU VAT Info".
 - Freshness: every rate shows its update date and source with `<x-rate-freshness :updated="…" :eu="…">` (European Commission for members, the open vat-rates dataset otherwise). Questions use `<x-faq-list>` with FAQPage JSON-LD built from the same list; country calculator questions come from `App\Support\Vat\CountryFaq`, worked out from the country's data.
 - Reduced, super-reduced and parking rates are not in the synced rate history (it has standard rates only). `App\Support\Vat\RateCorrections` lists the ones that changed after the January 2024 snapshot, checked against the Commission's TEDB (`https://ec.europa.eu/taxation_customs/tedb/ws/`, SOAP `retrieveVatRates`; skip `REGION` and `TEMPORARY_EXEMPTION_RATE` entries) and the Commission's Your Europe rates table, which wins where they disagree. A data migration applies it, guarded so hand-corrected values stay.
+- Consultation numbers: `ViesValidationService::validate()` takes an optional `requester` (the caller's own VAT number). With one it always asks VIES, never reads the caches and never puts the consultation number in the shared cache; the requester's number is not stored. The validator page keeps it out of the URL.
+- Several items: `vatLines` in `resources/js/app.js` sits inside `vatCalculator` and reuses `calculateVat`; each line is rounded on its own and the totals add the lines, so no new maths exists outside `App\Support\Vat` and `vat.js`.
+- Rate reports: `RateReportForm` stores a `RateReport` (country, rate type, shown and reported rate, optional source link) for the admin list at `/admin/rate-reports`; it never changes a rate. Keep it free of personal data, or the privacy policy needs a new section.
+- Blade: do not open a `@php … @endphp` block after an inline `@php(…)` in the same file; Blade pairs the inline one with the later `@endphp` and swallows the markup between them.
+- Print: the header, footer and tab bar carry `print:hidden` and `app.js` prints in the light theme. A page that offers printing hides everything but the result with `print:hidden`.
 - VAT number formats: `config/vat-number-formats.php` holds each member state's masks in the Commission's notation (9 digit, L letter, X letter or digit) and a pattern; `App\Support\Vat\VatNumberFormat` describes them and feeds the validator's non-blocking format hint. VIES stays the authority.
 
 ### Site archive (`/v1`)

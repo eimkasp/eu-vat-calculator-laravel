@@ -4,6 +4,20 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.2.0] — 2026-12-19 — Several numbers, several items and a feed of rate changes
+
+### New
+- **Check several VAT numbers at once** — the validator has a "Several numbers" mode: paste up to 10 numbers, one per line with their country prefix, and get each one's status and company name in a table you can download as CSV.
+- **Consultation number** — add your own VAT number to a check and VIES returns a consultation number, the official proof that you made the check. The result shows it with your number and prints as a clean one-page record.
+- **Several items** — under the calculator, add up amounts at different rates (standard, reduced, 0%) and see the net, VAT and gross totals. It follows the calculator's Add VAT / Remove VAT switch.
+- **Rate changes as a feed and a calendar** — `/vat-changes/feed.xml` is an Atom feed of recorded and upcoming changes, and `/vat-changes/calendar.ics` puts them in your calendar. Both are linked from the VAT changes page and `llms.txt`.
+- **Report a wrong rate** — every country calculator has a short form to flag a rate, with the figure you believe is right and a source link. Reports store no name, email or IP address.
+
+### Improved
+- **Printing** — pages print in the light theme without the header, footer and tab bar.
+
+---
+
 ## [6.1.1] — 2026-11-27 — Ireland's rates and the app's privacy section
 
 ### Fixed
