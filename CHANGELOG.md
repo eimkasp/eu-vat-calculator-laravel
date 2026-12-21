@@ -4,6 +4,13 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.2.3] — 2026-12-21 — See which countries change rates in 2027
+
+### New
+- **"Changes in 2027" label** — the rates table on the home page marks the countries with a confirmed rate change in 2027 (Croatia, Czech Republic, Denmark, Greece and Latvia) and links each to its changes and their sources.
+
+---
+
 ## [6.2.2] — 2026-12-21 — Three more rate changes and a full recheck of the 2027 tracker
 
 ### New

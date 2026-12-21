@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Se fuld beregner og historik',
     'rates_heading' => 'EU-momssatser efter land',
     'rates_year' => 'Satser for :year',
+    'changes_year' => 'Ændringer i :year',
     'hero_badge' => 'Satser for :year · :count medlemsstater',
     'rates_intro' => 'Gældende standardsatser og reducerede satser, med den laveste standardsats først.',
     'stat_lowest' => 'Laveste',

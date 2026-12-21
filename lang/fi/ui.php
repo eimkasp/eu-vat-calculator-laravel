@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Näytä laskuri ja historia',
     'rates_heading' => 'ALV-kannat EU-maittain',
     'rates_year' => 'Verokannat :year',
+    'changes_year' => 'Muutoksia vuonna :year',
     'hero_badge' => 'Verokannat :year · :count jäsenvaltiota',
     'rates_intro' => 'Voimassa olevat yleiset ja alennetut verokannat, alhaisin yleinen verokanta ensin.',
     'stat_lowest' => 'Alhaisin',

@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Skatīt pilnu kalkulatoru un vēsturi',
     'rates_heading' => 'ES PVN likmes pa valstīm',
     'rates_year' => ':year. gada likmes',
+    'changes_year' => 'Izmaiņas :year. gadā',
     'hero_badge' => ':year. gada likmes · :count dalībvalstis',
     'rates_intro' => 'Pašlaik spēkā esošās standarta un samazinātās likmes, sākot ar zemāko standarta likmi.',
     'stat_lowest' => 'Zemākā',

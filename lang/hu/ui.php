@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Teljes kalkulátor és történet megtekintése',
     'rates_heading' => 'Uniós ÁFA-kulcsok országonként',
     'rates_year' => ':year. évi kulcsok',
+    'changes_year' => ':year. évi változások',
     'hero_badge' => ':year. évi kulcsok · :count tagállam',
     'rates_intro' => 'A jelenleg hatályos általános és kedvezményes kulcsok, a legalacsonyabb általános kulccsal kezdve.',
     'stat_lowest' => 'Legalacsonyabb',

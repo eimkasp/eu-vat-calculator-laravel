@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Ver calculadora completa e historial',
     'rates_heading' => 'Tipos de IVA de la UE por país',
     'rates_year' => 'Tipos de :year',
+    'changes_year' => 'Cambios en :year',
     'hero_badge' => 'Tipos de :year · :count Estados miembros',
     'rates_intro' => 'Tipos estándar y reducidos vigentes, ordenados de menor a mayor tipo estándar.',
     'stat_lowest' => 'Más bajo',

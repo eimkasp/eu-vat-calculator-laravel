@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Bekijk volledige calculator & geschiedenis',
     'rates_heading' => 'BTW-tarieven in de EU per land',
     'rates_year' => 'Tarieven :year',
+    'changes_year' => 'Wijzigingen in :year',
     'hero_badge' => 'Tarieven :year · :count lidstaten',
     'rates_intro' => 'Standaard- en verlaagde tarieven die momenteel gelden, laagste standaardtarief eerst.',
     'stat_lowest' => 'Laagste',
