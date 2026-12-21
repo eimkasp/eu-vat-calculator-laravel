@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Vaata täielikku kalkulaatorit ja ajalugu',
     'rates_heading' => 'EL-i käibemaksumäärad riikide kaupa',
     'rates_year' => ':year. aasta määrad',
+    'changes_year' => 'Muudatused :year. aastal',
     'hero_badge' => ':year. aasta määrad · :count liikmesriiki',
     'rates_intro' => 'Kehtivad tava- ja vähendatud määrad, madalaim tavamäär eespool.',
     'stat_lowest' => 'Madalaim',

@@ -280,7 +280,7 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 ### Chips and badges
 
 - `app-chip` for a selectable option (rates, filters, amounts): a small key. `app-chip-active` presses it in (action border, `action-soft` face, `shadow-key-press`), with `aria-pressed` or `aria-current`. Use `border-dashed` for "add custom".
-- `app-badge` plus a tone pair for static labels: `bg-action-soft text-action-deep`, `bg-surface-muted text-ink-muted`, `bg-success-soft text-success`, `bg-warning-soft text-warning`, `bg-danger-soft text-danger`. Status badges also carry an icon or a word, never colour alone, and never a decorative dot.
+- `app-badge` plus a tone pair for static labels: `bg-action-soft text-action-deep`, `bg-surface-muted text-ink-muted`, `bg-success-soft text-success`, `bg-warning-soft text-warning`, `bg-danger-soft text-danger`. Status badges also carry an icon or a word, never colour alone, and never a decorative dot. A badge that links, such as "Changes in 2027" in the rates table, adds `min-h-6` and `hover:underline`, and names its country in the `aria-label`.
 
 ### Meter
 

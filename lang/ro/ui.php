@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Vedeți calculatorul complet și istoricul',
     'rates_heading' => 'Cotele de TVA din UE pe țări',
     'rates_year' => 'Cotele din :year',
+    'changes_year' => 'Modificări în :year',
     'hero_badge' => 'Cotele din :year · :count de state membre',
     'rates_intro' => 'Cotele standard și reduse în vigoare, începând cu cea mai mică cotă standard.',
     'stat_lowest' => 'Cea mai mică',

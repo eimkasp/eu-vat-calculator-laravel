@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Žiūrėti visą skaičiuoklę ir istoriją',
     'rates_heading' => 'ES PVM tarifai pagal šalis',
     'rates_year' => ':year m. tarifai',
+    'changes_year' => 'Pokyčiai :year m.',
     'hero_badge' => ':year m. tarifai · :count valstybės narės',
     'rates_intro' => 'Šiuo metu galiojantys standartiniai ir sumažinti tarifai, pradedant mažiausiu standartiniu tarifu.',
     'stat_lowest' => 'Mažiausias',

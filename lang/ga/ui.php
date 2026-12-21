@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Féach ar an áireamhán iomlán agus stair',
     'rates_heading' => 'Rátaí CBL an AE de réir tíre',
     'rates_year' => 'Rátaí :year',
+    'changes_year' => 'Athruithe in :year',
     'hero_badge' => 'Rátaí :year · :count ballstát',
     'rates_intro' => 'Na rátaí caighdeánacha agus laghdaithe atá i bhfeidhm faoi láthair, agus an ráta caighdeánach is ísle ar dtús.',
     'stat_lowest' => 'Is ísle',

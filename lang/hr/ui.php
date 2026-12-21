@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Pogledajte kalkulator i povijest',
     'rates_heading' => 'Stope PDV-a u EU po državama',
     'rates_year' => 'Stope za :year.',
+    'changes_year' => 'Promjene u :year.',
     'hero_badge' => 'Stope za :year. · :count država članica',
     'rates_intro' => 'Standardne i snižene stope koje su trenutačno na snazi, poredane od najniže standardne stope.',
     'stat_lowest' => 'Najniža',

@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Visa fullständig räknare och historik',
     'rates_heading' => 'Momssatser i EU per land',
     'rates_year' => 'Satser för :year',
+    'changes_year' => 'Ändringar :year',
     'hero_badge' => 'Satser för :year · :count medlemsstater',
     'rates_intro' => 'Normalsatser och reducerade satser som gäller just nu, med lägsta normalsats först.',
     'stat_lowest' => 'Lägsta',

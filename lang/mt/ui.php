@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Ara l-kalkulatur sħiħ u l-istorja',
     'rates_heading' => 'Rati tal-VAT fl-UE skont il-pajjiż',
     'rates_year' => 'Rati tal-:year',
+    'changes_year' => 'Bidliet fl-:year',
     'hero_badge' => 'Rati tal-:year · :count stat membru',
     'rates_intro' => 'Ir-rati standard u mnaqqsa fis-seħħ bħalissa, bl-inqas rata standard l-ewwel.',
     'stat_lowest' => 'L-inqas',

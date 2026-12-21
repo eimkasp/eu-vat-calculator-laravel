@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Zobacz pełny kalkulator i historię',
     'rates_heading' => 'Stawki VAT w UE według krajów',
     'rates_year' => 'Stawki na :year',
+    'changes_year' => 'Zmiany w :year r.',
     'hero_badge' => 'Stawki na :year · :count państw członkowskich',
     'rates_intro' => 'Obecnie obowiązujące stawki standardowe i obniżone, od najniższej stawki standardowej.',
     'stat_lowest' => 'Najniższa',

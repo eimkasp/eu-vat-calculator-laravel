@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Zobrazit kalkulačku a historii',
     'rates_heading' => 'Sazby DPH v EU podle zemí',
     'rates_year' => 'Sazby :year',
+    'changes_year' => 'Změny v roce :year',
     'hero_badge' => 'Sazby :year · :count členských států',
     'rates_intro' => 'Aktuálně platné standardní a snížené sazby, seřazené od nejnižší standardní sazby.',
     'stat_lowest' => 'Nejnižší',

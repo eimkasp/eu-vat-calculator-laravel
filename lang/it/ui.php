@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Visualizza calcolatore completo e storico',
     'rates_heading' => 'Aliquote IVA UE per paese',
     'rates_year' => 'Aliquote :year',
+    'changes_year' => 'Modifiche nel :year',
     'hero_badge' => 'Aliquote :year · :count Stati membri',
     'rates_intro' => 'Aliquote standard e ridotte attualmente in vigore, in ordine crescente di aliquota standard.',
     'stat_lowest' => 'Più bassa',

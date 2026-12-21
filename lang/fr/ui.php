@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Voir le calculateur complet et l\'historique',
     'rates_heading' => 'Taux de TVA de l\'UE par pays',
     'rates_year' => 'Taux :year',
+    'changes_year' => 'Changements en :year',
     'hero_badge' => 'Taux :year · :count États membres',
     'rates_intro' => 'Taux standard et réduits actuellement en vigueur, du taux standard le plus bas au plus élevé.',
     'stat_lowest' => 'Le plus bas',

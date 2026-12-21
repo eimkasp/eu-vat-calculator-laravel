@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Rechner & Verlauf anzeigen',
     'rates_heading' => 'EU-MwSt.-Sätze nach Land',
     'rates_year' => 'Sätze :year',
+    'changes_year' => 'Änderungen :year',
     'hero_badge' => 'Sätze :year · :count Mitgliedstaaten',
     'rates_intro' => 'Derzeit geltende Regel- und ermäßigte Sätze, beginnend mit dem niedrigsten Regelsatz.',
     'stat_lowest' => 'Tiefstwert',

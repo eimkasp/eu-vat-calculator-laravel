@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Ver calculadora completa e histórico',
     'rates_heading' => 'Taxas de IVA na UE por país',
     'rates_year' => 'Taxas de :year',
+    'changes_year' => 'Alterações em :year',
     'hero_badge' => 'Taxas de :year · :count Estados-Membros',
     'rates_intro' => 'Taxas normais e reduzidas atualmente em vigor, ordenadas da taxa normal mais baixa para a mais alta.',
     'stat_lowest' => 'Mais baixa',

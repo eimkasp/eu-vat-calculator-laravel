@@ -95,6 +95,7 @@ return array (
     'view_full' => 'Ogled celotnega kalkulatorja in zgodovine',
     'rates_heading' => 'Stopnje DDV v EU po državah',
     'rates_year' => 'Stopnje :year',
+    'changes_year' => 'Spremembe leta :year',
     'hero_badge' => 'Stopnje :year · :count držav članic',
     'rates_intro' => 'Trenutno veljavne splošne in znižane stopnje, razvrščene od najnižje splošne stopnje.',
     'stat_lowest' => 'Najnižja',

@@ -109,6 +109,7 @@ return [
         'view_full' => 'View full calculator & history',
         'rates_heading' => 'EU VAT rates by country',
         'rates_year' => ':year rates',
+        'changes_year' => 'Changes in :year',
         'hero_badge' => ':year rates · :count member states',
         'rates_intro' => 'Standard and reduced rates currently in force, lowest standard rate first.',
         'stat_lowest' => 'Lowest',

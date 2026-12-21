@@ -1,9 +1,10 @@
-@props(['countries' => [], 'search' => '', 'stats' => null])
+@props(['countries' => [], 'search' => '', 'stats' => null, 'rateChanges' => null])
 
 @use('App\Models\Country')
 
 @php
     $maxRate = max(27.0, (float) collect($countries)->max('standard_rate'));
+    $changesLabel = $rateChanges ? __('ui.home_page.changes_year', ['year' => $rateChanges['year']]) : null;
 @endphp
 
 <section
@@ -77,10 +78,15 @@
                         class="group transition-colors hover:bg-surface-subtle"
                     >
                         <td class="py-1.5 pl-5 sm:pl-6">
-                            <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="flex min-h-10 items-center gap-3 font-semibold text-ink group-hover:text-action">
-                                <x-ui.flag :iso="$country->iso_code" size="md" />
-                                <span class="truncate">{{ $country->display_name }}</span>
-                            </a>
+                            <div class="flex flex-wrap items-center gap-x-3">
+                                <a href="{{ locale_path('/vat-calculator/'.$country->slug) }}" class="flex min-h-10 min-w-0 items-center gap-3 font-semibold text-ink group-hover:text-action">
+                                    <x-ui.flag :iso="$country->iso_code" size="md" />
+                                    <span class="truncate">{{ $country->display_name }}</span>
+                                </a>
+                                @if($changesLabel && in_array($country->id, $rateChanges['countries'], true))
+                                    <a href="{{ locale_path('/vat-rates/'.$country->slug.'/history') }}" class="app-badge mb-1.5 ml-[2.125rem] min-h-6 whitespace-normal bg-warning-soft text-[0.6875rem] text-warning hover:underline sm:mb-0 sm:ml-0 sm:whitespace-nowrap sm:text-xs" aria-label="{{ $changesLabel }}: {{ $country->display_name }}">{{ $changesLabel }}</a>
+                                @endif
+                            </div>
                             <div class="mb-1 flex flex-wrap items-center gap-1 pl-[2.125rem] sm:hidden">
                                 <span class="sr-only">{{ __('ui.home_page.th_reduced') }}:</span>
                                 @forelse($country->reducedRates() as $rate)

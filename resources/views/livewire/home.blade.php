@@ -64,7 +64,7 @@
 
     <section class="app-container py-12 sm:py-16">
         <div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-            <x-country-rates-table :countries="$countries" :search="$search" :stats="$stats" />
+            <x-country-rates-table :countries="$countries" :search="$search" :stats="$stats" :rate-changes="$rateChanges" />
             <x-home-sidebar />
         </div>
     </section>
