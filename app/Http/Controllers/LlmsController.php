@@ -22,7 +22,9 @@ class LlmsController extends Controller
     {
         [$countries, $updatedAt] = $this->countries();
 
-        $text = Cache::remember('llms_txt:v7:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt, $vatCategories) {
+        $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
+
+        $text = Cache::remember('llms_txt:v8:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
             $base = $this->baseUrl();
             $mcp = VatMcpServer::endpoint();
 
@@ -30,6 +32,7 @@ class LlmsController extends Controller
             $text .= '> '.$this->summary()."\n\n";
             $text .= "Canonical site: {$base}\n";
             $text .= 'Rates last updated: '.$updatedAt->toDateString()."\n";
+            $text .= $checked ? "EU rates last checked against the Commission's database: {$checked}\n" : '';
             $text .= "VAT treatment depends on the goods or services and the customer, so use these rates as reference data rather than tax advice.\n\n";
 
             $text .= "## Tools\n\n";
@@ -120,13 +123,16 @@ class LlmsController extends Controller
     {
         [$countries, $updatedAt] = $this->countries();
 
-        $text = Cache::remember('llms_full_txt:v4:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt) {
+        $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
+
+        $text = Cache::remember('llms_full_txt:v5:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked) {
             $base = $this->baseUrl();
 
             $text = "# EU VAT Info: EU VAT rates reference\n\n";
             $text .= '> '.$this->summary()."\n\n";
             $text .= "Canonical site: {$base}\n";
             $text .= 'Rates last updated: '.$updatedAt->toIso8601String()."\n";
+            $text .= $checked ? "EU rates last checked against the Commission's database: {$checked}\n" : '';
             $text .= "License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)\n\n";
 
             $text .= "## How to read the rates\n\n";

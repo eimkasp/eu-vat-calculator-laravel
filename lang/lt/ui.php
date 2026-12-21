@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Visos 27 ES šalys',
     'no_signup_required' => 'Be registracijos',
     'updated' => 'Tarifai atnaujinti :date',
+    'checked' => 'Tarifai patikrinti :date',
     'source_ec' => 'Šaltinis: Europos Komisija',
     'source_dataset' => 'Šaltinis: atvirasis duomenų rinkinys vat-rates',
   ),

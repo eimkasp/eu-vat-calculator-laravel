@@ -48,7 +48,7 @@ final class VatMcpServer
     public static function instructions(): string
     {
         return 'Use these tools for current EU VAT rates, VAT calculations, recorded and upcoming rate changes, and VIES VAT number checks. '
-            .'Rates come from European Commission data and are updated every week; each result carries its last update time. '
+            .'Rates come from European Commission data and are updated every week; each result carries its last update time, and for EU countries the last time its figures matched the Commission\'s database (last_checked). '
             .'Countries can be given as an English name, an ISO code (Greece accepts EL, the United Kingdom UK) or a slug such as czech-republic. '
             .'Amounts are in the country\'s own currency. VAT treatment depends on the goods or services and the customer, so present results as reference data rather than tax advice.';
     }

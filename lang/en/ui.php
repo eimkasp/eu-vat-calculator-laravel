@@ -280,6 +280,7 @@ return [
         'all_27_countries' => 'All 27 EU countries',
         'no_signup_required' => 'No sign-up required',
         'updated' => 'Rates updated :date',
+        'checked' => 'Rates checked :date',
         'source_ec' => 'Source: European Commission',
         'source_dataset' => 'Source: open vat-rates dataset',
     ],

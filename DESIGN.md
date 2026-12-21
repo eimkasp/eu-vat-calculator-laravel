@@ -323,7 +323,7 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 | `<x-ui.logo />` | The EU VAT Info mark: an ink tile cut on two corners, a paper slash and dot, a cobalt dot; it inverts with the theme; `size-8` unless a `size-*` class is passed |
 | `<x-ui.new-tab />` | Screen-reader note "(opens in a new tab)" in the page language; put it last inside every `target="_blank"` link (or append the words to its `aria-label`). Markdown output leaves it out |
 | `<x-json-ld :data="[…]" />` | Structured data; it adds `@context` for you |
-| `<x-rate-freshness :updated="…" :eu="…" />` | The date rates were updated and their source (the European Commission, or the open vat-rates dataset outside the EU); `on-dark` inside a graphite band, extra items in the slot |
+| `<x-rate-freshness :updated="…" :checked="…" :eu="…" />` | The date the rates were last checked against the Commission's database, or updated where there is no check, and their source (the European Commission, or the open vat-rates dataset outside the EU); `on-dark` inside a graphite band, extra items in the slot |
 | `<x-faq-list :faqs="…" :title="…" id="…" />` | Questions as native disclosures, the first one open; build the FAQPage JSON-LD from the same list |
 | `<x-calculator.country-header :country="…" />` | The country calculator heading on one grid with the calculator below: the flag beside the heading, the heading (`heading-level`, default 1) and the rate panel; `breadcrumb-label` names its trail wherever it is not the page's own |
 | `<x-calculator.country-reference :country="…" />` | Each rate with what it covers, the standard rate's start date (`since` replaces the lookup), the VAT number format and the formulas |
@@ -337,7 +337,7 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 
 **One main action.** A view has one `app-button-primary`; links to other tools beside it are `app-button-secondary` or ghost. On phones the full calculator repeats its total in a `bg-action-soft` line under the amount (`aria-hidden`, since the result region announces it), so the answer is on the first screen.
 
-**Freshness.** Every rate shows when it was last updated and where it comes from, close to the figure it qualifies: put `<x-rate-freshness>` under the calculator, in the header of a rate table and under a result. Say "Rates updated 1 Oct 2026", never "always up to date".
+**Freshness.** Every rate shows when it was last updated and where it comes from, close to the figure it qualifies: put `<x-rate-freshness>` under the calculator, in the header of a rate table and under a result. Say "Rates checked 21 Dec 2026" or "Rates updated 1 Oct 2026", never both and never "always up to date".
 
 **Forms.** Validate on the client for instant feedback and again on the server. Never auto-submit input that came from a URL unless it passed the strict pattern.
 

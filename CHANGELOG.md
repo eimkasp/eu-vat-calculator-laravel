@@ -4,6 +4,14 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.3.0] — 2026-12-22 — Rates checked against the Commission every week
+
+### New
+- **Weekly check** — every Monday the rates of all 27 member states are compared with the European Commission's Taxes in Europe Database, for today and for 60 days ahead. A difference goes to a person to review; the check itself changes no rate.
+- **"Rates checked"** — the calculators, the map, comparisons and shared results show the day the rates last matched the Commission's, in all 24 languages. The API (`last_checked`), the MCP server and `llms.txt` carry the same date.
+
+---
+
 ## [6.2.4] — 2026-12-21 — The publisher's name in the header
 
 ### New

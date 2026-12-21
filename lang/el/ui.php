@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Όλες οι 27 χώρες ΕΕ',
     'no_signup_required' => 'Χωρίς εγγραφή',
     'updated' => 'Οι συντελεστές ενημερώθηκαν στις :date',
+    'checked' => 'Οι συντελεστές ελέγχθηκαν στις :date',
     'source_ec' => 'Πηγή: Ευρωπαϊκή Επιτροπή',
     'source_dataset' => 'Πηγή: ανοιχτό σύνολο δεδομένων vat-rates',
   ),

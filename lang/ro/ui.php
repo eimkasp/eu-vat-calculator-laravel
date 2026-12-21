@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Toate cele 27 de țări UE',
     'no_signup_required' => 'Fără înregistrare',
     'updated' => 'Cote actualizate la :date',
+    'checked' => 'Cote verificate la :date',
     'source_ec' => 'Sursa: Comisia Europeană',
     'source_dataset' => 'Sursa: setul de date deschis vat-rates',
   ),

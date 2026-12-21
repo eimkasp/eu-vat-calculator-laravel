@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Mind a 27 EU-ország',
     'no_signup_required' => 'Regisztráció nem szükséges',
     'updated' => 'Kulcsok frissítve: :date',
+    'checked' => 'Kulcsok ellenőrizve: :date',
     'source_ec' => 'Forrás: Európai Bizottság',
     'source_dataset' => 'Forrás: nyílt vat-rates adatkészlet',
   ),

@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Kõik 27 EL-i riiki',
     'no_signup_required' => 'Registreerimine pole vajalik',
     'updated' => 'Määrad uuendatud :date',
+    'checked' => 'Määrad kontrollitud :date',
     'source_ec' => 'Allikas: Euroopa Komisjon',
     'source_dataset' => 'Allikas: avatud andmestik vat-rates',
   ),

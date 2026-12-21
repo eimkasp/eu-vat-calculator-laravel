@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Is-27 pajjiż tal-UE kollha',
     'no_signup_required' => 'Mingħajr reġistrazzjoni',
     'updated' => 'Ir-rati aġġornati fl-:date',
+    'checked' => 'Ir-rati vverifikati fl-:date',
     'source_ec' => 'Sors: il-Kummissjoni Ewropea',
     'source_dataset' => 'Sors: is-sett tad-data miftuħ vat-rates',
   ),

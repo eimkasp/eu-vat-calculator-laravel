@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Alle 27 EU-Länder',
     'no_signup_required' => 'Keine Anmeldung erforderlich',
     'updated' => 'Sätze aktualisiert am :date',
+    'checked' => 'Sätze geprüft am :date',
     'source_ec' => 'Quelle: Europäische Kommission',
     'source_dataset' => 'Quelle: offener Datensatz vat-rates',
   ),
