@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU VAT Info — stawki VAT, kalkulator i walidacja VIES',
     'default_description' => 'Aktualne stawki VAT we wszystkich 27 krajach UE, bezpłatny kalkulator VAT, weryfikacja numerów w VIES i pełna historia zmian stawek.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Napoje bezalkoholowe podawane w restauracjach',
+    'heating_energy' => 'Gaz ziemny, ciepło sieciowe i drewno opałowe',
+    'staple_foods' => 'Chleb, mleko, świeży drób i jaja',
+    'food' => 'Żywność',
+  ),
   'rate_report' => 
   array (
     'open' => 'Zgłoś błędną stawkę',

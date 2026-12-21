@@ -99,7 +99,7 @@ final class VatMcpServer
             self::tool(
                 'get_vat_rate_changes',
                 'Get VAT rate changes',
-                'Recorded and upcoming VAT rate changes with old and new rates and the date each takes effect, newest first, or soonest first for upcoming changes.',
+                'Recorded and upcoming VAT rate changes with old and new rates and the date each takes effect, newest first, or soonest first for upcoming changes. When "applies_to" is set, only those goods or services change rate and the country\'s list of rates stays the same.',
                 [
                     'country' => array_merge($country, ['description' => 'Optional. Only changes in this country, given as a name, ISO code or slug.']),
                     'upcoming_only' => ['type' => 'boolean', 'default' => false, 'description' => 'Only changes that take effect today or later.'],

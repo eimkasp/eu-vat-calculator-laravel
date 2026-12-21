@@ -830,6 +830,13 @@ return array (
     'default_title' => 'DPH v EU — sazby DPH, kalkulačka a ověření ve VIES',
     'default_description' => 'Aktuální sazby DPH pro všech 27 zemí EU, bezplatná kalkulačka DPH, ověření DIČ ve VIES a úplná historie změn sazeb.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Nealkoholické nápoje podávané v restauracích',
+    'heating_energy' => 'Zemní plyn, dálkové vytápění a palivové dřevo',
+    'staple_foods' => 'Chléb, mléko, čerstvé drůbeží maso a vejce',
+    'food' => 'Potraviny',
+  ),
   'rate_report' => 
   array (
     'open' => 'Nahlásit chybnou sazbu',

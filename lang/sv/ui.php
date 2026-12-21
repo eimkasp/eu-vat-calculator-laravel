@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU Moms Info — momssatser, momsräknare och VIES-validering',
     'default_description' => 'Aktuella momssatser för alla 27 EU-länder, en kostnadsfri momsräknare, validering av nummer via VIES och hela historiken över satsändringar.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Alkoholfria drycker på restaurang',
+    'heating_energy' => 'Naturgas, fjärrvärme och ved',
+    'staple_foods' => 'Bröd, mjölk, färskt fågelkött och ägg',
+    'food' => 'Livsmedel',
+  ),
   'rate_report' => 
   array (
     'open' => 'Rapportera fel skattesats',

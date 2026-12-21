@@ -49,7 +49,7 @@
                     <dl class="flex flex-wrap gap-x-8 gap-y-3 text-sm">
                         <div>
                             <dt class="text-ink-muted">Recorded changes</dt>
-                            <dd class="tabular font-semibold text-ink">{{ $changes->count() }}</dd>
+                            <dd class="tabular font-semibold text-ink">{{ $changes->reject(fn ($change) => $change->change_date->isFuture())->count() }}</dd>
                         </div>
                         <div>
                             <dt class="text-ink-muted">Rate periods</dt>
@@ -80,6 +80,12 @@
                                     <div class="min-w-0 flex-1">
                                         <p class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                                             <span class="app-badge bg-surface-muted text-ink-muted">{{ $typeLabel($change->rate_type) }}</span>
+                                            @if($change->change_date->isFuture())
+                                                <span class="app-badge bg-warning-soft text-warning">
+                                                    <x-ui.icon name="clock" class="size-3" />
+                                                    Upcoming
+                                                </span>
+                                            @endif
                                             <span class="tabular text-sm text-ink-muted">
                                                 {{ Country::formatRate($change->old_rate) }}%
                                                 <x-ui.icon name="arrow-right" class="inline size-3.5 align-[-2px] text-ink-quiet" />
@@ -93,6 +99,9 @@
                                                 </span>
                                             @endif
                                         </p>
+                                        @if($change->category)
+                                            <p class="mt-1.5 text-sm font-semibold text-ink">{{ $change->categoryLabel('en') }}</p>
+                                        @endif
                                         @if($change->editorialDescription())
                                             <p class="mt-1.5 text-sm leading-6 text-ink-muted">{{ $change->editorialDescription() }}</p>
                                         @endif

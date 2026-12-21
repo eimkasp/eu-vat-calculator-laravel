@@ -830,6 +830,13 @@ return array (
     'default_title' => 'PDV u EU — stope PDV-a, kalkulator i provjera putem VIES-a',
     'default_description' => 'Aktualne stope PDV-a za svih 27 država EU-a, besplatan kalkulator PDV-a, provjera brojeva putem VIES-a i potpuna povijest promjena stopa.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Bezalkoholna pića poslužena u restoranima',
+    'heating_energy' => 'Prirodni plin, grijanje iz toplinskih stanica i ogrjevno drvo',
+    'staple_foods' => 'Kruh, mlijeko, svježa perad i jaja',
+    'food' => 'Hrana',
+  ),
   'rate_report' => 
   array (
     'open' => 'Prijavi pogrešnu stopu',

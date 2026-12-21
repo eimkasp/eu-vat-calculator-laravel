@@ -830,6 +830,13 @@ return array (
     'default_title' => 'ES PVM informacija — PVM tarifai, skaičiuoklė ir VIES tikrinimas',
     'default_description' => 'Dabartiniai PVM tarifai visoms 27 ES šalims, nemokama PVM skaičiuoklė, PVM numerių tikrinimas per VIES ir visa tarifų pokyčių istorija.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Restoranuose patiekiami nealkoholiniai gėrimai',
+    'heating_energy' => 'Gamtinės dujos, centralizuotas šildymas ir malkos',
+    'staple_foods' => 'Duona, pienas, šviežia paukštiena ir kiaušiniai',
+    'food' => 'Maisto produktai',
+  ),
   'rate_report' => 
   array (
     'open' => 'Pranešti apie neteisingą tarifą',

@@ -9,10 +9,18 @@
     $up = $delta > 0;
     $upcoming = $change->change_date->isFuture();
     $fromTo = Country::formatRate($change->old_rate).'% to '.Country::formatRate($change->new_rate).'%';
+    $category = $change->category ? lcfirst($change->categoryLabel('en')) : null;
     $headline = $country->name.' '.$typeLabel.' VAT rate '.($upcoming ? 'changes' : 'changed').' from '.$fromTo;
     $metaTitle = $country->name.' '.$typeLabel.' VAT: '.$fromTo.' on '.$change->change_date->format('j M Y').' | EU VAT Info';
     $verb = $delta == 0 ? ($upcoming ? 'changes' : 'changed') : ($upcoming ? ($up ? 'rises' : 'falls') : ($up ? 'rose' : 'fell'));
     $metaDescription = ($upcoming ? 'From ' : 'On ').$change->change_date->format('j F Y').', '.$country->name.'’s '.$typeLabel.' VAT rate '.$verb.' from '.$fromTo.'. See the source, the full rate history and today’s rate.';
+
+    // Only some goods or services move here, so the text names them instead of the whole rate.
+    if ($category) {
+        $headline = $country->name.': VAT on '.$category.' '.($upcoming ? 'changes' : 'changed').' from '.$fromTo;
+        $metaTitle = $country->name.' VAT change: '.$fromTo.' on '.$change->change_date->format('j M Y').' | EU VAT Info';
+        $metaDescription = ($upcoming ? 'From ' : 'On ').$change->change_date->format('j F Y').', VAT on '.$category.' in '.$country->name.' '.$verb.' from '.$fromTo.'. See the official source.';
+    }
 @endphp
 
 @section('seo')
@@ -55,7 +63,7 @@
                             <x-ui.flag :iso="$country->iso_code" size="sm" />
                             {{ $country->name }}
                         </span>
-                        <span class="text-ink-muted">{{ ucfirst($typeLabel) }} rate</span>
+                        <span class="text-ink-muted">{{ $category ? $change->categoryLabel('en') : ucfirst($typeLabel).' rate' }}</span>
                         @if($delta != 0)
                             <span @class(['tabular inline-flex items-center gap-1 font-semibold', 'text-danger' => $up, 'text-success' => ! $up])>
                                 <x-ui.icon :name="$up ? 'trending-up' : 'trending-down'" class="size-4" />
@@ -79,6 +87,12 @@
                             <dt class="text-ink-muted">Country</dt>
                             <dd class="font-semibold text-ink">{{ $country->name }}</dd>
                         </div>
+                        @if($category)
+                            <div class="flex justify-between gap-4 px-5 py-3 sm:px-6">
+                                <dt class="text-ink-muted">Applies to</dt>
+                                <dd class="text-right font-semibold text-ink">{{ $change->categoryLabel('en') }}</dd>
+                            </div>
+                        @endif
                         <div class="flex justify-between gap-4 px-5 py-3 sm:px-6">
                             <dt class="text-ink-muted">Rate type</dt>
                             <dd class="font-semibold text-ink">{{ ucfirst($typeLabel) }}</dd>

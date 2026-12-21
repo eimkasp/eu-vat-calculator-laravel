@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Support\Vat\RateCorrections;
+use App\Support\Vat\ScheduledChanges;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Artisan;
 
@@ -20,5 +21,6 @@ class DatabaseSeeder extends Seeder
         // Commission's later reduced, super-reduced and parking rates replace the snapshot's.
         Artisan::call('vat:verify', ['--fix' => true]);
         RateCorrections::apply();
+        ScheduledChanges::apply();
     }
 }

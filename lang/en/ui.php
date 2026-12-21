@@ -865,6 +865,13 @@ return [
         'default_description' => 'Current VAT rates for all 27 EU countries, a free VAT calculator, VIES number validation and the full history of rate changes.',
     ],
 
+    'change_category' => [
+        'restaurant_drinks' => 'Non-alcoholic drinks served in restaurants',
+        'heating_energy' => 'Natural gas, district heating and firewood',
+        'staple_foods' => 'Bread, milk, fresh poultry and eggs',
+        'food' => 'Food',
+    ],
+
     'rate_report' => [
         'open' => 'Report a wrong rate',
         'rate_label' => 'Rate',

@@ -830,6 +830,13 @@ return array (
     'default_title' => 'Informazzjoni dwar il-VAT fl-UE — Rati tal-VAT, kalkulatur u validazzjoni VIES',
     'default_description' => 'Ir-rati attwali tal-VAT għas-27 pajjiż kollha tal-UE, kalkulatur tal-VAT b\'xejn, validazzjoni tan-numri permezz tal-VIES u l-istorja sħiħa tal-bidliet fir-rati.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Xorb mhux alkoħoliku servut fir-ristoranti',
+    'heating_energy' => 'Gass naturali, tisħin distrettwali u ħatab tan-nar',
+    'staple_foods' => 'Ħobż, ħalib, tjur friski u bajd',
+    'food' => 'Ikel',
+  ),
   'rate_report' => 
   array (
     'open' => 'Irrapporta rata żbaljata',

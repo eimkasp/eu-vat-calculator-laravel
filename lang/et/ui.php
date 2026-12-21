@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EL käibemaks — käibemaksumäärad, kalkulaator ja VIES-kontroll',
     'default_description' => 'Kõigi 27 EL-i riigi kehtivad käibemaksumäärad, tasuta käibemaksukalkulaator, käibemaksunumbrite kontroll VIES-is ja määramuudatuste täielik ajalugu.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Restoranides serveeritavad alkoholivabad joogid',
+    'heating_energy' => 'Maagaas, kaugküte ja küttepuud',
+    'staple_foods' => 'Leivatooted, piim, värske linnuliha ja munad',
+    'food' => 'Toiduained',
+  ),
   'rate_report' => 
   array (
     'open' => 'Teata valest määrast',

@@ -830,6 +830,13 @@ return array (
     'default_title' => 'Eolas CBL an AE — Rátaí CBL, áireamhán agus bailíochtú VIES',
     'default_description' => 'Rátaí reatha CBL do gach ceann de 27 tír an AE, áireamhán CBL saor in aisce, bailíochtú uimhreacha trí VIES agus stair iomlán na n-athruithe rátaí.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Deochanna neamh-mheisciúla a riartar i mbialanna',
+    'heating_energy' => 'Gás nádúrtha, téamh ceantair agus connadh',
+    'staple_foods' => 'Arán, bainne, éineoil úr agus uibheacha',
+    'food' => 'Bia',
+  ),
   'rate_report' => 
   array (
     'open' => 'Tuairiscigh ráta mícheart',

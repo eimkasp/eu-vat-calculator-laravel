@@ -830,6 +830,13 @@ return array (
     'default_title' => 'TVA în UE — cote de TVA, calculator și validare VIES',
     'default_description' => 'Cotele actuale de TVA pentru toate cele 27 de țări ale UE, un calculator TVA gratuit, validarea numerelor prin VIES și istoricul complet al modificărilor de cote.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Băuturi nealcoolice servite în restaurante',
+    'heating_energy' => 'Gaze naturale, termoficare și lemn de foc',
+    'staple_foods' => 'Pâine, lapte, carne proaspătă de pasăre și ouă',
+    'food' => 'Alimente',
+  ),
   'rate_report' => 
   array (
     'open' => 'Semnalează o cotă greșită',

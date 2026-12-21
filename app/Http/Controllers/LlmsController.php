@@ -106,11 +106,21 @@ class LlmsController extends Controller
         return $this->markdown($text, $updatedAt);
     }
 
+    /**
+     * The rate that changes, with the goods or services it covers when only those move.
+     */
+    private function changedRate(VatRateChange $change): string
+    {
+        $rate = str_replace('_', '-', (string) $change->rate_type);
+
+        return $change->category ? $rate.' ('.lcfirst($change->categoryLabel('en')).')' : $rate;
+    }
+
     public function fullTxt(): Response
     {
         [$countries, $updatedAt] = $this->countries();
 
-        $text = Cache::remember('llms_full_txt:v3:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt) {
+        $text = Cache::remember('llms_full_txt:v4:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt) {
             $base = $this->baseUrl();
 
             $text = "# EU VAT Info: EU VAT rates reference\n\n";
@@ -174,7 +184,7 @@ class LlmsController extends Controller
                 foreach ($upcoming as $change) {
                     $text .= '| '.implode(' | ', [
                         $change->country->name,
-                        str_replace('_', '-', (string) $change->rate_type),
+                        $this->changedRate($change),
                         $change->old_rate === null ? '-' : Country::formatRate($change->old_rate).'%',
                         $change->new_rate === null ? '-' : Country::formatRate($change->new_rate).'%',
                         $change->change_date?->toDateString() ?? '-',
@@ -200,7 +210,7 @@ class LlmsController extends Controller
                     $date = $change->change_date->toDateString();
                     $text .= '| '.implode(' | ', [
                         $change->country->name,
-                        str_replace('_', '-', (string) $change->rate_type),
+                        $this->changedRate($change),
                         $change->old_rate === null ? '-' : Country::formatRate($change->old_rate).'%',
                         $change->new_rate === null ? '-' : Country::formatRate($change->new_rate).'%',
                         "[{$date}]({$base}/vat-changes/{$change->country->slug}/{$change->rate_type}/{$date})",

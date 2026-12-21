@@ -91,6 +91,7 @@ Route::get('/vat-changes', function () {
                     'slug' => $change->country->slug ?? '',
                 ],
                 'rate_type' => $change->rate_type,
+                'applies_to' => $change->categoryLabel('en'),
                 'old_rate' => (float) $change->old_rate,
                 'new_rate' => (float) $change->new_rate,
                 'change_date' => $change->change_date?->toDateString(),

@@ -830,6 +830,13 @@ return array (
     'default_title' => 'DDV v EU — stopnje DDV, kalkulator in preverjanje VIES',
     'default_description' => 'Veljavne stopnje DDV za vseh 27 držav EU, brezplačen kalkulator DDV, preverjanje številk DDV v sistemu VIES in celotna zgodovina sprememb stopenj.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Brezalkoholne pijače, postrežene v restavracijah',
+    'heating_energy' => 'Zemeljski plin, daljinsko ogrevanje in drva',
+    'staple_foods' => 'Kruh, mleko, sveža perutnina in jajca',
+    'food' => 'Živila',
+  ),
   'rate_report' => 
   array (
     'open' => 'Prijavi napačno stopnjo',

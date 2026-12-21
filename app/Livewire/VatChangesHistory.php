@@ -98,9 +98,9 @@ class VatChangesHistory extends Component
     #[Computed]
     public function stability(): array
     {
-        return Cache::remember('vat_change_stability_v3_'.app()->getLocale(), 3600, fn () => Country::query()
+        return Cache::remember('vat_change_stability_v4_'.app()->getLocale(), 3600, fn () => Country::query()
             ->where('is_eu_member', true)
-            ->withCount('vatRateChanges')
+            ->withCount(['vatRateChanges' => fn (Builder $query) => $query->inForce()])
             ->withExists(['vatRates', 'vatRateChanges'])
             ->orderBy('vat_rate_changes_count')
             ->orderBy('name')

@@ -67,7 +67,7 @@ routes/
 |-------|---------|---------------|
 | `Country` | EU country with VAT rates, currency, flags | hasMany VatRate, CountryAnalytic, VatRateChange |
 | `VatRate` | Historical rates by type (standard/reduced/super/parking) | belongsTo Country |
-| `VatRateChange` | Tracks old→new rate changes with direction | belongsTo Country |
+| `VatRateChange` | Tracks old→new rate changes with direction; `category` is set when only some goods or services change rate | belongsTo Country |
 | `CountryAnalytic` | User interaction tracking (views, calculations) | belongsTo Country |
 | `Translation` | DB-backed i18n strings | — |
 | `Banner` | Promotional content with scheduling | — |
@@ -184,6 +184,7 @@ GET  /up                              # Application health check
 - Structured data: `<x-json-ld :data="[…]">` (never write `@context` in Blade). The visible breadcrumbs (`<x-site-breadcrumbs>`, also through `<x-page-header>`) add their own BreadcrumbList unless the page already rendered one with `<x-json-ld>`, so do not write a second one. The rates Dataset node comes from `App\Support\Seo\DatasetSchema::rates()`; the WebSite node is always `{host}/#website` named "EU VAT Info".
 - Freshness: every rate shows its update date and source with `<x-rate-freshness :updated="…" :eu="…">` (European Commission for members, the open vat-rates dataset otherwise). Questions use `<x-faq-list>` with FAQPage JSON-LD built from the same list; country calculator questions come from `App\Support\Vat\CountryFaq`, worked out from the country's data.
 - Reduced, super-reduced and parking rates are not in the synced rate history (it has standard rates only). `App\Support\Vat\RateCorrections` lists the ones that changed after the January 2024 snapshot, checked against the Commission's TEDB (`https://ec.europa.eu/taxation_customs/tedb/ws/`, SOAP `retrieveVatRates`; skip `REGION` and `TEMPORARY_EXEMPTION_RATE` entries) and the Commission's Your Europe rates table, which wins where they disagree. A data migration applies it, guarded so hand-corrected values stay.
+- Scheduled changes: `App\Support\Vat\ScheduledChanges` lists the confirmed future changes that move some goods or services to another rate while the country's list of rates stays the same. Add an entry only when it is in an adopted law, with the official link, and call `apply()` from a new migration. `category` is a key of `ui.change_category` in all 24 languages, and every place that words a change must name it (`VatRateChange::categoryLabel()`), because "the reduced rate changes from 21% to 12%" would be wrong. These rows are left out of the stability and comparison counts (`inForce()`) and of the subscriber emails (`wholeRate()`).
 - Consultation numbers: `ViesValidationService::validate()` takes an optional `requester` (the caller's own VAT number). With one it always asks VIES, never reads the caches and never puts the consultation number in the shared cache; the requester's number is not stored. The validator page keeps it out of the URL.
 - Several items: `vatLines` in `resources/js/app.js` sits inside `vatCalculator` and reuses `calculateVat`; each line is rounded on its own and the totals add the lines, so no new maths exists outside `App\Support\Vat` and `vat.js`.
 - Rate reports: `RateReportForm` stores a `RateReport` (country, rate type, shown and reported rate, optional source link) for the admin list at `/admin/rate-reports`; it never changes a rate. Keep it free of personal data, or the privacy policy needs a new section.
@@ -247,7 +248,7 @@ php artisan test                     # Run all tests
 
 # Database
 php artisan migrate                  # Run migrations
-php artisan db:seed                  # Seed data (then applies vat:verify --fix and RateCorrections: current standard, reduced, super-reduced and parking rates)
+php artisan db:seed                  # Seed data (then applies vat:verify --fix, RateCorrections: current standard, reduced, super-reduced and parking rates, and ScheduledChanges)
 
 # Sitemap
 php artisan sitemap:generate         # Or visit /sitemap/generate

@@ -4,6 +4,17 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.2.1] — 2026-12-21 — The confirmed rate changes for 2027
+
+### New
+- **Scheduled rate changes** — `/vat-changes` and its Atom feed and calendar now list the confirmed changes ahead: non-alcoholic drinks in Czech restaurants from 21% to 12% (1 January 2027), heating energy in Croatia from 5% to 13% (1 April 2027), staple foods in Latvia from 12% to 21% (1 July 2027) and food in Sweden from 6% to 12% (1 January 2028). Each names the goods it covers and links to the law or the official notice. They have their own page at `/vat-changes/upcoming`.
+- **`applies_to` in the API** — `/api/vat-changes` and the MCP rate changes tool name the goods or services when a change does not cover the whole rate.
+
+### Fixed
+- **2027 tracker** — Hungary keeps 5% on new homes with no end date, Croatia's heating energy returns to 13%, and Ireland's vaccine change is still waiting for its bill to be signed.
+
+---
+
 ## [6.2.0] — 2026-12-19 — Several numbers, several items and a feed of rate changes
 
 ### New

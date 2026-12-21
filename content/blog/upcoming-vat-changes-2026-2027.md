@@ -3,7 +3,7 @@ title: "Upcoming VAT changes in 2026 and 2027"
 slug: "upcoming-vat-changes-2026-2027"
 description: "Every EU VAT change confirmed for 2027 from official sources: ViDA's first step, category rate changes, temporary rates that end and e-invoicing deadlines."
 published_at: "2026-06-10"
-updated_at: "2026-11-30"
+updated_at: "2026-12-21"
 author: "EU VAT Info"
 category: "VAT changes"
 tags:
@@ -25,10 +25,12 @@ sources:
     url: "https://taxation-customs.ec.europa.eu/customs/eu-customs-reform_en"
   - title: "Czech Ministry of Finance: EET 2.0 and VAT on non-alcoholic drinks"
     url: "https://mf.gov.cz/cs/ministerstvo/media/tiskove-zpravy/2026/snemovna-prehlasovala-senat-a-stvrdila-zavedeni-ee-65151"
-  - title: "Hungarian Tax Authority (NAV): 5% VAT on new homes"
-    url: "https://nav.gov.hu/ado/afa/Ujabb_ket_evig_marad_az_ujepitesu_lakasok_5_szazalekos_afaja"
+  - title: "Hungarian VAT Act: consolidated text with the 5% list (Net Jogtár)"
+    url: "https://net.jogtar.hu/jogszabaly?docid=a0700127.tv"
   - title: "Croatian Official Gazette: NN 32/2026 (energy VAT rate)"
     url: "https://narodne-novine.nn.hr/clanci/sluzbeni/2026_03_32_377.html"
+  - title: "Latvian VAT Act: transitional rule 48 (Likumi.lv)"
+    url: "https://likumi.lv/ta/id/253451-pievienotas-vertibas-nodokla-likums"
   - title: "Saeima of Latvia: VAT reduced for certain food products"
     url: "https://www.saeima.lv/en/news/saeima-news/35340-vat-will-be-reduced-for-certain-food-products"
   - title: "Swedish Riksdag: temporarily reduced VAT on food"
@@ -37,6 +39,8 @@ sources:
     url: "https://dserver.bundestag.de/btd/21/082/2108283.pdf"
   - title: "Government of Ireland: Budget 2027 tax policy changes"
     url: "https://assets.gov.ie/static/documents/c6792805/Budget_2027_Tax_Policy_Changes_v2.pdf"
+  - title: "Houses of the Oireachtas: Finance (No. 2) Bill 2026"
+    url: "https://www.oireachtas.ie/en/bills/bill/2026/98/"
   - title: "Polish Ministry of Finance: KSeF implementation stages"
     url: "https://ksef.podatki.gov.pl/etapy-wdrozenia-ksef"
   - title: "Croatian Tax Administration: Fiscalisation 2.0 guide"
@@ -55,13 +59,13 @@ sources:
     url: "https://www.revenue.ie/en/tax-professionals/documents/notes-for-guidance/vat/vat-guidance-notes-fa2025.pdf"
 ---
 
-This tracker lists the VAT changes in the 27 EU member states that take effect in 2027, and checks what happened to the changes announced for 2026. Every entry links to an official source: a government, a tax authority, a parliament, an official gazette or the European Commission. Changes that are only proposed are listed separately.
+This tracker lists the VAT changes in the 27 EU member states that take effect in 2027, and checks what happened to the changes announced for 2026. Every entry links to the law itself or to an official source: a government, a tax authority, a parliament, an official gazette or the European Commission. Changes that are only proposed are listed separately.
 
-Last fact check: **30 November 2026**.
+Last fact check: **30 November 2026**. The rate changes in Czechia, Croatia, Hungary, Ireland, Latvia and Sweden were checked again on **21 December 2026**.
 
 ## Quick summary
 
-- **No EU country changes its standard rate in 2027**, and no headline reduced rate disappears. Every 2027 change is narrower: a category moves between rates, a temporary rate ends, or a compliance rule changes. The current rates for every country are on the [EU VAT rates table](/) and in the [VAT rate history](/vat-changes).
+- **No EU country changes its standard rate in 2027**, and no headline reduced rate disappears. Every 2027 change is narrower: a category moves between rates, a temporary rate ends, or a compliance rule changes. The current rates for every country are on the [EU VAT rates table](/), and the scheduled rate changes are in the [list of upcoming changes](/vat-changes/upcoming).
 - **ViDA's first step applies from 1 January 2027.** Gas, electricity, heating and cooling can be declared through the Union One Stop Shop, and businesses in the small enterprise scheme can no longer use the Import One Stop Shop.
 - **Temporary rates end:** Croatia's 5% on heating energy (31 March), Latvia's 12% pilot on staple foods (30 June) and Sweden's 6% on food (31 December 2027, so 12% applies again from 1 January 2028).
 - **E-invoicing deadlines** fall in Poland, Germany and Croatia on 1 January 2027, in France on 1 September 2027 and in Spain on 6 October 2027.
@@ -74,13 +78,14 @@ Last fact check: **30 November 2026**.
 | 1 January 2027 | EU (ViDA) | The Union OSS opens to B2C supplies of gas, electricity, heating and cooling. The EUR 10,000 distance-sales threshold counts only goods dispatched from the supplier's own member state. Businesses using the small enterprise scheme can no longer use the IOSS. | Adopted EU law (Directive 2025/516), applied as each member state transposes it |
 | 1 January 2027 | Czech Republic | Non-alcoholic drinks served in catering move from 21% to 12%. | Adopted (Act 180/2026 Sb., part of the EET 2.0 law) |
 | 1 January 2027 | Germany | The Annual Tax Act 2026 transposes the ViDA step: energy supplies in the OSS, the new distance-sales threshold rule and no IOSS for small businesses. Rates do not change. | Passed by the Bundestag on 12 November 2026; the Bundesrat still has to consent |
-| 1 January 2027 | Hungary | The 5% rate on new homes ends and 27% applies. Projects with a final building permit by 31 December 2026 keep 5% until 31 December 2030. | Current law; a bill filed on 27 October 2026 would keep 5% without an end date |
-| 1 January 2027 | Ireland | Non-oral respiratory vaccines for livestock move from 23% to 9%. | Announced in Budget 2027; in the Finance (No. 2) Bill 2026, not yet enacted |
-| 31 March 2027 | Croatia | The temporary 5% rate on gas, district heating, firewood, pellets and briquettes ends, and 13% or 25% applies again unless the government extends it. | In law (NN 32/2026); the government may set the energy rate by decree |
+| 1 January 2027 | Ireland | Non-oral respiratory vaccines for livestock move from 23% to 9%. | Announced in Budget 2027. The Finance (No. 2) Bill 2026 completed the Seanad's fourth stage on 8 December 2026 and was not yet enacted on 21 December |
+| 31 March 2027 | Croatia | The temporary 5% rate on gas, district heating, firewood, pellets and briquettes ends, and 13% applies again unless it is extended. | In law (NN 32/2026) |
 | 30 June 2027 | Latvia | The 12% pilot rate on bread, milk, fresh poultry and eggs ends, and 21% applies again unless it is extended. | Adopted by the Saeima in December 2025 |
 | 31 December 2027 | Sweden | The temporary 6% rate on food ends, and 12% applies again from 1 January 2028. Restaurant and cafe meals stay at 12% throughout. | Adopted |
 
-Most of these changes leave the country's list of rates as it is. Czechia already has a 12% rate, Latvia keeps 12% for other goods, and Croatia, Hungary and Sweden keep their 5% or 6% rates for other goods and services. What changes is which rate a product falls under, so check the tax codes in your till, shop or ERP for the affected categories.
+Most of these changes leave the country's list of rates as it is. Czechia already has a 12% rate, Latvia keeps 12% for other goods, and Croatia and Sweden keep their 5% or 6% rates for other goods and services. What changes is which rate a product falls under, so check the tax codes in your till, shop or ERP for the affected categories.
+
+**No longer happening:** Hungary's 5% rate on new homes was due to end on 31 December 2026, with 27% applying from 2027. Act LXXX of 2026, promulgated on 30 November 2026, keeps the 5% rate with no end date.
 
 ## What changes in 2027 under ViDA?
 
@@ -128,7 +133,6 @@ These have been announced or tabled but are not law yet. Treat them as a watchli
 
 - **France:** raising VAT on TV subscriptions from 10% to 20% was in the 2027 finance bill. The National Assembly struck it out, and the bill had not been adopted at the time of writing.
 - **Poland:** raising VAT on juice drinks to 23% from 1 January 2027 passed parliament but was vetoed by the President.
-- **Hungary:** a bill filed on 27 October 2026 would keep 5% on new homes without an end date.
 - **Netherlands:** balloon flights would move from 9% to 21% from 1 January 2028. The Tweede Kamer passed it on 13 November 2026, and the Eerste Kamer votes in December.
 - **Lithuania and Estonia:** bills to lower VAT on residential heating to 9% from 2027 have not progressed.
 - **Denmark:** a political agreement to cut VAT on food from 2028; the design is not settled.
@@ -139,7 +143,7 @@ Reported but not yet checked against the official text: Cyprus extending its 0% 
 
 ## Practical checklist for businesses
 
-- Check the tax codes for the categories above: drinks in Czech restaurants, new homes in Hungary, heating fuels in Croatia and staple foods in Latvia and Sweden.
+- Check the tax codes for the categories above: drinks in Czech restaurants, heating fuels in Croatia and staple foods in Latvia and Sweden.
 - Tax point rules decide which rate applies: delivery date, service date, deposits and vouchers can put a sale on either side of a change.
 - If you supply energy to consumers in other member states, check whether the OSS from 1 January 2027 replaces your foreign registrations.
 - If you use the small enterprise scheme and sell imported goods to consumers, plan for losing access to the IOSS.

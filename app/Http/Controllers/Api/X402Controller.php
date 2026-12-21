@@ -64,6 +64,7 @@ class X402Controller extends Controller
                     'country' => $change->country?->name,
                     'country_code' => $change->country?->iso_code,
                     'rate_type' => $change->rate_type,
+                    'applies_to' => $change->categoryLabel('en'),
                     'old_rate' => (float) $change->old_rate,
                     'new_rate' => (float) $change->new_rate,
                     'change_date' => $change->change_date?->toDateString(),
@@ -104,6 +105,7 @@ class X402Controller extends Controller
                 ],
                 'rate_history' => $changes->map(fn ($change) => [
                     'rate_type' => $change->rate_type,
+                    'applies_to' => $change->categoryLabel('en'),
                     'old_rate' => (float) $change->old_rate,
                     'new_rate' => (float) $change->new_rate,
                     'change_date' => $change->change_date?->toDateString(),

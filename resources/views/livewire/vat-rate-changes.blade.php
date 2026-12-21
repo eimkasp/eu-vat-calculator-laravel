@@ -18,7 +18,7 @@
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate text-sm font-semibold text-ink">{{ $change->country?->display_name }}</span>
                                 <span class="flex flex-wrap gap-x-2 text-xs text-ink-muted">
-                                    <span>{{ __('ui.rate_type.'.$change->rate_type) }}</span>
+                                    <span>{{ $change->categoryLabel() ?? __('ui.rate_type.'.$change->rate_type) }}</span>
                                     <span class="tabular">{{ $change->change_date?->translatedFormat('M Y') }}</span>
                                 </span>
                             </span>
