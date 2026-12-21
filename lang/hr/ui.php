@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Prirodni plin, grijanje iz toplinskih stanica i ogrjevno drvo',
     'staple_foods' => 'Kruh, mlijeko, svježa perad i jaja',
     'food' => 'Hrana',
+    'hygiene_products' => 'Menstrualne potrepštine i pelene za inkontinenciju za odrasle',
+    'books' => 'Knjige, uključujući e-knjige',
+    'balloon_flights' => 'Letovi balonom',
   ),
   'rate_report' => 
   array (

@@ -11,7 +11,7 @@ beforeEach(function () {
     $this->travelTo('2026-12-21 12:00:00');
     Cache::flush();
 
-    foreach (['CZ' => ['Czech Republic', 'czech-republic', 21], 'HR' => ['Croatia', 'croatia', 25], 'LV' => ['Latvia', 'latvia', 21], 'SE' => ['Sweden', 'sweden', 25]] as $iso => [$name, $slug, $rate]) {
+    foreach (['CZ' => ['Czech Republic', 'czech-republic', 21], 'HR' => ['Croatia', 'croatia', 25], 'LV' => ['Latvia', 'latvia', 21], 'SE' => ['Sweden', 'sweden', 25], 'GR' => ['Greece', 'greece', 24], 'DK' => ['Denmark', 'denmark', 25], 'NL' => ['Netherlands', 'netherlands', 21]] as $iso => [$name, $slug, $rate]) {
         Country::factory()->create(['name' => $name, 'slug' => $slug, 'iso_code' => $iso, 'standard_rate' => $rate, 'is_eu_member' => true]);
     }
 
@@ -53,6 +53,13 @@ it('names the goods on the changes pages instead of the whole rate', function ()
         ->assertOk()
         ->assertSee('Latvia: VAT on bread, milk, fresh poultry and eggs changes from 12% to 21%')
         ->assertDontSee('Latvia reduced VAT rate changes');
+});
+
+it('shows a change to the zero rate and lets visitors filter for it', function () {
+    $this->get('/vat-changes/denmark/zero/2027-07-01')
+        ->assertOk()
+        ->assertSee('Denmark: VAT on books and e-books changes from 25% to 0%');
+    $this->get('/vat-changes')->assertOk()->assertSee('<option value="zero">', false);
 });
 
 it('names the goods in the feed, the calendar, the API and llms-full.txt', function () {

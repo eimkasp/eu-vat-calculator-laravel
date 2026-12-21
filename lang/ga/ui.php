@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gás nádúrtha, téamh ceantair agus connadh',
     'staple_foods' => 'Arán, bainne, éineoil úr agus uibheacha',
     'food' => 'Bia',
+    'hygiene_products' => 'Táirgí míosta agus clúidíní neamhchoinneálachta do dhaoine fásta',
+    'books' => 'Leabhair, ríomhleabhair san áireamh',
+    'balloon_flights' => 'Eitiltí balúin',
   ),
   'rate_report' => 
   array (

@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gamtinės dujos, centralizuotas šildymas ir malkos',
     'staple_foods' => 'Duona, pienas, šviežia paukštiena ir kiaušiniai',
     'food' => 'Maisto produktai',
+    'hygiene_products' => 'Menstruacijų higienos priemonės ir suaugusiųjų sauskelnės',
+    'books' => 'Knygos, įskaitant elektronines',
+    'balloon_flights' => 'Skrydžiai oro balionu',
   ),
   'rate_report' => 
   array (

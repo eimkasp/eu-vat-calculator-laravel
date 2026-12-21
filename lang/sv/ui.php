@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Naturgas, fjärrvärme och ved',
     'staple_foods' => 'Bröd, mjölk, färskt fågelkött och ägg',
     'food' => 'Livsmedel',
+    'hygiene_products' => 'Mensskydd och inkontinensblöjor för vuxna',
+    'books' => 'Böcker, även e-böcker',
+    'balloon_flights' => 'Ballongflygningar',
   ),
   'rate_report' => 
   array (

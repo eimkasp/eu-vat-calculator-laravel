@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Naturgas, fjernvarme og brænde',
     'staple_foods' => 'Brød, mælk, fersk fjerkræ og æg',
     'food' => 'Fødevarer',
+    'hygiene_products' => 'Menstruationsprodukter og inkontinensbleer til voksne',
+    'books' => 'Bøger, herunder e-bøger',
+    'balloon_flights' => 'Ballonflyvninger',
   ),
   'rate_report' => 
   array (

@@ -870,6 +870,9 @@ return [
         'heating_energy' => 'Natural gas, district heating and firewood',
         'staple_foods' => 'Bread, milk, fresh poultry and eggs',
         'food' => 'Food',
+        'hygiene_products' => 'Period products and adult incontinence nappies',
+        'books' => 'Books and e-books',
+        'balloon_flights' => 'Balloon flights',
     ],
 
     'rate_report' => [

@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Dabasgāze, centralizētā siltumapgāde un malka',
     'staple_foods' => 'Maize, piens, svaiga mājputnu gaļa un olas',
     'food' => 'Pārtikas produkti',
+    'hygiene_products' => 'Menstruālās higiēnas preces un inkontinences autiņbiksītes pieaugušajiem',
+    'books' => 'Grāmatas, tostarp e-grāmatas',
+    'balloon_flights' => 'Lidojumi ar gaisa balonu',
   ),
   'rate_report' => 
   array (

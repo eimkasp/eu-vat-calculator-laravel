@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Földgáz, távfűtés és tűzifa',
     'staple_foods' => 'Kenyér, tej, friss baromfihús és tojás',
     'food' => 'Élelmiszerek',
+    'hygiene_products' => 'Menstruációs termékek és felnőttpelenkák',
+    'books' => 'Könyvek, az e-könyveket is beleértve',
+    'balloon_flights' => 'Hőlégballonos repülések',
   ),
   'rate_report' => 
   array (

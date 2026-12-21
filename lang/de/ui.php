@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Erdgas, Fernwärme und Brennholz',
     'staple_foods' => 'Brot, Milch, frisches Geflügel und Eier',
     'food' => 'Lebensmittel',
+    'hygiene_products' => 'Menstruationsartikel und Inkontinenzwindeln für Erwachsene',
+    'books' => 'Bücher, auch E-Books',
+    'balloon_flights' => 'Ballonfahrten',
   ),
   'rate_report' => 
   array (

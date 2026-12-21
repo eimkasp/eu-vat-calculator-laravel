@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gaz naturel, chauffage urbain et bois de chauffage',
     'staple_foods' => 'Pain, lait, volaille fraîche et œufs',
     'food' => 'Denrées alimentaires',
+    'hygiene_products' => 'Protections périodiques et couches d’incontinence pour adultes',
+    'books' => 'Livres, y compris numériques',
+    'balloon_flights' => 'Vols en ballon',
   ),
   'rate_report' => 
   array (

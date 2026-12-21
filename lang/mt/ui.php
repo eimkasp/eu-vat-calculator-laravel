@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gass naturali, tisħin distrettwali u ħatab tan-nar',
     'staple_foods' => 'Ħobż, ħalib, tjur friski u bajd',
     'food' => 'Ikel',
+    'hygiene_products' => 'Prodotti mestruwali u ħrieqi tal-inkontinenza għall-adulti',
+    'books' => 'Kotba, inklużi kotba elettroniċi',
+    'balloon_flights' => 'Titjiriet bil-mongolfiera',
   ),
   'rate_report' => 
   array (

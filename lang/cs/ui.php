@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Zemní plyn, dálkové vytápění a palivové dřevo',
     'staple_foods' => 'Chléb, mléko, čerstvé drůbeží maso a vejce',
     'food' => 'Potraviny',
+    'hygiene_products' => 'Menstruační potřeby a inkontinenční pleny pro dospělé',
+    'books' => 'Knihy včetně elektronických',
+    'balloon_flights' => 'Lety balonem',
   ),
   'rate_report' => 
   array (

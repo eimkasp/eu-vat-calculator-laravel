@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gaze naturale, termoficare și lemn de foc',
     'staple_foods' => 'Pâine, lapte, carne proaspătă de pasăre și ouă',
     'food' => 'Alimente',
+    'hygiene_products' => 'Produse de igienă menstruală și scutece pentru adulți',
+    'books' => 'Cărți, inclusiv electronice',
+    'balloon_flights' => 'Zboruri cu balonul',
   ),
   'rate_report' => 
   array (

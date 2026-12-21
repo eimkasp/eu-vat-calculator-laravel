@@ -16,7 +16,7 @@ class VatChangesHistory extends Component
 {
     use WithPagination;
 
-    public const RATE_TYPES = ['standard', 'reduced', 'super_reduced', 'parking'];
+    public const RATE_TYPES = ['standard', 'reduced', 'super_reduced', 'parking', 'zero'];
 
     public const DIRECTIONS = ['increase', 'decrease'];
 

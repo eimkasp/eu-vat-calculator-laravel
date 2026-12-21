@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gás natural, aquecimento urbano e lenha',
     'staple_foods' => 'Pão, leite, carne fresca de aves e ovos',
     'food' => 'Alimentos',
+    'hygiene_products' => 'Produtos de higiene menstrual e fraldas para adultos',
+    'books' => 'Livros, incluindo eletrónicos',
+    'balloon_flights' => 'Voos de balão',
   ),
   'rate_report' => 
   array (
