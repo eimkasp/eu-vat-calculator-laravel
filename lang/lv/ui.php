@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'ES PVN informācija',
+  'powered_by' => 'Nodrošina BusinessPress',
   'home' => 'Sākums',
   'all_countries' => 'Visas valstis',
   'details' => 'Detaļas',

@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'IVA na UE',
+  'powered_by' => 'Gerido por BusinessPress',
   'home' => 'Início',
   'all_countries' => 'Todos os Países',
   'details' => 'Detalhes',

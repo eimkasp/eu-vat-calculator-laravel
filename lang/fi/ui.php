@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EU ALV-tiedot',
+  'powered_by' => 'Ylläpitäjä: BusinessPress',
   'home' => 'Etusivu',
   'all_countries' => 'Kaikki maat',
   'details' => 'Tiedot',

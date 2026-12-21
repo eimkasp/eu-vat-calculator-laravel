@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'DDV v EU',
+  'powered_by' => 'Upravlja BusinessPress',
   'home' => 'Domov',
   'all_countries' => 'Vse države',
   'details' => 'Podrobnosti',

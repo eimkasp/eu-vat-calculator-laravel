@@ -196,7 +196,7 @@ Enter popovers with `x-transition:enter="transition duration-150 ease-out-quint"
 - Wrap wide tables in `relative overflow-x-auto` with `tabindex="0" role="group"` and a name (`aria-labelledby` the section heading), so keyboard users can scroll them. No page may scroll horizontally at 320px; `html` and `body` carry `overflow-x: clip`.
 - `mobile-nav-safe` on the footer reserves the height of the mobile tab bar on phones, so the end of every page scrolls clear of it.
 - A card that holds a sticky bar uses `overflow-clip`, not `overflow-hidden`, so the bar can stick to the viewport.
-- The header shows the full navigation from `xl` (1280px) and the menu button below it, so the longest languages fit. Its right-hand group is a container (`@container`): the search key and the GitHub link appear only when there is room for them (`@min-[27rem]`, `@min-[30rem]`), and the site name truncates before anything overflows. Check a header change in Bulgarian, Estonian and Maltese at 1024, 1280 and 1536px.
+- The header shows the full navigation from `xl` (1280px) and the menu button below it, so the longest languages fit. Its right-hand group is a container (`@container`): the search key and the GitHub link appear only when there is room for them (`@min-[22rem]`, `@min-[26rem]`), the search key shrinks from 18rem before either goes, and the site name truncates before anything overflows. Check a header change in Bulgarian, Estonian and Maltese at 1024, 1280 and 1536px.
 
 ## Components
 
@@ -301,7 +301,7 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 
 | Piece | Implementation |
 |---|---|
-| Global header | `components/global-header.blade.php`: paper bar with a hairline; each item is `app-nav-link`, and `app-nav-link-active` (with `aria-current="page"`) draws a 2px cobalt underline; search is a field-shaped key with `app-kbd` |
+| Global header | `components/global-header.blade.php`: paper bar with a hairline; the publisher line (`ui.powered_by`) sits under the wordmark, inside the home link; each item is `app-nav-link`, and `app-nav-link-active` (with `aria-current="page"`) draws a 2px cobalt underline; search is a field-shaped key with `app-kbd` |
 | Mobile menu | Items with a 2px left border, `border-action bg-action-soft text-action-deep` when current |
 | Mobile tab bar | `components/bottom-navigation.blade.php`: full-width surface bar; each item is `app-tab`, and `aria-current="page"` draws the action-blue top rule |
 | Menus and popovers | `app-popover p-2` (or `p-1.5`), rows `rounded-control hover:bg-surface-muted`, closed by Escape and outside click |

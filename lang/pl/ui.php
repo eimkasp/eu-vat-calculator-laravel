@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EU VAT Info',
+  'powered_by' => 'Prowadzi BusinessPress',
   'home' => 'Strona główna',
   'all_countries' => 'Wszystkie kraje',
   'details' => 'Szczegóły',

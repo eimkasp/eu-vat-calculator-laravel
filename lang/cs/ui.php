@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'DPH v EU',
+  'powered_by' => 'Provozuje BusinessPress',
   'home' => 'Domů',
   'all_countries' => 'Všechny země',
   'details' => 'Podrobnosti',

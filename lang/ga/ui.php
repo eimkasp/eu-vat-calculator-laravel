@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'Eolas CBL an AE',
+  'powered_by' => 'Á reáchtáil ag BusinessPress',
   'home' => 'Baile',
   'all_countries' => 'Gach Tír',
   'details' => 'Sonraí',

@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EL käibemaks',
+  'powered_by' => 'Haldab BusinessPress',
   'home' => 'Avaleht',
   'all_countries' => 'Kõik riigid',
   'details' => 'Üksikasjad',

@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EU Moms Info',
+  'powered_by' => 'Drevet af BusinessPress',
   'home' => 'Hjem',
   'all_countries' => 'Alle lande',
   'details' => 'Detaljer',

@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EU MwSt. Info',
+  'powered_by' => 'Betrieben von BusinessPress',
   'home' => 'Startseite',
   'all_countries' => 'Alle Länder',
   'details' => 'Details',

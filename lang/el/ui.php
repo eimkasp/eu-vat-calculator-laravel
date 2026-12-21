@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'ΦΠΑ στην ΕΕ',
+  'powered_by' => 'Από την BusinessPress',
   'home' => 'Αρχική',
   'all_countries' => 'Όλες οι χώρες',
   'details' => 'Λεπτομέρειες',

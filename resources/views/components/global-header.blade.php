@@ -17,7 +17,10 @@
     <div class="app-container flex h-16 items-center gap-2">
         <a href="{{ locale_path('/') }}" class="-ml-1 flex min-w-0 items-center gap-2.5 whitespace-nowrap rounded-control px-1 py-1 font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-ink">
             <x-ui.logo />
-            <span class="truncate">{{ __('ui.site_name') }}</span>
+            <span class="grid min-w-0">
+                <span class="truncate leading-5">{{ __('ui.site_name') }}</span>
+                <span class="truncate text-[0.6875rem] font-normal leading-4 tracking-normal text-ink-muted">{{ __('ui.powered_by') }}</span>
+            </span>
         </a>
 
         <nav class="ml-4 hidden shrink-0 items-center self-stretch xl:flex 2xl:ml-6" aria-label="{{ __('ui.nav.primary') }}">
@@ -56,20 +59,20 @@
             <a href="{{ locale_path('/vat-changes') }}" @class(['app-nav-link', 'app-nav-link-active' => $historyActive]) @if($historyActive) aria-current="page" @endif>{{ __('ui.nav.vat_history') }}</a>
         </nav>
 
-        <div class="@container ml-auto flex min-w-[10.5rem] flex-1 items-center justify-end gap-1">
-            <button type="button" @click="$store.palette.show()" class="pressable cut-sm hidden h-10 w-72 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-left text-sm text-ink-muted hover:border-ink-quiet hover:text-ink @min-[27rem]:flex" aria-label="{{ __('ui.nav.search') }}">
+        <div class="@container ml-auto flex min-w-[5.25rem] flex-1 sm:min-w-[10.5rem] items-center justify-end gap-1">
+            <button type="button" @click="$store.palette.show()" class="pressable cut-sm hidden h-10 min-w-0 max-w-72 flex-1 items-center gap-2.5 rounded-control border border-line-strong bg-surface px-3 text-left text-sm text-ink-muted hover:border-ink-quiet hover:text-ink @min-[22rem]:flex" aria-label="{{ __('ui.nav.search') }}">
                 <x-ui.icon name="search" class="size-4" />
                 <span class="flex-1 truncate">{{ __('ui.nav.search_placeholder') }}</span>
                 <kbd class="app-kbd px-1.5">⌘K</kbd>
             </button>
-            <button type="button" @click="$store.palette.show()" class="inline-flex size-10 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink @min-[27rem]:hidden" aria-label="{{ __('ui.nav.search') }}">
+            <button type="button" @click="$store.palette.show()" class="inline-flex size-10 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink @min-[22rem]:hidden" aria-label="{{ __('ui.nav.search') }}">
                 <x-ui.icon name="search" class="size-5" />
             </button>
 
             <x-theme-toggle class="hidden sm:inline-flex" />
             <x-language-switcher class="hidden lg:block" />
 
-            <a href="https://github.com/eimkasp/eu-vat.info" target="_blank" rel="noopener noreferrer" class="hidden size-10 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink @min-[30rem]:inline-flex" aria-label="{{ __('ui.nav.github') }} ({{ __('ui.opens_new_tab') }})">
+            <a href="https://github.com/eimkasp/eu-vat.info" target="_blank" rel="noopener noreferrer" class="hidden size-10 items-center justify-center rounded-control text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink @min-[26rem]:inline-flex" aria-label="{{ __('ui.nav.github') }} ({{ __('ui.opens_new_tab') }})">
                 <x-ui.icon name="github" class="size-5" />
             </a>
 

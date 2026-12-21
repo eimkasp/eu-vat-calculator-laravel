@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'Informazzjoni dwar il-VAT fl-UE',
+  'powered_by' => 'Imħaddem minn BusinessPress',
   'home' => 'Paġna Ewlenija',
   'all_countries' => 'Il-Pajjiżi Kollha',
   'details' => 'Dettalji',
