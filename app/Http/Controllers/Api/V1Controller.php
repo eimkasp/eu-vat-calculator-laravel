@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
+use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
 use App\Support\Vat\VatNumberFormat;
@@ -34,6 +35,7 @@ class V1Controller extends Controller
                 'categories' => $baseUrl.'/api/v1/categories',
                 'category' => $baseUrl.'/api/v1/categories/{slug}',
                 'calculate' => $baseUrl.'/api/v1/calculate',
+                'cross_border' => $baseUrl.'/api/v1/cross-border',
                 'validate' => $baseUrl.'/api/v1/validate',
             ],
         ]);
@@ -153,6 +155,41 @@ class V1Controller extends Controller
                 'currency' => $country->currencyCode(),
             ],
         ]);
+    }
+
+    /**
+     * GET /api/v1/cross-border — Which country's VAT applies to a sale, who pays it and what the invoice needs.
+     */
+    public function crossBorder(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'from' => 'required|string|max:50',
+            'to' => 'required|string|max:50',
+            'customer' => 'required|string|in:consumer,business',
+            'supply' => 'required|string|in:'.implode(',', CrossBorderVat::SUPPLIES),
+            'over_threshold' => 'nullable|string|in:true,false,True,False,1,0',
+            'amount' => 'nullable|numeric|min:0|max:999999999',
+        ]);
+
+        $sides = [];
+
+        foreach (['from', 'to'] as $side) {
+            $sides[$side] = CrossBorderVat::findCountry($validated[$side]);
+
+            if ($sides[$side] === false) {
+                return response()->json(['error' => "Country not found: {$validated[$side]}. Use non-eu for a country outside the EU."], 404);
+            }
+        }
+
+        $answer = CrossBorderVat::decide(
+            $sides['from'],
+            $sides['to'],
+            $validated['customer'] === 'business',
+            $validated['supply'],
+            filter_var($validated['over_threshold'] ?? false, FILTER_VALIDATE_BOOL),
+        );
+
+        return response()->json(['data' => $answer->toArray(isset($validated['amount']) ? (float) $validated['amount'] : null)]);
     }
 
     /**
@@ -290,6 +327,29 @@ class V1Controller extends Controller
                             ],
                             '404' => ['description' => 'Country not found'],
                             '422' => ['description' => 'Rate type unavailable for country'],
+                        ],
+                    ],
+                ],
+                '/cross-border' => [
+                    'get' => [
+                        'operationId' => 'getVatTreatment',
+                        'summary' => 'Find which country\'s VAT applies to a sale and who pays it',
+                        'tags' => ['Calculator'],
+                        'parameters' => [
+                            ['name' => 'from', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Seller\'s country: slug, ISO code or name, or non-eu for any country outside the EU'],
+                            ['name' => 'to', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Customer\'s country, written the same way'],
+                            ['name' => 'customer', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['consumer', 'business']]],
+                            ['name' => 'supply', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES], 'description' => 'digital = telecom, broadcasting and electronic services'],
+                            ['name' => 'over_threshold', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'boolean', 'default' => false], 'description' => 'Whether the seller sells more than EUR 10,000 a year (goods and digital services) to consumers in other EU countries'],
+                            ['name' => 'amount', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'number'], 'description' => 'Net amount, to get the VAT at the standard rate'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'The VAT treatment under the general rules, with the articles of the VAT Directive',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CrossBorderResponse']]],
+                            ],
+                            '404' => ['description' => 'Country not found'],
+                            '422' => ['description' => 'A parameter is missing or not allowed'],
                         ],
                     ],
                 ],
@@ -477,6 +537,36 @@ class V1Controller extends Controller
                                     'vat' => ['type' => 'number'],
                                     'gross' => ['type' => 'number'],
                                     'currency' => ['type' => 'string'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CrossBorderResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'seller' => ['type' => 'string', 'example' => 'DE', 'description' => 'ISO code, or non-eu'],
+                                    'customer' => ['type' => 'string', 'example' => 'ES', 'description' => 'ISO code, or non-eu'],
+                                    'customer_type' => ['type' => 'string', 'enum' => ['consumer', 'business']],
+                                    'supply' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES],
+                                    'over_threshold' => ['type' => ['boolean', 'null'], 'description' => 'Null when the yearly limit does not matter'],
+                                    'case' => ['type' => 'string', 'example' => 'consumer_over'],
+                                    'outcome' => ['type' => 'string', 'enum' => CrossBorderVat::OUTCOMES, 'description' => 'charge: the seller charges VAT. customer: the customer declares it. none: no EU VAT. import: VAT is due on import.'],
+                                    'seller_charges_vat' => ['type' => 'boolean'],
+                                    'vat_country' => ['type' => ['object', 'null'], 'properties' => ['name' => ['type' => 'string'], 'iso_code' => ['type' => 'string']], 'description' => 'The country whose VAT applies, whoever pays it'],
+                                    'standard_rate' => ['type' => ['number', 'null'], 'description' => 'Its standard rate; a reduced rate may apply to the goods or service'],
+                                    'net' => ['type' => ['number', 'null']],
+                                    'vat' => ['type' => ['number', 'null']],
+                                    'gross' => ['type' => ['number', 'null']],
+                                    'reason' => ['type' => 'string'],
+                                    'exceptions' => ['type' => ['string', 'null']],
+                                    'limits' => ['type' => 'string'],
+                                    'invoice_wording' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'What the invoice must mention when it has no VAT'],
+                                    'one_stop_shop' => ['type' => ['string', 'null'], 'enum' => ['union', 'non_union', 'import', null]],
+                                    'articles' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Articles of the VAT Directive (2006/112/EC)'],
+                                    'sources' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uri']],
                                 ],
                             ],
                         ],

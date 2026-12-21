@@ -92,6 +92,7 @@ routes/
 | `SharedCalculation` | `/vat-calculation/{country}/{amount}/{rate}/{mode}` | Shareable result pages (indexable only for top calculations, see SEO indexing) |
 | `TopCalculations` | `/top-vat-calculations/{amount?}` | Common amounts for every EU country |
 | `VatComparison` | `/compare/{a}-vs-{b}-vat` | Approved country comparisons |
+| `CrossBorderSale` | `/cross-border-vat` | Which country's VAT applies to a sale, who pays it and what the invoice needs; `?from=&to=&customer=&sale=&limit=&amount=` prefills |
 | `VatCategoryIndex`, `VatCategoryHub` | `/vat-rates/categories/{category?}` | Rates by goods and services, compared across the EU |
 | `CountryGoodsRates` | `/vat-rates/{country}` | One EU country's rates by goods and services |
 | `HtmlSitemap` | `/sitemap` | HTML sitemap for SEO |
@@ -125,6 +126,7 @@ GET  /api/v1/countries/{slug}/categories # One EU country's rates by category of
 GET  /api/v1/categories               # Categories of goods and services with the range of rates
 GET  /api/v1/categories/{slug}        # One category compared across the EU
 GET  /api/v1/calculate                # VAT calculation (amount, country, rate_type, mode)
+GET  /api/v1/cross-border             # Which VAT applies to a sale (from, to, customer, supply, over_threshold, amount)
 POST /api/v1/validate                 # VIES validation
 GET  /api/v1/openapi.json             # OpenAPI description of v1
 GET  /api/countries                   # All countries (cached 600s)
@@ -216,6 +218,11 @@ GET  /up                              # Application health check
 - `llms.txt` and `llms-full.txt` (`LlmsController`) list every rate type, each member state's VAT number format and the primary sources, built from the database; describe the update schedule as it is (the rate dataset is synced every week).
 - Any HTML page answers `Accept: text/markdown` (`MarkdownNegotiation`): the `<main>` content without hidden UI (`x-cloak`, `hidden`, `aria-hidden`) or buttons, with tables, questions as headings and absolute links.
 - `/api/v1/countries` and the MCP country tools return `vat_number` (`VatNumberFormat::forCountry`) next to the rates.
+
+### Cross-border sales
+- `App\Support\Vat\CrossBorderVat::decide()` holds the rules once, for the page, the API and the MCP tool: a pure decision from seller, customer, business or consumer, what is sold and the yearly limit to a case, an outcome (`charge`, `customer`, `none`, `import`), the country whose VAT applies and the articles of the VAT Directive. Read the articles in the consolidated Directive before changing a case, and change its row in `tests/Feature/CrossBorderVatTest.php` with it.
+- It covers the general rules only. What it leaves out is written in `ui.cross.limits` and `ui.cross.exceptions`, which every surface shows; never answer such a case as if it were covered.
+- `config/reverse-charge-wording.php` holds the invoice mention in each member state's languages. National law decides the words; its comment names the countries whose words still come from the Directive only.
 
 ### MCP server
 - `App\Support\Mcp\VatMcpServer` defines the public MCP server once: name, protocol versions, instructions, rate limits and every tool with its schema and annotations. `Api\McpController` serves it at `POST /api/mcp` (Streamable HTTP, stateless JSON, `throttle:mcp`).

@@ -4,6 +4,14 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.6.0] — 2026-12-22 — Which VAT applies to a sale
+
+### New
+- **Which VAT applies to your sale?** — `/cross-border-vat` answers it for any seller and customer inside or outside the EU: whose VAT, at what rate, who pays it, and the words the invoice needs, such as "Autoliquidation" for a French customer. It covers goods, digital services and other services, the €10,000 limit for sales to consumers and the One Stop Shop, and names the articles of the VAT Directive behind each answer. In all 24 languages.
+- **API and MCP** — `/api/v1/cross-border` and the MCP tool `get_vat_treatment` give the same answer.
+
+---
+
 ## [6.4.0] — 2026-12-22 — VAT rates by goods and services
 
 ### New

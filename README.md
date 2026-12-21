@@ -190,6 +190,7 @@ All API responses use JSON. No authentication required for read endpoints.
 |---|---|---|
 | `GET` | `/api/v1/countries` | All countries with every rate type, including multiple reduced rates |
 | `GET` | `/api/v1/countries/{slug}` | Single country by slug or ISO code |
+| `GET` | `/api/v1/cross-border` | Which country's VAT applies to a sale, who pays it and what the invoice needs |
 | `GET` | `/api/v1/countries/{slug}/categories` | One EU country's rates by category of goods and services |
 | `GET` | `/api/v1/categories` | Categories of goods and services with the range of rates |
 | `GET` | `/api/v1/categories/{slug}` | One category compared across the EU |

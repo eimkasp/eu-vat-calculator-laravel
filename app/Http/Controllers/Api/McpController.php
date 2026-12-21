@@ -8,6 +8,7 @@ use App\Models\VatRateChange;
 use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
+use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\GoodsCategories;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
@@ -101,6 +102,7 @@ class McpController extends Controller
             'get_country_vat_rate' => $this->countryRates($arguments),
             'get_vat_rates_by_category' => $this->ratesByCategory($arguments),
             'calculate_vat' => $this->calculate($arguments),
+            'get_vat_treatment' => $this->treatment($arguments),
             'compare_vat_rates' => $this->compare($arguments),
             'get_vat_rate_changes' => $this->rateChanges($arguments),
             'validate_vat_number' => $this->validateNumber($arguments, $request),
@@ -216,6 +218,36 @@ class McpController extends Controller
             'vat_amount' => $calculation->vat,
             'gross_amount' => $calculation->gross,
         ]);
+    }
+
+    private function treatment(array $arguments): array
+    {
+        $supply = $arguments['supply'] ?? null;
+        $customer = $arguments['customer'] ?? null;
+        $over = $arguments['over_threshold'] ?? false;
+        $amount = $arguments['amount'] ?? null;
+
+        if (! in_array($customer, ['consumer', 'business'], true) || ! in_array($supply, CrossBorderVat::SUPPLIES, true)) {
+            return $this->toolError('"customer" must be consumer or business, and "supply" goods, digital or services.');
+        }
+
+        if (! is_bool($over) || ($amount !== null && (! is_numeric($amount) || (float) $amount < 0))) {
+            return $this->toolError('"over_threshold" must be true or false, and "amount" a number of zero or more.');
+        }
+
+        $sides = [];
+
+        foreach (['from', 'to'] as $side) {
+            $query = $arguments[$side] ?? null;
+            $sides[] = $country = is_string($query) ? CrossBorderVat::findCountry($query) : false;
+
+            if ($country === false) {
+                return $this->toolError('"'.$side.'" must be a country this server knows, or non-eu for any country outside the EU.');
+            }
+        }
+
+        return $this->toolResult(CrossBorderVat::decide(...$sides, business: $customer === 'business', supply: $supply, overThreshold: $over)
+            ->toArray($amount === null ? null : (float) $amount));
     }
 
     private function compare(array $arguments): array

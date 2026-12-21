@@ -118,6 +118,7 @@ class SitemapGenerator
             ['path' => '/', 'lastmod' => $lastmod],
             ['path' => '/vat-calculator', 'lastmod' => $lastmod],
             ['path' => '/vat-number-validator', 'lastmod' => $lastmod],
+            ['path' => '/cross-border-vat', 'lastmod' => $lastmod],
             ['path' => '/vat-validation-api', 'lastmod' => $lastmod, 'locales' => $this->englishOnly()],
             ['path' => '/vat-map', 'lastmod' => $lastmod],
             ['path' => '/tools', 'lastmod' => $lastmod],
