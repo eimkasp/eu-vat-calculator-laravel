@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'EU ÁFA Infó',
+  'powered_by' => 'Üzemelteti a BusinessPress',
   'home' => 'Kezdőlap',
   'all_countries' => 'Összes ország',
   'details' => 'Részletek',

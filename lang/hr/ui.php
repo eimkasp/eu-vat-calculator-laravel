@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'PDV u EU',
+  'powered_by' => 'Pokreće BusinessPress',
   'home' => 'Početna',
   'all_countries' => 'Sve države',
   'details' => 'Pojedinosti',

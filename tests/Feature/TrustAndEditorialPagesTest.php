@@ -28,6 +28,16 @@ it('serves publisher trust pages with UAB BusinessPress details and independence
     'terms' => ['/terms', 'Terms of use'],
 ]);
 
+it('names the publisher under the logo in the header', function (string $path, string $label) {
+    $header = str($this->get($path)->assertOk()->getContent())->betweenFirst('<header', '</header>');
+
+    expect((string) $header)->toContain($label);
+})->with([
+    'English' => ['/', 'Powered by BusinessPress'],
+    'German' => ['/de', 'Betrieben von BusinessPress'],
+    'inner page' => ['/vat-changes', 'Powered by BusinessPress'],
+]);
+
 it('canonicalizes translated trust pages to English and lists them in sitemaps and footer', function () {
     foreach (['/about', '/contact', '/terms'] as $path) {
         $this->get('/de'.$path)

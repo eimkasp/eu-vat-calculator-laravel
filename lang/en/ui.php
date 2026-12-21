@@ -12,6 +12,7 @@ return [
 
     // ── Global / Shared ──────────────────────────────────────────────────
     'site_name' => 'EU VAT Info',
+    'powered_by' => 'Powered by BusinessPress',
     'home' => 'Home',
     'all_countries' => 'All countries',
     'details' => 'Details',

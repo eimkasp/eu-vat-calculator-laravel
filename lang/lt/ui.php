@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'ES PVM informacija',
+  'powered_by' => 'Teikia BusinessPress',
   'home' => 'Pradžia',
   'all_countries' => 'Visos šalys',
   'details' => 'Informacija',

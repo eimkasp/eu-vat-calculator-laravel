@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'ДДС в ЕС',
+  'powered_by' => 'Поддържа се от BusinessPress',
   'home' => 'Начало',
   'all_countries' => 'Всички държави',
   'details' => 'Подробности',

@@ -4,6 +4,16 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.2.4] — 2026-12-21 — The publisher's name in the header
+
+### New
+- **"Powered by BusinessPress"** — the header names the publisher under the logo on every page and in all 24 languages. EU VAT Info is an independent service and is not affiliated with the European Union.
+
+### Improved
+- **Header search** — the search field shrinks when space is short, so it stays visible on desktop in more languages.
+
+---
+
 ## [6.2.3] — 2026-12-21 — See which countries change rates in 2027
 
 ### New

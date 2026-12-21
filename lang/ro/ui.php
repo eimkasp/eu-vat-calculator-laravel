@@ -2,6 +2,7 @@
 
 return array (
   'site_name' => 'TVA în UE',
+  'powered_by' => 'Oferit de BusinessPress',
   'home' => 'Acasă',
   'all_countries' => 'Toate țările',
   'details' => 'Detalii',
