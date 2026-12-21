@@ -267,7 +267,8 @@
                                 @foreach([
                                     ['/api/v1/countries', 'Every country with all rate types, currency and VAT number format.'],
                                     ['/api/v1/countries/{slug-or-iso}', 'One country, for example /api/v1/countries/germany or /api/v1/countries/DE.'],
-                                    ['/api/v1/calculate?amount=100&country=DE&rate_type=standard&mode=add', 'Net, VAT and gross for an amount. mode=remove takes VAT out of a gross amount.'],
+                                    ['/api/v1/countries/{slug-or-iso}/history', 'Every recorded standard rate with its first and last day, newest first.'],
+                                    ['/api/v1/calculate?amount=100&country=DE&rate_type=standard&mode=add', 'Net, VAT and gross for an amount. mode=remove takes VAT out of a gross amount; date=2020-10-01 uses the standard rate of that day.'],
                                     ['/api/v1/openapi.json', 'The OpenAPI 3.1 description, for code generators and AI agents.'],
                                 ] as [$path, $returns])
                                     <tr>

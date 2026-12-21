@@ -190,7 +190,8 @@ All API responses use JSON. No authentication required for read endpoints.
 |---|---|---|
 | `GET` | `/api/v1/countries` | All countries with every rate type, including multiple reduced rates |
 | `GET` | `/api/v1/countries/{slug}` | Single country by slug or ISO code |
-| `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`) |
+| `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`, `date` for the standard rate of a day) |
+| `GET` | `/api/v1/countries/{slug}/history` | Every recorded standard rate of a country with its dates |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 specification |
 | `GET` | `/api/countries` | All countries with VAT rates (cached) |
 | `GET` | `/api/countries/{slug}` | Single country details |

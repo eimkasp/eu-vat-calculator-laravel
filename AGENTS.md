@@ -84,7 +84,7 @@ routes/
 | `Home` | `/` | Landing page: hero calculator, rates table, map card |
 | `HeroCalculator` | embedded | The calculator (country page, generic page, home, embed widget); `:lines="true"` adds the several-items table |
 | `RateReportForm` | embedded | "Report a wrong rate" under the rates on a country calculator page |
-| `VatCalculator` | `/vat-calculator/{slug?}` | Calculator pages; `?amount=&rate=&mode=` prefills |
+| `VatCalculator` | `/vat-calculator/{slug?}` | Calculator pages; `?amount=&rate=&mode=&date=` prefills |
 | `ViesValidatorPage` | `/vat-number-validator/{slug?}` | VIES VAT number validation: one number, a list of up to 10, and a consultation number when the visitor adds their own VAT number |
 | `VatMap` | `/vat-map` | Accessible Europe choropleth and ranked table |
 | `VatChangesHistory` | `/vat-changes` | Filterable timeline of VAT rate changes |
@@ -118,7 +118,8 @@ routes/
 ```
 GET  /api/v1/countries                # All countries with every rate type
 GET  /api/v1/countries/{slug}         # Single country (slug or ISO code)
-GET  /api/v1/calculate                # VAT calculation (amount, country, rate_type, mode)
+GET  /api/v1/calculate                # VAT calculation (amount, country, rate_type, mode, date)
+GET  /api/v1/countries/{slug}/history # Every recorded standard rate of a country with its dates
 POST /api/v1/validate                 # VIES validation
 GET  /api/v1/openapi.json             # OpenAPI description of v1
 GET  /api/countries                   # All countries (cached 600s)
@@ -183,6 +184,8 @@ GET  /up                              # Application health check
 - Links that open a new tab end with `<x-ui.new-tab />` (or add `({{ __('ui.opens_new_tab') }})` to their `aria-label`). The language switcher links straight to the current page in each language (`locale_switch_path()`); `/lang/{locale}` stays for old links.
 - Structured data: `<x-json-ld :data="[…]">` (never write `@context` in Blade). The visible breadcrumbs (`<x-site-breadcrumbs>`, also through `<x-page-header>`) add their own BreadcrumbList unless the page already rendered one with `<x-json-ld>`, so do not write a second one. The rates Dataset node comes from `App\Support\Seo\DatasetSchema::rates()`; the WebSite node is always `{host}/#website` named "EU VAT Info".
 - Freshness: every rate shows its update date and source with `<x-rate-freshness :updated="…" :eu="…">` (European Commission for members, the open vat-rates dataset otherwise). Questions use `<x-faq-list>` with FAQPage JSON-LD built from the same list; country calculator questions come from `App\Support\Vat\CountryFaq`, worked out from the country's data.
+- The standard rate on a day: `App\Support\Vat\StandardRateHistory` reads the synced history, the country's current rate and the confirmed changes ahead, up to 12 months. The calculator's date choice, the API's and MCP server's `date`, the `history` endpoint and "In force since" all use it, so do not query `vat_rates` for a period: the dataset splits some in two and ends others a day early. `HistoryCorrections` adds periods the dataset leaves out, with the national source; the seeder applies it after every sync. There is no date for reduced rates, because their history is not recorded.
+- Calculator state: `vatCalculator` in `app.js` owns the amount, direction, rate and date after the first load, and the root element carries `wire:ignore.self` so a Livewire render cannot restart it. A new server value reaches the page through `$wire`, never through the `x-data` config; anything the visitor chooses raises `choice`, and an answer that arrives after a newer choice is dropped.
 - Reduced, super-reduced and parking rates are not in the synced rate history (it has standard rates only). `App\Support\Vat\RateCorrections` lists the ones that changed after the January 2024 snapshot, checked against the Commission's TEDB (`https://ec.europa.eu/taxation_customs/tedb/ws/`, SOAP `retrieveVatRates`; skip `REGION` and `TEMPORARY_EXEMPTION_RATE` entries) and the Commission's Your Europe rates table, which wins where they disagree. A data migration applies it, guarded so hand-corrected values stay.
 - Scheduled changes: `App\Support\Vat\ScheduledChanges` lists the confirmed future changes that move some goods or services to another rate while the country's list of rates stays the same. Add an entry only when it is in an adopted law, with the official link, and call `apply()` from a new migration. `category` is a key of `ui.change_category` in all 24 languages, and every place that words a change must name it (`VatRateChange::categoryLabel()`), because "the reduced rate changes from 21% to 12%" would be wrong. These rows are left out of the stability and comparison counts (`inForce()`) and of the subscriber emails (`wholeRate()`).
 - Consultation numbers: `ViesValidationService::validate()` takes an optional `requester` (the caller's own VAT number). With one it always asks VIES, never reads the caches and never puts the consultation number in the shared cache; the requester's number is not stored. The validator page keeps it out of the URL.

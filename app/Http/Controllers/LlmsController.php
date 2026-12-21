@@ -22,7 +22,7 @@ class LlmsController extends Controller
     {
         [$countries, $updatedAt] = $this->countries();
 
-        $text = Cache::remember('llms_txt:v7:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt, $vatCategories) {
+        $text = Cache::remember('llms_txt:v8:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt, $vatCategories) {
             $base = $this->baseUrl();
             $mcp = VatMcpServer::endpoint();
 
@@ -33,7 +33,7 @@ class LlmsController extends Controller
             $text .= "VAT treatment depends on the goods or services and the customer, so use these rates as reference data rather than tax advice.\n\n";
 
             $text .= "## Tools\n\n";
-            $text .= "- [EU VAT calculator]({$base}/vat-calculator): Add or remove VAT for any EU country. Prefill with ?amount=100&rate=21&mode=exclude.\n";
+            $text .= "- [EU VAT calculator]({$base}/vat-calculator): Add or remove VAT for any EU country. Prefill with ?amount=100&rate=21&mode=exclude, or with ?amount=100&date=2020-10-01 for the standard rate of that day.\n";
             $text .= "- [VAT number validator]({$base}/vat-number-validator): Check an EU VAT number against the European Commission's VIES service.\n";
             $text .= "- [VAT rate changes]({$base}/vat-changes): Recorded and upcoming rate changes with their official sources.\n";
             $text .= "- [VAT rate changes feed]({$base}/vat-changes/feed.xml): The same changes as an Atom feed, and as a calendar at {$base}/vat-changes/calendar.ics.\n";
@@ -120,7 +120,7 @@ class LlmsController extends Controller
     {
         [$countries, $updatedAt] = $this->countries();
 
-        $text = Cache::remember('llms_full_txt:v4:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt) {
+        $text = Cache::remember('llms_full_txt:v5:'.$updatedAt->timestamp, 3600, function () use ($countries, $updatedAt) {
             $base = $this->baseUrl();
 
             $text = "# EU VAT Info: EU VAT rates reference\n\n";
@@ -223,6 +223,7 @@ class LlmsController extends Controller
             $text .= "\n## Using the data\n\n";
             $text .= "- One country: GET {$base}/api/v1/countries/{slug-or-iso}, for example {$base}/api/v1/countries/germany\n";
             $text .= "- Calculate VAT: GET {$base}/api/v1/calculate?amount=100&country=DE&rate_type=standard&mode=add (mode=remove extracts VAT from a gross amount)\n";
+            $text .= "- Standard rate on a day: add &date=2020-10-01 to a calculation (past days, or up to 12 months ahead). Every recorded standard rate with its dates: GET {$base}/api/v1/countries/{slug-or-iso}/history\n";
             $text .= "- Validate a VAT number: POST {$base}/api/v1/validate with {\"country_code\": \"DE\", \"vat_number\": \"123456789\"}\n";
             $text .= "- OpenAPI description: {$base}/api/v1/openapi.json\n";
             $text .= "- MCP server: {$mcp} over Streamable HTTP, no sign-up. Tools: ".implode(', ', VatMcpServer::toolNames())."\n";

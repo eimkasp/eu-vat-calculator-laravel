@@ -61,7 +61,7 @@ final class CountryFaq
                 'a' => __('ui.calculator.faq_changed_a', $replace + [
                     'old' => Country::formatNumber($change->old_rate),
                     'new' => Country::formatNumber($change->new_rate),
-                    'date' => $change->change_date->locale(app()->getLocale())->translatedFormat('j F Y'),
+                    'date' => Country::formatDate($change->change_date),
                 ]),
             ];
         }
