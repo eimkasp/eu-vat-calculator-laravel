@@ -67,6 +67,7 @@ routes/
 |-------|---------|---------------|
 | `Country` | EU country with VAT rates, currency, flags | hasMany VatRate, CountryAnalytic, VatRateChange |
 | `VatRate` | Historical rates by type (standard/reduced/super/parking) | belongsTo Country |
+| `VatRateRule` | The rate a country applies to a category of goods or services, with the source's note; written by the weekly import | belongsTo Country |
 | `VatRateChange` | Tracks old→new rate changes with direction; `category` is set when only some goods or services change rate | belongsTo Country |
 | `CountryAnalytic` | User interaction tracking (views, calculations) | belongsTo Country |
 | `Translation` | DB-backed i18n strings | — |
@@ -91,6 +92,8 @@ routes/
 | `SharedCalculation` | `/vat-calculation/{country}/{amount}/{rate}/{mode}` | Shareable result pages (indexable only for top calculations, see SEO indexing) |
 | `TopCalculations` | `/top-vat-calculations/{amount?}` | Common amounts for every EU country |
 | `VatComparison` | `/compare/{a}-vs-{b}-vat` | Approved country comparisons |
+| `VatCategoryIndex`, `VatCategoryHub` | `/vat-rates/categories/{category?}` | Rates by goods and services, compared across the EU |
+| `CountryGoodsRates` | `/vat-rates/{country}` | One EU country's rates by goods and services |
 | `HtmlSitemap` | `/sitemap` | HTML sitemap for SEO |
 | `Styleguide` | `/styleguide` | Design system reference (English only, rendered from `app.css` and `DESIGN.md`) |
 | `BrandGuidelines` | `/brand` | Brand guidelines: mark, colours from the tokens, type, voice, data credit |
@@ -118,6 +121,9 @@ routes/
 ```
 GET  /api/v1/countries                # All countries with every rate type
 GET  /api/v1/countries/{slug}         # Single country (slug or ISO code)
+GET  /api/v1/countries/{slug}/categories # One EU country's rates by category of goods and services
+GET  /api/v1/categories               # Categories of goods and services with the range of rates
+GET  /api/v1/categories/{slug}        # One category compared across the EU
 GET  /api/v1/calculate                # VAT calculation (amount, country, rate_type, mode)
 POST /api/v1/validate                 # VIES validation
 GET  /api/v1/openapi.json             # OpenAPI description of v1
@@ -185,6 +191,7 @@ GET  /up                              # Application health check
 - Freshness: every rate shows its date and source with `<x-rate-freshness :updated="…" :checked="Country::ratesCheckedAt([…])" :eu="…">` (European Commission for members, the open vat-rates dataset otherwise). With a check date it says "Rates checked …", otherwise "Rates updated …". Questions use `<x-faq-list>` with FAQPage JSON-LD built from the same list; country calculator questions come from `App\Support\Vat\CountryFaq`, worked out from the country's data.
 - Reduced, super-reduced and parking rates are not in the synced rate history (it has standard rates only). `App\Support\Vat\RateCorrections` lists the ones that changed after the January 2024 snapshot, checked against the Commission's TEDB (`https://ec.europa.eu/taxation_customs/tedb/ws/`, SOAP `retrieveVatRates`; skip `REGION` and `TEMPORARY_EXEMPTION_RATE` entries) and the Commission's Your Europe rates table, which wins where they disagree. A data migration applies it, guarded so hand-corrected values stay.
 - Scheduled changes: `App\Support\Vat\ScheduledChanges` lists the confirmed future changes that move some goods or services to another rate while the country's list of rates stays the same. Add an entry only when it is in an adopted law, with the official link, and call `apply()` from a new migration. `category` is a key of `ui.change_category` in all 24 languages, and every place that words a change must name it (`VatRateChange::categoryLabel()`), because "the reduced rate changes from 21% to 12%" would be wrong. These rows are left out of the stability and comparison counts (`inForce()`) and of the subscriber emails (`wholeRate()`).
+- Rates by goods and services: `vat:import-goods-rates` (Mondays 05:20) reads TEDB and `GoodsRateImporter` writes one `VatRateRule` per country, category, rate and note. `App\Support\Vat\GoodsCategories` maps TEDB headings to the categories (names under `ui.goods.names` in all 24 languages), leaves out headings that would mislead (`LEFT_OUT`) holds the goods TEDB does not name, with their national source (`SUPPLEMENTS`), and ends rates whose note names a last day (`ENDINGS`, with the next rate when it is already law). `data/goods-rates.json` seeds a new database; refresh it with `--write-snapshot`. Never edit `vat_rate_rules` by hand: the next import replaces it. What is missing from one answer stays until a second one confirms it. A rate can cover only part of its category, so every surface shows the note with it. A country without a listed rate applies the standard rate *unless* the goods are exempt or listed under another heading; never drop that condition. `VatCategorySeoService` reads the rules for every surface.
 - Consultation numbers: `ViesValidationService::validate()` takes an optional `requester` (the caller's own VAT number). With one it always asks VIES, never reads the caches and never puts the consultation number in the shared cache; the requester's number is not stored. The validator page keeps it out of the URL.
 - Several items: `vatLines` in `resources/js/app.js` sits inside `vatCalculator` and reuses `calculateVat`; each line is rounded on its own and the totals add the lines, so no new maths exists outside `App\Support\Vat` and `vat.js`.
 - Commission check: `vat:check-commission` (Mondays 05:15) reads TEDB through `App\Services\Tedb\TedbClient` for today and 60 days ahead and compares it with every member state's rates (`App\Support\Vat\CommissionComparison`: the figures, not their labels; without regional rates). It never changes a rate. A difference becomes a `RateReport` with origin `commission`, closed by the next check once the rates agree and not filed again after someone dismissed it. A country without a difference today gets `last_verified_at`, written past the model so `updated_at` (sitemap, "last updated") stays the day the rate changed. An answer that is empty or differs for more than nine countries changes nothing and fails; one that leaves out a country fails after recording the others. `Country::ratesCheckedAt()` ignores a check older than the country's last change.

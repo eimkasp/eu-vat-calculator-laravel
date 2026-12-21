@@ -33,23 +33,14 @@ function categoryRule(Country $country, array $overrides = []): VatRateRule
     ], $overrides));
 }
 
-it('limits current category rules to their effective date range', function () {
+it('counts a rule as current within its dates and when its start is unknown', function () {
     $country = categoryCountry('Germany', 'germany', 'DE');
     $current = categoryRule($country);
-    categoryRule($country, [
-        'category_slug' => 'future-books',
-        'effective_from' => now()->addMonth()->toDateString(),
-    ]);
-    categoryRule($country, [
-        'category_slug' => 'expired-books',
-        'effective_to' => now()->subMonth()->toDateString(),
-    ]);
-    categoryRule($country, [
-        'category_slug' => 'undated-books',
-        'effective_from' => null,
-    ]);
+    $undated = categoryRule($country, ['category_slug' => 'food', 'effective_from' => null]);
+    categoryRule($country, ['category_slug' => 'water', 'effective_from' => now()->addMonth()->toDateString()]);
+    categoryRule($country, ['category_slug' => 'hotels', 'effective_to' => now()->subMonth()->toDateString()]);
 
-    expect(VatRateRule::indexable()->current()->pluck('id')->all())->toBe([$current->id]);
+    expect(VatRateRule::indexable()->current()->pluck('id')->all())->toBe([$current->id, $undated->id]);
 });
 
 it('rejects malformed category source URLs at write time and from existing rows', function () {
@@ -80,31 +71,6 @@ it('rejects malformed category source URLs at write time and from existing rows'
     expect(VatRateRule::indexable()->current()->pluck('id')->all())->toBe([$valid->id]);
 });
 
-it('uses only the latest current country rule in category aggregates', function () {
-    config()->set('seo.category_minimum_country_coverage', 3);
-
-    $germany = categoryCountry('Germany', 'germany', 'DE');
-    categoryRule($germany, [
-        'rate' => 30,
-        'effective_from' => now()->subYears(2)->toDateString(),
-        'verified_at' => now(),
-    ]);
-    categoryRule($germany, [
-        'rate' => 7,
-        'effective_from' => now()->subYear()->toDateString(),
-        'verified_at' => now()->subDay(),
-    ]);
-    categoryRule(categoryCountry('France', 'france', 'FR'), ['rate' => 5.5]);
-    categoryRule(categoryCountry('Spain', 'spain', 'ES'), ['rate' => 4]);
-
-    $books = app(VatCategorySeoService::class)->eligibleCategories()->firstWhere('slug', 'books');
-
-    expect($books['country_count'])->toBe(3)
-        ->and($books['minimum_rate'])->toBe(4.0)
-        ->and($books['maximum_rate'])->toBe(7.0)
-        ->and((string) $books['last_verified_at'])->toContain(now()->subDay()->toDateString());
-});
-
 it('qualifies category hubs only after verified EU country coverage reaches the threshold', function () {
     config()->set('seo.category_minimum_country_coverage', 3);
 
@@ -130,35 +96,27 @@ it('qualifies category hubs only after verified EU country coverage reaches the 
         ->and($categories->first()['country_count'])->toBe(3);
 });
 
-it('publishes a category directory and source-backed comparison hub after the coverage threshold', function () {
+it('compares the countries of a category once enough of them list a rate', function () {
     config()->set('seo.category_minimum_country_coverage', 3);
 
-    foreach ([
-        ['Germany', 'germany', 'DE', 7],
-        ['France', 'france', 'FR', 5.5],
-        ['Spain', 'spain', 'ES', 4],
-    ] as [$name, $slug, $iso, $rate]) {
-        categoryRule(categoryCountry($name, $slug, $iso), [
-            'rate' => $rate,
-            'source_url' => "https://example.gov/{$slug}/books-vat",
-        ]);
+    foreach ([['Germany', 'germany', 'DE', 7], ['France', 'france', 'FR', 5.5], ['Spain', 'spain', 'ES', 4]] as [$name, $slug, $iso, $rate]) {
+        categoryRule(categoryCountry($name, $slug, $iso), ['rate' => $rate, 'note' => "What {$name} covers", 'source_url' => "https://example.gov/{$slug}"]);
     }
+
+    categoryRule(categoryCountry('Italy', 'italy', 'IT'), ['category_slug' => 'food']);
 
     $this->get('/vat-rates/categories')
         ->assertOk()
         ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-rates/categories">', false)
         ->assertSee('/vat-rates/categories/books')
-        ->assertSee('3 EU countries');
+        ->assertDontSee('/vat-rates/categories/food')
+        ->assertSee('4% – 7%');
 
     $this->get('/vat-rates/categories/books')
         ->assertOk()
         ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-rates/categories/books">', false)
-        ->assertSee('Books VAT rates across the EU')
-        ->assertSee('Germany')
-        ->assertSee('7%')
-        ->assertSee('https://example.gov/germany/books-vat')
-        ->assertSee('"@type":"CollectionPage"', false)
-        ->assertSee('"@type":"ItemList"', false);
+        ->assertSeeInOrder(['France', '5.5%', 'Germany', '7%', 'https://example.gov/germany', 'Spain', '4%', 'What Spain covers', __('ui.goods.not_listed'), 'Italy'])
+        ->assertSee('"@type":"CollectionPage"', false);
 });
 
 it('does not publish category directories or hubs below the coverage threshold', function () {
@@ -171,69 +129,47 @@ it('does not publish category directories or hubs below the coverage threshold',
     $this->get('/vat-rates/categories/books')->assertNotFound();
 });
 
-it('publishes a sourced country-category detail page even before hub coverage is reached', function () {
+it('lists one country by category, with the standard rate for the rest', function () {
     $country = categoryCountry('Germany', 'germany', 'DE');
-    categoryRule($country, [
-        'rate' => 7,
-        'verified_at' => now()->subDay()->startOfDay(),
-    ]);
+    $country->update(['standard_rate' => 19, 'reduced_rate' => '7', 'super_reduced_rate' => null, 'parking_rate' => 12]);
+    categoryRule($country, ['note' => 'Printed books only.']);
+    categoryRule($country, ['category_slug' => 'food', 'rate' => 0, 'rate_type' => 'exempt']);
 
-    $this->get('/vat-rates/germany/categories/books')
+    $this->get('/vat-rates/germany')
         ->assertOk()
-        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-rates/germany/categories/books">', false)
-        ->assertSee('Books VAT rate in Germany')
-        ->assertSee('7%')
-        ->assertSee('National VAT Act, books provision')
-        ->assertSee('https://example.gov/books-vat')
-        ->assertSee(now()->subDay()->startOfDay()->format('j F Y'))
-        ->assertSee('transaction-specific tax advice')
-        ->assertSee('"@type":"WebPage"', false)
-        ->assertSee('"@type":"DefinedTerm"', false)
-        ->assertSee('/vat-calculator/germany');
-});
-
-it('returns not found for a country-category rule that is not publishable', function () {
-    $country = categoryCountry('Germany', 'germany', 'DE');
-    categoryRule($country, ['verified_at' => null]);
-
-    $this->get('/vat-rates/germany/categories/books')->assertNotFound();
-});
-
-it('discovers only eligible category URLs and links them from country tools', function () {
-    config()->set('seo.category_minimum_country_coverage', 3);
-
-    foreach ([
-        ['Germany', 'germany', 'DE'],
-        ['France', 'france', 'FR'],
-        ['Spain', 'spain', 'ES'],
-    ] as [$name, $slug, $iso]) {
-        categoryRule(categoryCountry($name, $slug, $iso));
-    }
-
-    categoryRule(categoryCountry('Italy', 'italy', 'IT'), [
-        'category_slug' => 'food',
-        'category_name' => 'Food',
-        'published_at' => null,
-    ]);
-
-    $this->get('/sitemap.xml')
-        ->assertOk()
-        ->assertSee('/sitemaps/categories.xml');
-
-    $this->get('/sitemaps/categories.xml')
-        ->assertOk()
-        ->assertSee('https://eu-vat.info/vat-rates/categories')
-        ->assertSee('https://eu-vat.info/vat-rates/categories/books')
-        ->assertSee('https://eu-vat.info/vat-rates/germany/categories/books')
-        ->assertDontSee('/categories/food');
-
-    $this->get('/llms.txt')
-        ->assertOk()
-        ->assertSee('VAT categories')
-        ->assertSee('https://eu-vat.info/vat-rates/categories/books');
+        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-rates/germany">', false)
+        ->assertSeeInOrder(['id="food"', '0% or exempt', 'id="books"', '7%', 'Printed books only.', __('ui.goods.unspecified'), '12%', __('ui.goods.the_rest'), '19%'], false);
 
     $this->get('/vat-calculator/germany')
         ->assertOk()
-        ->assertSee('/vat-rates/germany/categories/books')
-        ->assertSee('Books VAT rate');
+        ->assertSee('/vat-rates/germany"', false)
+        ->assertSee('Books, newspapers and magazines')
+        ->assertDontSee(__('ui.rate_type_desc.reduced').'</span>', false);
+});
+
+it('has no page for a country without published rules or outside the EU', function () {
+    categoryRule(categoryCountry('Germany', 'germany', 'DE'), ['verified_at' => null]);
+    categoryRule(categoryCountry('Switzerland', 'switzerland', 'CH', false));
+
+    $this->get('/vat-rates/germany')->assertNotFound();
+    $this->get('/vat-rates/switzerland')->assertNotFound();
+    $this->get('/vat-rates/atlantis')->assertNotFound();
+});
+
+it('lists the pages in the sitemap in every language, and in llms.txt', function () {
+    config()->set('seo.category_minimum_country_coverage', 3);
+
+    foreach ([['Germany', 'germany', 'DE'], ['France', 'france', 'FR'], ['Spain', 'spain', 'ES']] as [$name, $slug, $iso]) {
+        categoryRule(categoryCountry($name, $slug, $iso));
+    }
+
+    $this->get('/sitemaps/categories.xml')
+        ->assertOk()
+        ->assertSee('<loc>https://eu-vat.info/vat-rates/categories</loc>', false)
+        ->assertSee('<loc>https://eu-vat.info/de/vat-rates/categories/books</loc>', false)
+        ->assertSee('<loc>https://eu-vat.info/vat-rates/germany</loc>', false);
+
+    $this->get('/llms.txt')
+        ->assertOk()
+        ->assertSee('https://eu-vat.info/vat-rates/categories/books');
 });

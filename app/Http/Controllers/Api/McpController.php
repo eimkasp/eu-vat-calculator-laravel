@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\VatRateChange;
+use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
+use App\Support\Vat\GoodsCategories;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
 use App\Support\Vat\VatNumberFormat;
@@ -97,6 +99,7 @@ class McpController extends Controller
         return $this->result($id, match ($name) {
             'get_all_vat_rates' => $this->allRates(),
             'get_country_vat_rate' => $this->countryRates($arguments),
+            'get_vat_rates_by_category' => $this->ratesByCategory($arguments),
             'calculate_vat' => $this->calculate($arguments),
             'compare_vat_rates' => $this->compare($arguments),
             'get_vat_rate_changes' => $this->rateChanges($arguments),
@@ -124,6 +127,54 @@ class McpController extends Controller
         }
 
         return $this->toolResult($this->describeCountry($country));
+    }
+
+    private function ratesByCategory(array $arguments): array
+    {
+        $goods = app(VatCategorySeoService::class);
+        $category = $arguments['category'] ?? null;
+        $country = null;
+
+        if (filled($category) && ! in_array($category, GoodsCategories::all(), true)) {
+            return $this->toolError('"category" must be one of: '.implode(', ', GoodsCategories::all()).'.');
+        }
+
+        if (filled($arguments['country'] ?? null)) {
+            $country = $this->findCountry($arguments['country']);
+
+            if (! $country) {
+                return $this->countryNotFound($arguments['country']);
+            }
+
+            // The full notes run to pages for a whole country, so they come with one category at a time.
+            $data = $goods->countryData($country, fullNotes: filled($category));
+
+            if ($data === null) {
+                return $this->toolError("Rates by goods and services cover the EU member states, not {$country->name}.");
+            }
+
+            if (filled($category)) {
+                $data['categories'] = array_values(array_filter($data['categories'], fn (array $listed) => $listed['slug'] === $category));
+
+                if ($data['categories'] === []) {
+                    $data['comment'] = $category === GoodsCategories::ENERGY
+                        ? "The Commission's database has no entry for energy in {$country->name}, although a reduced rate may apply. Check with the national tax authority."
+                        : "The Commission's database lists no reduced or zero rate for this category in {$country->name}. The standard rate applies unless the goods or services are exempt from VAT, as most medical care, education and social services are, or listed under another category.";
+                }
+            }
+
+            return $this->toolResult($data);
+        }
+
+        if (filled($category)) {
+            $data = $goods->categoryData($category, fullNotes: false);
+
+            return $data === null
+                ? $this->toolError('This category cannot be compared between countries. Give a country as well.')
+                : $this->toolResult($data);
+        }
+
+        return $this->toolResult(['categories' => $goods->categoryIndex()]);
     }
 
     private function calculate(array $arguments): array

@@ -108,7 +108,6 @@
                     @if($country->is_eu_member)
                         @php
                             $comparisonPairs = app(\App\Services\Seo\InternalLinkService::class)->approvedPairsFor($country);
-                            $categoryRules = app(\App\Services\Seo\VatCategorySeoService::class)->rulesForCountry($country->slug);
                             $comparisonCountries = Country::query()
                                 ->whereIn('slug', $comparisonPairs->flatten()->reject(fn ($slug) => $slug === $country->slug)->all())
                                 ->where('is_eu_member', true)
@@ -140,7 +139,7 @@
                                 </a>
                             </div>
 
-                            @if($comparisonPairs->isNotEmpty() || $categoryRules->isNotEmpty())
+                            @if($comparisonPairs->isNotEmpty())
                                 <div class="mt-5 flex flex-wrap gap-2 border-t border-line pt-5">
                                     @foreach($comparisonPairs as $comparisonPair)
                                         @php($other = $comparisonCountries->get($comparisonPair[0] === $country->slug ? $comparisonPair[1] : $comparisonPair[0]))
@@ -150,11 +149,6 @@
                                                 {{ __('ui.country_page.compare_with', ['country' => $other->display_name]) }}
                                             </a>
                                         @endif
-                                    @endforeach
-                                    @foreach($categoryRules as $categoryRule)
-                                        <a class="app-chip" href="{{ locale_path('/vat-rates/'.$country->slug.'/categories/'.$categoryRule->category_slug) }}">
-                                            {{ __('ui.country_page.category_rate', ['category' => $categoryRule->category_name]) }}
-                                        </a>
                                     @endforeach
                                 </div>
                             @endif

@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Models\VatRateChange;
 use App\Services\Seo\VatCategorySeoService;
 use App\Support\Mcp\VatMcpServer;
+use App\Support\Vat\GoodsCategories;
 use App\Support\Vat\VatNumberFormat;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Response;
@@ -24,7 +25,7 @@ class LlmsController extends Controller
 
         $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
 
-        $text = Cache::remember('llms_txt:v8:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
+        $text = Cache::remember('llms_txt:v9:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
             $base = $this->baseUrl();
             $mcp = VatMcpServer::endpoint();
 
@@ -83,11 +84,11 @@ class LlmsController extends Controller
             $categories = $vatCategories->eligibleCategories();
 
             if ($categories->isNotEmpty()) {
-                $text .= "\n## VAT categories\n\n";
-                $text .= "- [All verified VAT categories]({$base}/vat-rates/categories): Which rate applies to common goods and services.\n";
+                $text .= "\n## Rates by goods and services\n\n";
+                $text .= "- [VAT rates by goods and services]({$base}/vat-rates/categories): Which rate each EU country applies to food, books, hotels, medicines and more, from the Commission's database. One country: {$base}/vat-rates/{slug}. As JSON: {$base}/api/v1/categories and {$base}/api/v1/countries/{slug}/categories.\n";
 
                 foreach ($categories as $category) {
-                    $text .= "- [{$category['name']} VAT rates]({$base}/vat-rates/categories/{$category['slug']}): {$category['country_count']} EU countries\n";
+                    $text .= '- ['.GoodsCategories::name($category['slug'], 'en')."]({$base}/vat-rates/categories/{$category['slug']}): ".Country::formatRate($category['minimum_rate']).'–'.Country::formatRate($category['maximum_rate'])."% in {$category['country_count']} EU countries\n";
                 }
             }
 

@@ -107,6 +107,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/', [V1Controller::class, 'index'])->name('index');
     Route::get('/countries', [V1Controller::class, 'countries'])->name('countries');
     Route::get('/countries/{slug}', [V1Controller::class, 'country'])->name('country');
+    Route::get('/countries/{slug}/categories', [V1Controller::class, 'countryCategories'])->name('country-categories');
+    Route::get('/categories', [V1Controller::class, 'categories'])->name('categories');
+    Route::get('/categories/{slug}', [V1Controller::class, 'category'])->name('category');
     Route::get('/calculate', [V1Controller::class, 'calculate'])->name('calculate');
     Route::post('/validate', [V1Controller::class, 'validateVat'])->middleware('throttle:vies')->name('validate');
     Route::get('/openapi.json', [V1Controller::class, 'openapi'])->name('openapi');

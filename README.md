@@ -190,6 +190,9 @@ All API responses use JSON. No authentication required for read endpoints.
 |---|---|---|
 | `GET` | `/api/v1/countries` | All countries with every rate type, including multiple reduced rates |
 | `GET` | `/api/v1/countries/{slug}` | Single country by slug or ISO code |
+| `GET` | `/api/v1/countries/{slug}/categories` | One EU country's rates by category of goods and services |
+| `GET` | `/api/v1/categories` | Categories of goods and services with the range of rates |
+| `GET` | `/api/v1/categories/{slug}` | One category compared across the EU |
 | `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`) |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 specification |
 | `GET` | `/api/countries` | All countries with VAT rates (cached) |
@@ -264,6 +267,7 @@ php artisan vat:verify --fix
 # Compare every member state's rates with the Commission's database (files rate reports, never changes a rate)
 php artisan vat:check-commission --dry-run
 php artisan vat:check-commission
+php artisan vat:import-goods-rates
 ```
 
 ### Scheduled Jobs
@@ -274,6 +278,7 @@ Data is kept fresh automatically via Laravel's scheduler (configured in `routes/
 |----------|-----|-------------|
 | Weekly (Mon 03:00) | `UpdateVatRates` | Download latest VAT rates from GitHub |
 | Weekly (Mon 05:15) | `vat:check-commission` | Compare the 27 member states' rates with the Commission's TEDB, today and 60 days ahead; differences go to `/admin/rate-reports` |
+| Weekly (Mon 05:20) | `vat:import-goods-rates` | Import the rate of each category of goods and services from TEDB |
 | Daily (04:00) | `VerifyVatRatesIntegrity` | Check data consistency |
 | Daily (04:30) | `GenerateVatRateChanges` | Record any rate changes |
 

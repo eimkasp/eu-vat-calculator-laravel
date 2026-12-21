@@ -4,6 +4,15 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.4.0] — 2026-12-22 — VAT rates by goods and services
+
+### New
+- **VAT rates by goods and services** — `/vat-rates/categories` lists food, restaurants, hotels, books, medicines and more than 20 other categories, each with a page that compares the EU countries. `/vat-rates/{country}` lists one country's categories, with what each rate covers. In all 24 languages; the notes on what a rate covers are the Commission's own, in English. The Commission lists Spain's 4% rate without its goods, so those come from the Spanish tax agency.
+- **Real goods on the calculators** — under a country's reduced rates, the calculator names what they cover there instead of a general description.
+- **API and MCP** — `/api/v1/categories`, `/api/v1/categories/{slug}` and `/api/v1/countries/{slug}/categories`, and the MCP tool `get_vat_rates_by_category`. The list is read from the Commission's database every Monday.
+
+---
+
 ## [6.3.0] — 2026-12-22 — Rates checked against the Commission every week
 
 ### New

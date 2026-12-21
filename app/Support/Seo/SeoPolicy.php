@@ -28,9 +28,6 @@ class SeoPolicy
         'vat-changes.event',
         'vat-changes.upcoming',
         'vat-changes.year',
-        'vat-rates.categories',
-        'vat-rates.category',
-        'vat-rates.country-category',
         'vat-rates.country-history',
         'vat-scenario-guide',
     ];
@@ -105,7 +102,6 @@ class SeoPolicy
         '/blog/',
         '/vat-changes/',
         '/vat-guides/',
-        '/vat-rates/',
     ];
 
     public static function isEnglishOnlyPath(string $path): bool
@@ -114,6 +110,11 @@ class SeoPolicy
         $trimmed = $normalized === '/' ? '/' : rtrim($normalized, '/');
 
         if (in_array($trimmed, self::ENGLISH_ONLY_EXACT_PATHS, true)) {
+            return true;
+        }
+
+        // The rates of goods and services are translated; a country's rate history is not.
+        if (str_starts_with($normalized, '/vat-rates/') && str_ends_with($trimmed, '/history')) {
             return true;
         }
 

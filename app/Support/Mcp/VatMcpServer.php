@@ -2,6 +2,7 @@
 
 namespace App\Support\Mcp;
 
+use App\Support\Vat\GoodsCategories;
 use stdClass;
 
 /**
@@ -14,7 +15,7 @@ final class VatMcpServer
 
     public const TITLE = 'EU VAT Info';
 
-    public const VERSION = '1.1.0';
+    public const VERSION = '1.2.0';
 
     /** Newest first; the first entry is offered when a client asks for a version this server does not speak. */
     public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -47,7 +48,7 @@ final class VatMcpServer
 
     public static function instructions(): string
     {
-        return 'Use these tools for current EU VAT rates, VAT calculations, recorded and upcoming rate changes, and VIES VAT number checks. '
+        return 'Use these tools for current EU VAT rates, the rate of particular goods and services, VAT calculations, recorded and upcoming rate changes, and VIES VAT number checks. '
             .'Rates come from European Commission data and are updated every week; each result carries its last update time, and for EU countries the last time its figures matched the Commission\'s database (last_checked). '
             .'Countries can be given as an English name, an ISO code (Greece accepts EL, the United Kingdom UK) or a slug such as czech-republic. '
             .'Amounts are in the country\'s own currency. VAT treatment depends on the goods or services and the customer, so present results as reference data rather than tax advice.';
@@ -76,6 +77,15 @@ final class VatMcpServer
                 'Current VAT rates, currency, VAT number format and last update time for one country.',
                 ['country' => $country],
                 ['country'],
+            ),
+            self::tool(
+                'get_vat_rates_by_category',
+                'Get VAT rates by goods and services',
+                'Which VAT rate EU countries apply to a category of goods or services, such as food, books, hotels or medicines. Give a category to compare the countries, a country to list its categories, or both for the full notes of the source. Without either it lists the categories. A rate often covers only some goods of a category, as "covers" or "notes" says, so read it before you call the rate the country\'s rate for the category. A rate of 0 means zero-rated or exempt. A country under "not_listed" applies its standard rate, unless the goods are exempt there.',
+                [
+                    'category' => ['type' => 'string', 'enum' => GoodsCategories::all(), 'description' => 'Optional. The category of goods or services.'],
+                    'country' => array_merge($country, ['description' => 'Optional. One EU country, given as a name, ISO code or slug.']),
+                ],
             ),
             self::tool(
                 'calculate_vat',
