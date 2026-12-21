@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Zemeljski plin, daljinsko ogrevanje in drva',
     'staple_foods' => 'Kruh, mleko, sveža perutnina in jajca',
     'food' => 'Živila',
+    'hygiene_products' => 'Menstrualni izdelki in inkontinenčne plenice za odrasle',
+    'books' => 'Knjige, tudi elektronske',
+    'balloon_flights' => 'Poleti z balonom',
   ),
   'rate_report' => 
   array (

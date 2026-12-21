@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gas naturale, teleriscaldamento e legna da ardere',
     'staple_foods' => 'Pane, latte, pollame fresco e uova',
     'food' => 'Alimenti',
+    'hygiene_products' => 'Prodotti per il ciclo mestruale e pannoloni per adulti',
+    'books' => 'Libri, inclusi gli e-book',
+    'balloon_flights' => 'Voli in mongolfiera',
   ),
   'rate_report' => 
   array (

@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Aardgas, stadsverwarming en brandhout',
     'staple_foods' => 'Brood, melk, vers gevogelte en eieren',
     'food' => 'Levensmiddelen',
+    'hygiene_products' => 'Menstruatieproducten en incontinentieluiers voor volwassenen',
+    'books' => 'Boeken, ook e-books',
+    'balloon_flights' => 'Ballonvaarten',
   ),
   'rate_report' => 
   array (

@@ -4,6 +4,16 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.2.2] — 2026-12-21 — Three more rate changes and a full recheck of the 2027 tracker
+
+### New
+- **Three more scheduled rate changes** — `/vat-changes` now lists period products and adult incontinence nappies in Greece from 24% to 13% (1 January 2027), books in Denmark from 25% to 0% (1 July 2027) and balloon flights in the Netherlands from 9% to 21% (1 January 2028), each with a link to the official gazette. The rate type filter offers the zero rate.
+
+### Fixed
+- **2027 tracker** — every entry still ahead was checked again on 21 December 2026. Belgium, Denmark, Greece, Italy, the Netherlands and Slovakia have new or updated entries, Germany's tax act has passed the Bundesrat, and France's higher rate on TV subscriptions has passed parliament but is not law yet.
+
+---
+
 ## [6.2.1] — 2026-12-21 — The confirmed rate changes for 2027
 
 ### New

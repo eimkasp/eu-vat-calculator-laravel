@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Gaz ziemny, ciepło sieciowe i drewno opałowe',
     'staple_foods' => 'Chleb, mleko, świeży drób i jaja',
     'food' => 'Żywność',
+    'hygiene_products' => 'Środki higieny menstruacyjnej i pieluchy dla dorosłych',
+    'books' => 'Książki, także elektroniczne',
+    'balloon_flights' => 'Loty balonem',
   ),
   'rate_report' => 
   array (

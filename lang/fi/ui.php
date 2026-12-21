@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Maakaasu, kaukolämpö ja polttopuut',
     'staple_foods' => 'Leipä, maito, tuore siipikarjanliha ja kananmunat',
     'food' => 'Elintarvikkeet',
+    'hygiene_products' => 'Kuukautissuojat ja aikuisten inkontinenssivaipat',
+    'books' => 'Kirjat, myös e-kirjat',
+    'balloon_flights' => 'Kuumailmapallolennot',
   ),
   'rate_report' => 
   array (

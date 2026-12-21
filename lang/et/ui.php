@@ -836,6 +836,9 @@ return array (
     'heating_energy' => 'Maagaas, kaugküte ja küttepuud',
     'staple_foods' => 'Leivatooted, piim, värske linnuliha ja munad',
     'food' => 'Toiduained',
+    'hygiene_products' => 'Menstruatsioonitooted ja täiskasvanute inkontinentsimähkmed',
+    'books' => 'Raamatud, sealhulgas e-raamatud',
+    'balloon_flights' => 'Õhupallilennud',
   ),
   'rate_report' => 
   array (
