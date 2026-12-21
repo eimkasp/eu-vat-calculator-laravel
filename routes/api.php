@@ -109,6 +109,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/countries/{slug}', [V1Controller::class, 'country'])->name('country');
     Route::get('/countries/{slug}/history', [V1Controller::class, 'history'])->name('country.history');
     Route::get('/calculate', [V1Controller::class, 'calculate'])->name('calculate');
+    Route::post('/oss-return', [V1Controller::class, 'ossReturn'])->name('oss-return');
     Route::post('/validate', [V1Controller::class, 'validateVat'])->middleware('throttle:vies')->name('validate');
     Route::get('/openapi.json', [V1Controller::class, 'openapi'])->name('openapi');
 });

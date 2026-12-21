@@ -34,6 +34,13 @@ final class SiteNavigation
                 'active' => self::isActive('vies-validator*'),
             ],
             [
+                'label' => __('ui.oss.nav'),
+                'description' => __('ui.oss.nav_desc'),
+                'url' => locale_path('/oss-vat-return'),
+                'icon' => 'file-text',
+                'active' => self::isActive('oss-vat-return'),
+            ],
+            [
                 'label' => __('ui.nav.compare'),
                 'description' => __('ui.nav.compare_desc'),
                 'url' => locale_path('/compare'),
@@ -140,7 +147,7 @@ final class SiteNavigation
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("site_palette_items_v7_{$locale}", 600, function () {
+        return Cache::remember("site_palette_items_v8_{$locale}", 600, function () {
             $countries = Country::calculatorAvailable()
                 ->orderByDesc('is_eu_member')
                 ->orderBy('name')

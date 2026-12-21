@@ -45,6 +45,7 @@ it('fits search result limits in every language', function (string $path) {
     'country calculator' => '/vat-calculator/czech-republic',
     'validator' => '/vat-number-validator',
     'country validator' => '/vat-number-validator/czech-republic',
+    'OSS return' => '/oss-vat-return',
     'VAT map' => '/vat-map',
     'rate history' => '/vat-changes',
     'top calculations' => '/top-vat-calculations',

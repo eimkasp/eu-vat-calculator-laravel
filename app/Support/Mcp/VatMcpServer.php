@@ -2,6 +2,7 @@
 
 namespace App\Support\Mcp;
 
+use App\Support\Vat\OssReturn;
 use stdClass;
 
 /**
@@ -14,7 +15,7 @@ final class VatMcpServer
 
     public const TITLE = 'EU VAT Info';
 
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     /** Newest first; the first entry is offered when a client asks for a version this server does not speak. */
     public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -96,6 +97,13 @@ final class VatMcpServer
                 'Side-by-side VAT rates for two to ten countries.',
                 ['countries' => ['type' => 'array', 'items' => $country, 'minItems' => 2, 'maxItems' => 10, 'description' => 'Countries to compare.']],
                 ['countries'],
+            ),
+            self::tool(
+                'prepare_oss_return',
+                'Prepare an OSS return',
+                'Works out the taxable amount and the VAT per EU country and rate for a quarter\'s One Stop Shop (OSS) return, from a list of sales to consumers. Send the country, date and amount of each sale only, never names, addresses or order numbers. Tell the user which sales were left out and why, and what "limits" says.',
+                OssReturn::schema()['properties'],
+                OssReturn::schema()['required'],
             ),
             self::tool(
                 'get_vat_rate_changes',

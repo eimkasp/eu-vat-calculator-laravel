@@ -269,6 +269,7 @@
                                     ['/api/v1/countries/{slug-or-iso}', 'One country, for example /api/v1/countries/germany or /api/v1/countries/DE.'],
                                     ['/api/v1/countries/{slug-or-iso}/history', 'Every recorded standard rate with its first and last day, newest first.'],
                                     ['/api/v1/calculate?amount=100&country=DE&rate_type=standard&mode=add', 'Net, VAT and gross for an amount. mode=remove takes VAT out of a gross amount; date=2020-10-01 uses the standard rate of that day.'],
+                                    ['POST /api/v1/oss-return', 'Taxable amount and VAT per country and rate for a quarter\'s One Stop Shop return. Send quarter, home and up to 1,000 sales with a country, an amount and a date.'],
                                     ['/api/v1/openapi.json', 'The OpenAPI 3.1 description, for code generators and AI agents.'],
                                 ] as [$path, $returns])
                                     <tr>

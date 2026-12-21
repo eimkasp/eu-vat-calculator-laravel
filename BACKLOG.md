@@ -13,6 +13,8 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 - [ ] **Inline the CSS on a first visit.** Inlining the 16 KB (brotli) stylesheet moved first paint from about 1.24 s to 0.21 s after the HTML on production in the review's runs. Write it inline when a visitor has no CSS-version cookie, prefetch the file after load and use the normal link afterwards. Then keep the hero texture from being the phone LCP element (leave it out below 640px or make it small enough to be ignored).
 
 ### Medium
+- [x] **VAT per country for the OSS return** from a list of sales, in the browser, the API and the MCP server (6.7.0).
+- [ ] **More of the OSS return.** Corrections of earlier quarters, goods and services from one list, goods sent from several countries, Northern Ireland, the ECB rates filled in, temporary rates (Spain's food rates in 2023 and 2024), XLSX files, and a comparison with the VAT the shop charged.
 - [x] **The standard rate on a past or future day** in the calculator, the API and the MCP server (6.5.0).
 - [ ] **Reduced rates on a past day.** The dataset has standard rates only, and the Commission's list labels reduced rates differently from month to month, so each change needs its national source.
 - [ ] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs.

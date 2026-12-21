@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Models\VatRateChange;
 use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
+use App\Support\Vat\OssReturn;
 use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
@@ -99,6 +100,7 @@ class McpController extends Controller
             'get_all_vat_rates' => $this->allRates(),
             'get_country_vat_rate' => $this->countryRates($arguments),
             'calculate_vat' => $this->calculate($arguments),
+            'prepare_oss_return' => is_string($answer = OssReturn::answer($arguments)) ? $this->toolError($answer) : $this->toolResult($answer),
             'compare_vat_rates' => $this->compare($arguments),
             'get_vat_rate_changes' => $this->rateChanges($arguments),
             'validate_vat_number' => $this->validateNumber($arguments, $request),

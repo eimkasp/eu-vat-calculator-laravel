@@ -4,6 +4,18 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.7.0] — 2026-12-22 — VAT per country for the OSS return
+
+### New
+- **VAT per country for your OSS return** — `/oss-vat-return` takes a list of sales, pasted from a spreadsheet or opened as a CSV file from a shop, and gives the taxable amount and the VAT per EU country and rate for the quarter's One Stop Shop return. It uses the rate that applied on the day of each sale, converts other currencies, lists the sales that do not belong in the return and why, and saves the result as a CSV file. The sales stay in the browser. In all 24 languages.
+- **Due dates** — the page shows the day each quarter's return and payment are due.
+- **API and MCP** — `/api/v1/oss-return` and the MCP tool `prepare_oss_return` give the same figures.
+
+### Fixed
+- **A cent in the calculator** — amounts that end on exactly half a cent, such as €3.51 including 4% VAT, now give the same figures in the calculator as in the API.
+
+---
+
 ## [6.5.0] — 2026-12-22 — The standard VAT rate on any date
 
 ### New

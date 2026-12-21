@@ -86,6 +86,7 @@ routes/
 | `RateReportForm` | embedded | "Report a wrong rate" under the rates on a country calculator page |
 | `VatCalculator` | `/vat-calculator/{slug?}` | Calculator pages; `?amount=&rate=&mode=&date=` prefills |
 | `ViesValidatorPage` | `/vat-number-validator/{slug?}` | VIES VAT number validation: one number, a list of up to 10, and a consultation number when the visitor adds their own VAT number |
+| `OssReturnPage` | `/oss-vat-return` | Taxable amount and VAT per country and rate for a One Stop Shop return, from pasted sales or a CSV file |
 | `VatMap` | `/vat-map` | Accessible Europe choropleth and ranked table |
 | `VatChangesHistory` | `/vat-changes` | Filterable timeline of VAT rate changes |
 | `SharedCalculation` | `/vat-calculation/{country}/{amount}/{rate}/{mode}` | Shareable result pages (indexable only for top calculations, see SEO indexing) |
@@ -119,6 +120,7 @@ routes/
 GET  /api/v1/countries                # All countries with every rate type
 GET  /api/v1/countries/{slug}         # Single country (slug or ISO code)
 GET  /api/v1/calculate                # VAT calculation (amount, country, rate_type, mode, date)
+POST /api/v1/oss-return               # Taxable amount and VAT per country and rate for an OSS return (quarter, home, sales)
 GET  /api/v1/countries/{slug}/history # Every recorded standard rate of a country with its dates
 POST /api/v1/validate                 # VIES validation
 GET  /api/v1/openapi.json             # OpenAPI description of v1
@@ -211,6 +213,12 @@ GET  /up                              # Application health check
 - `llms.txt` and `llms-full.txt` (`LlmsController`) list every rate type, each member state's VAT number format and the primary sources, built from the database; describe the update schedule as it is (the rate dataset is synced every week).
 - Any HTML page answers `Accept: text/markdown` (`MarkdownNegotiation`): the `<main>` content without hidden UI (`x-cloak`, `hidden`, `aria-hidden`) or buttons, with tables, questions as headings and absolute links.
 - `/api/v1/countries` and the MCP country tools return `vat_number` (`VatNumberFormat::forCountry`) next to the rates.
+
+### OSS return
+- A visitor's sales never leave the browser: `/oss-vat-return` is worked out by the Alpine component `ossReturn` in `app.js` and `resources/js/oss.js` (loaded on first use). Never bind the list to Livewire, put it in the address or send it to analytics; the page says "Your sales stay in your browser."
+- `App\Support\Vat\OssReturn::summarize()` does the same for the API and the MCP tool `prepare_oss_return`, which store nothing. Change both sides together: `tests/Feature/OssReturnTest.php` runs `tests/fixtures/oss-return.json` through PHP and, with `node --test tests/js/oss.test.mjs`, through JavaScript.
+- A sale that cannot be placed is never dropped silently or guessed: it goes to `left_out` with a reason from `OssReturn::REASONS`, which has a text under `ui.oss.reasons`.
+- Rates come from `StandardRateHistory` and `ReducedRateHistory` (periods read from TEDB; add one when a reduced rate changes) for the day of the sale; a rate the sale names must be one the country had. The rules are Articles 369f to 369h of the VAT Directive.
 
 ### MCP server
 - `App\Support\Mcp\VatMcpServer` defines the public MCP server once: name, protocol versions, instructions, rate limits and every tool with its schema and annotations. `Api\McpController` serves it at `POST /api/mcp` (Streamable HTTP, stateless JSON, `throttle:mcp`).

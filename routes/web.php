@@ -31,6 +31,7 @@ use App\Livewire\EntityMapPage;
 use App\Livewire\Home;
 use App\Livewire\HtmlSitemap;
 use App\Livewire\McpServer;
+use App\Livewire\OssReturnPage;
 use App\Livewire\PrivacyPolicy;
 use App\Livewire\SharedCalculation;
 use App\Livewire\Styleguide;
@@ -126,6 +127,7 @@ $registerRoutes = function () {
         ->where('pair', '[a-z0-9-]+-vs-[a-z0-9-]+(?:-vs-[a-z0-9-]+)?')
         ->middleware(CanonicalizeVatComparison::class)
         ->name('vat-comparison');
+    Route::get('/oss-vat-return', OssReturnPage::class)->name('oss-vat-return');
     Route::get('/vat-guides/{scenario}', VatScenarioGuide::class)
         ->where('scenario', '[a-z0-9-]+')
         ->name('vat-scenario-guide');
