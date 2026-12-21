@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU VAT Info — BTW-tarieven, calculator en VIES-validatie',
     'default_description' => 'Actuele BTW-tarieven voor alle 27 EU-landen, een gratis BTW-calculator, validatie van nummers via VIES en de volledige geschiedenis van tariefwijzigingen.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Alcoholvrije dranken in restaurants',
+    'heating_energy' => 'Aardgas, stadsverwarming en brandhout',
+    'staple_foods' => 'Brood, melk, vers gevogelte en eieren',
+    'food' => 'Levensmiddelen',
+  ),
   'rate_report' => 
   array (
     'open' => 'Onjuist tarief melden',

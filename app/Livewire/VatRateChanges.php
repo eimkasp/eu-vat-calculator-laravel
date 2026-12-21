@@ -10,7 +10,7 @@ class VatRateChanges extends Component
 {
     public function render()
     {
-        [$upcoming, $recent] = Cache::remember('sidebar_vat_rate_changes_v2', 900, fn () => [
+        [$upcoming, $recent] = Cache::remember('sidebar_vat_rate_changes_v3', 900, fn () => [
             VatRateChange::query()
                 ->with('country:id,name,slug,iso_code')
                 ->whereDate('change_date', '>', now())

@@ -20,7 +20,9 @@ class SendVatChangeNotifications extends Command
 
     public function handle(): int
     {
+        // The email describes a change of the whole rate, so a change to some goods or services is not sent.
         $query = VatRateChange::with('country')
+            ->wholeRate()
             ->where('notification_sent', false)
             ->whereDate('change_date', '>=', now()->subDays(30))
             ->orderBy('change_date')

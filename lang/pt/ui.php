@@ -830,6 +830,13 @@ return array (
     'default_title' => 'IVA na UE — taxas de IVA, calculadora e validação VIES',
     'default_description' => 'Taxas de IVA atuais dos 27 países da UE, uma calculadora de IVA gratuita, validação de números no VIES e o histórico completo das alterações de taxas.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Bebidas não alcoólicas servidas em restaurantes',
+    'heating_energy' => 'Gás natural, aquecimento urbano e lenha',
+    'staple_foods' => 'Pão, leite, carne fresca de aves e ovos',
+    'food' => 'Alimentos',
+  ),
   'rate_report' => 
   array (
     'open' => 'Comunicar uma taxa incorreta',

@@ -5,7 +5,13 @@
     $path = $upcoming ? '/vat-changes/upcoming' : '/vat-changes/year/'.$year;
     $canonical = $baseUrl.locale_path($path);
     $title = $upcoming ? 'Upcoming EU VAT changes' : 'VAT changes in '.$year;
-    $description = $upcoming ? 'Confirmed future VAT rate changes across EU member states, with effective dates and official sources.' : 'Recorded EU VAT rate changes in '.$year.', including before-and-after rates, effective dates and country history.';
+    $future = $changes->filter(fn ($change) => $change->change_date->isFuture())->count();
+    $kind = match (true) {
+        $future === 0 => 'Recorded',
+        $future === $changes->count() => 'Scheduled',
+        default => 'Recorded and scheduled',
+    };
+    $description = $upcoming ? 'Confirmed future VAT rate changes across EU member states, with effective dates and official sources.' : $kind.' EU VAT rate changes in '.$year.', including before-and-after rates, effective dates and country history.';
 @endphp
 
 @section('seo')
@@ -25,7 +31,7 @@
     <div class="app-container py-8 sm:py-10">
         <section class="app-surface overflow-hidden" aria-labelledby="archive-heading">
             <div class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4 sm:px-6">
-                <h2 id="archive-heading" class="text-lg font-bold text-ink">{{ $upcoming ? 'Scheduled changes' : 'Recorded changes' }}</h2>
+                <h2 id="archive-heading" class="text-lg font-bold text-ink">{{ $kind }} changes</h2>
                 <p class="text-sm text-ink-muted">{{ $changes->count() }} {{ Str::plural('change', $changes->count()) }}</p>
             </div>
 
@@ -44,7 +50,7 @@
                             <div class="flex min-w-0 flex-1 items-center gap-3">
                                 <x-ui.flag :iso="$change->country->iso_code" size="lg" class="h-5 w-[1.625rem]" />
                                 <div class="min-w-0">
-                                    <h3><a class="font-semibold text-ink hover:text-action hover:underline" href="{{ $eventUrl }}">{{ $change->country->name }} {{ str_replace('_', '-', $change->rate_type) }} VAT</a></h3>
+                                    <h3><a class="font-semibold text-ink hover:text-action hover:underline" href="{{ $eventUrl }}">{{ $change->country->name }}{{ $change->category ? ': '.lcfirst($change->categoryLabel('en')) : ' '.str_replace('_', '-', $change->rate_type).' VAT' }}</a></h3>
                                     @if($change->editorialDescription())
                                         <p class="mt-0.5 text-xs leading-5 text-ink-muted">{{ $change->editorialDescription() }}</p>
                                     @endif

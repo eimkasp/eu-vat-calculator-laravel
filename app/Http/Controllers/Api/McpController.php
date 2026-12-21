@@ -211,6 +211,7 @@ class McpController extends Controller
                 'country' => $change->country->name,
                 'iso_code' => $change->country->iso_code,
                 'rate_type' => $change->rate_type,
+                'applies_to' => $change->categoryLabel('en'),
                 'old_rate' => $change->old_rate === null ? null : (float) $change->old_rate,
                 'new_rate' => $change->new_rate === null ? null : (float) $change->new_rate,
                 'effective_date' => $change->change_date?->toDateString(),

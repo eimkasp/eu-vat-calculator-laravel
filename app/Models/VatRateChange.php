@@ -13,6 +13,7 @@ class VatRateChange extends Model
         'country_id',
         'vat_rate_id',
         'rate_type',
+        'category',
         'old_rate',
         'new_rate',
         'change_date',
@@ -75,6 +76,14 @@ class VatRateChange extends Model
     }
 
     /**
+     * The goods or services that change rate, or null when the whole rate changes
+     */
+    public function categoryLabel(?string $locale = null): ?string
+    {
+        return $this->category === null ? null : trans('ui.change_category.'.$this->category, [], $locale);
+    }
+
+    /**
      * The description, unless it only repeats the old and new rates
      */
     public function editorialDescription(): ?string
@@ -84,6 +93,22 @@ class VatRateChange extends Model
         }
 
         return $this->description;
+    }
+
+    /**
+     * Scope to changes of a whole rate, without the ones that move some goods or services to another rate
+     */
+    public function scopeWholeRate($query)
+    {
+        return $query->whereNull('category');
+    }
+
+    /**
+     * Scope to whole-rate changes already in force, for counting how often a country changes its rates
+     */
+    public function scopeInForce($query)
+    {
+        return $query->wholeRate()->whereDate('change_date', '<=', today());
     }
 
     /**

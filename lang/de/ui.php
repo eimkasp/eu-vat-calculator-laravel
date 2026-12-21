@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU MwSt. Info — MwSt.-Sätze, Rechner und VIES-Validierung',
     'default_description' => 'Aktuelle MwSt.-Sätze für alle 27 EU-Länder, ein kostenloser MwSt.-Rechner, VIES-Nummernprüfung und der vollständige Verlauf aller Satzänderungen.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Alkoholfreie Getränke in der Gastronomie',
+    'heating_energy' => 'Erdgas, Fernwärme und Brennholz',
+    'staple_foods' => 'Brot, Milch, frisches Geflügel und Eier',
+    'food' => 'Lebensmittel',
+  ),
   'rate_report' => 
   array (
     'open' => 'Falschen Satz melden',

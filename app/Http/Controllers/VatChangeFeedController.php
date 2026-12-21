@@ -26,7 +26,7 @@ class VatChangeFeedController extends Controller
     {
         $base = $seo->canonicalHost();
 
-        $xml = Cache::remember('vat_changes_atom_v1', self::CACHE_SECONDS, function () use ($base) {
+        $xml = Cache::remember('vat_changes_atom_v2', self::CACHE_SECONDS, function () use ($base) {
             $changes = $this->changes()->limit(self::ATOM_ENTRIES)->get();
             $updated = $changes->max('updated_at') ?? now();
 
@@ -67,7 +67,7 @@ class VatChangeFeedController extends Controller
         $base = $seo->canonicalHost();
         $host = (string) parse_url($base, PHP_URL_HOST);
 
-        $ics = Cache::remember('vat_changes_calendar_v1', self::CACHE_SECONDS, function () use ($base, $host) {
+        $ics = Cache::remember('vat_changes_calendar_v2', self::CACHE_SECONDS, function () use ($base, $host) {
             $changes = $this->changes()
                 ->whereDate('change_date', '>=', now()->subMonths(self::CALENDAR_MONTHS_BACK)->toDateString())
                 ->get();
@@ -127,9 +127,9 @@ class VatChangeFeedController extends Controller
     private function title(VatRateChange $change, bool $withDate = true): string
     {
         $title = sprintf(
-            '%s: %s VAT rate %s%% to %s%%',
+            '%s: %s %s%% to %s%%',
             $change->country->name,
-            $this->rateType($change),
+            $this->subject($change),
             Country::formatRate($change->old_rate),
             Country::formatRate($change->new_rate),
         );
@@ -140,8 +140,8 @@ class VatChangeFeedController extends Controller
     private function summary(VatRateChange $change): string
     {
         $sentence = sprintf(
-            'The %s VAT rate in %s %s from %s%% to %s%% on %s.',
-            $this->rateType($change),
+            '%s in %s %s from %s%% to %s%% on %s.',
+            $change->category ? $this->subject($change) : 'The '.$this->subject($change),
             $change->country->name,
             $change->change_date->isFuture() ? 'changes' : 'changed',
             Country::formatRate($change->old_rate),
@@ -154,9 +154,14 @@ class VatChangeFeedController extends Controller
             ->implode(' ');
     }
 
-    private function rateType(VatRateChange $change): string
+    /**
+     * What changes: the whole rate, or VAT on the goods or services that move to another rate.
+     */
+    private function subject(VatRateChange $change): string
     {
-        return mb_strtolower((string) trans('ui.rate_type.'.$change->rate_type, [], 'en'));
+        return $change->category
+            ? 'VAT on '.lcfirst($change->categoryLabel('en'))
+            : mb_strtolower((string) trans('ui.rate_type.'.$change->rate_type, [], 'en')).' VAT rate';
     }
 
     private function url(string $base, VatRateChange $change): string

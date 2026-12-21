@@ -830,6 +830,13 @@ return array (
     'default_title' => 'ES PVN informācija — PVN likmes, kalkulators un VIES pārbaude',
     'default_description' => 'Aktuālās PVN likmes visās 27 ES valstīs, bezmaksas PVN kalkulators, PVN numuru pārbaude VIES sistēmā un pilna likmju izmaiņu vēsture.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Restorānos pasniegti bezalkoholiskie dzērieni',
+    'heating_energy' => 'Dabasgāze, centralizētā siltumapgāde un malka',
+    'staple_foods' => 'Maize, piens, svaiga mājputnu gaļa un olas',
+    'food' => 'Pārtikas produkti',
+  ),
   'rate_report' => 
   array (
     'open' => 'Ziņot par nepareizu likmi',

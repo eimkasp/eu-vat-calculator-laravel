@@ -30,7 +30,7 @@ class VatComparison extends Component
     {
         $countries = Country::calculatorAvailable()
             ->whereIn('slug', $this->slugs)
-            ->withCount('vatRateChanges')
+            ->withCount(['vatRateChanges' => fn ($query) => $query->inForce()])
             ->get()
             ->sortBy(fn (Country $country) => array_search($country->slug, $this->slugs, true))
             ->values();

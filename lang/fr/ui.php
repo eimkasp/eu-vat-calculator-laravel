@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU VAT Info — Taux de TVA, calculateur et validation VIES',
     'default_description' => 'Taux de TVA actuels des 27 pays de l\'UE, calculateur de TVA gratuit, validation des numéros via VIES et historique complet des changements de taux.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Boissons non alcoolisées servies au restaurant',
+    'heating_energy' => 'Gaz naturel, chauffage urbain et bois de chauffage',
+    'staple_foods' => 'Pain, lait, volaille fraîche et œufs',
+    'food' => 'Denrées alimentaires',
+  ),
   'rate_report' => 
   array (
     'open' => 'Signaler un taux erroné',

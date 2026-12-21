@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU VAT Info — Tipos de IVA, calculadora y validación VIES',
     'default_description' => 'Tipos de IVA vigentes en los 27 países de la UE, calculadora de IVA gratuita, validación de números en VIES e historial completo de cambios de tipos.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Bebidas sin alcohol servidas en restaurantes',
+    'heating_energy' => 'Gas natural, calefacción urbana y leña',
+    'staple_foods' => 'Pan, leche, carne fresca de ave y huevos',
+    'food' => 'Alimentos',
+  ),
   'rate_report' => 
   array (
     'open' => 'Avisar de un tipo incorrecto',

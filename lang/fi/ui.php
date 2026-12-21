@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU ALV-tiedot — ALV-kannat, laskuri ja VIES-tarkistus',
     'default_description' => 'Voimassa olevat ALV-kannat kaikissa 27 EU-maassa, ilmainen ALV-laskuri, ALV-numeroiden VIES-tarkistus ja verokantamuutosten koko historia.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Ravintoloissa tarjoiltavat alkoholittomat juomat',
+    'heating_energy' => 'Maakaasu, kaukolämpö ja polttopuut',
+    'staple_foods' => 'Leipä, maito, tuore siipikarjanliha ja kananmunat',
+    'food' => 'Elintarvikkeet',
+  ),
   'rate_report' => 
   array (
     'open' => 'Ilmoita väärästä verokannasta',

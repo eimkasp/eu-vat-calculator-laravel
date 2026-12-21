@@ -65,17 +65,23 @@
     <div class="app-container space-y-8 py-8 sm:py-10">
         <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
             @foreach([
-                ['history', __('ui.history.stat_total'), $summary['total'], 'text-action'],
-                ['trending-up', __('ui.history.stat_increases'), $summary['increases'], 'text-danger'],
-                ['trending-down', __('ui.history.stat_decreases'), $summary['decreases'], 'text-success'],
-                ['clock', __('ui.history.stat_upcoming'), $summary['upcoming'], 'text-warning'],
-            ] as [$icon, $label, $value, $tone])
-                <div class="app-surface flex items-start gap-3 p-4">
+                ['history', __('ui.history.stat_total'), $summary['total'], 'text-action', null],
+                ['trending-up', __('ui.history.stat_increases'), $summary['increases'], 'text-danger', null],
+                ['trending-down', __('ui.history.stat_decreases'), $summary['decreases'], 'text-success', null],
+                ['clock', __('ui.history.stat_upcoming'), $summary['upcoming'], 'text-warning', $summary['upcoming'] > 0 ? locale_path('/vat-changes/upcoming') : null],
+            ] as [$icon, $label, $value, $tone, $href])
+                <div @class(['app-surface flex items-start gap-3 p-4', 'relative transition-colors hover:border-line-strong' => $href])>
                     <span class="flex size-9 shrink-0 items-center justify-center rounded-control bg-surface-muted {{ $tone }}" aria-hidden="true">
                         <x-ui.icon :name="$icon" class="size-4" />
                     </span>
                     <dl>
-                        <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ $label }}</dt>
+                        <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">
+                            @if($href)
+                                <a href="{{ $href }}" class="after:absolute after:inset-0 hover:text-action">{{ $label }}</a>
+                            @else
+                                {{ $label }}
+                            @endif
+                        </dt>
                         <dd class="tabular mt-0.5 font-display text-2xl font-semibold text-ink">{{ number_format($value) }}</dd>
                     </dl>
                 </div>
@@ -159,7 +165,9 @@
                                                     </span>
                                                 @endif
                                             </p>
-                                            @if($change->editorialDescription())
+                                            @if($change->category)
+                                                <p class="mt-0.5 text-xs leading-5 text-ink-muted">{{ $change->categoryLabel() }}</p>
+                                            @elseif($change->editorialDescription())
                                                 <p class="mt-0.5 line-clamp-1 text-xs text-ink-muted">{{ $change->editorialDescription() }}</p>
                                             @endif
                                         </div>

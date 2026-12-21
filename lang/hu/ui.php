@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU ÁFA Infó — ÁFA-kulcsok, kalkulátor és VIES-ellenőrzés',
     'default_description' => 'Mind a 27 EU-ország aktuális ÁFA-kulcsai, ingyenes ÁFA-kalkulátor, VIES-alapú ÁFA-szám-ellenőrzés és a kulcsváltozások teljes története.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Éttermekben felszolgált alkoholmentes italok',
+    'heating_energy' => 'Földgáz, távfűtés és tűzifa',
+    'staple_foods' => 'Kenyér, tej, friss baromfihús és tojás',
+    'food' => 'Élelmiszerek',
+  ),
   'rate_report' => 
   array (
     'open' => 'Hibás adókulcs bejelentése',

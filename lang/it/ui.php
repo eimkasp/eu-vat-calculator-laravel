@@ -830,6 +830,13 @@ return array (
     'default_title' => 'EU VAT Info — Aliquote IVA, calcolatore e validazione VIES',
     'default_description' => 'Aliquote IVA aggiornate per tutti i 27 paesi UE, calcolatore IVA gratuito, validazione delle partite IVA tramite VIES e storico completo delle variazioni di aliquota.',
   ),
+  'change_category' => 
+  array (
+    'restaurant_drinks' => 'Bevande analcoliche servite al ristorante',
+    'heating_energy' => 'Gas naturale, teleriscaldamento e legna da ardere',
+    'staple_foods' => 'Pane, latte, pollame fresco e uova',
+    'food' => 'Alimenti',
+  ),
   'rate_report' => 
   array (
     'open' => 'Segnala un\'aliquota errata',
