@@ -322,6 +322,13 @@ document.addEventListener('alpine:init', () => {
         rate: Number(config.rate) || 0,
         customRate: config.customRate === null || config.customRate === undefined ? '' : formatPercent(config.customRate, config.locale || 'en').replace('%', ''),
         useCustomRate: config.customRate !== null && config.customRate !== undefined,
+        // The standard rate on a chosen day: { date, rate, period }, or null while the rate of today applies.
+        dated: config.dated ?? null,
+        dateOpen: Boolean(config.dated),
+        chosenDate: config.dated?.date ?? null,
+        // Counts the visitor's choices, so a slow answer to an earlier one never replaces a later one.
+        choice: 0,
+        switching: false,
         currency: config.currency || 'EUR',
         currencySymbol: config.currencySymbol || '€',
         locale: config.locale || document.documentElement.lang || 'en',
@@ -336,6 +343,10 @@ document.addEventListener('alpine:init', () => {
         announceTimer: null,
         init() {
             this.$watch('countryQuery', () => (this.countryActive = 0));
+            // Back and forward change the country through the address, without selectCountry(): the slug at once, the
+            // rate and the currency when the server has answered.
+            this.$wire.$watch('selectedCountrySlug', () => this.followAddress());
+            ['selectedRate', 'currency', 'currencySymbol'].forEach((property) => this.$wire.$watch(property, () => this.followAddress()));
             this.$watch('result', () => {
                 clearTimeout(this.announceTimer);
                 this.announceTimer = setTimeout(() => (this.announcement = this.summaryText()), 700);
@@ -343,12 +354,16 @@ document.addEventListener('alpine:init', () => {
         },
         get effectiveRate() {
             if (!this.useCustomRate) {
-                return this.rate;
+                return this.usesDatedRate ? Number(this.dated.rate) : this.rate;
             }
 
             const custom = parseAmount(this.customRate, this.locale);
 
             return custom === null ? 0 : Math.min(Math.max(custom, 0), 100);
+        },
+        // Today's rate stays in use when no rate is recorded for the chosen day.
+        get usesDatedRate() {
+            return !this.useCustomRate && this.dated !== null && this.dated.rate !== null;
         },
         get parsedAmount() {
             return parseAmount(this.amount, this.locale);
@@ -395,6 +410,10 @@ document.addEventListener('alpine:init', () => {
                 return this.rateDescriptions.custom ?? '';
             }
 
+            if (this.usesDatedRate) {
+                return this.rateDescriptions.standard ?? '';
+            }
+
             const option = (this.$wire.rates ?? []).find((item) => Number(item.rate) === Number(this.rate));
 
             return this.rateDescriptions[option?.type ?? 'standard'] ?? '';
@@ -407,15 +426,52 @@ document.addEventListener('alpine:init', () => {
             this.amount = String(value);
             this.persist();
         },
+        closeDate() {
+            this.choice++;
+            this.dateOpen = false;
+            this.chosenDate = null;
+            this.dated = null;
+        },
         pickRate(rate) {
             this.useCustomRate = false;
+            this.closeDate();
             this.rate = Number(rate);
             this.persist();
         },
         enableCustomRate() {
+            this.customRate = String(this.effectiveRate);
             this.useCustomRate = true;
-            this.customRate = String(this.rate);
+            this.closeDate();
             this.$nextTick(() => this.$refs.customRate?.select());
+        },
+        async openDate() {
+            const today = new Date();
+            const date = [today.getFullYear(), today.getMonth() + 1, today.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+            this.$refs.rateDate.value = date;
+            this.dateOpen = true;
+            // x-show reveals the field in a timeout of its own, and a hidden field takes no focus.
+            this.$nextTick(() => setTimeout(() => this.$refs.rateDate?.focus()));
+            await this.chooseDate(date);
+        },
+        async chooseDate(date) {
+            const choice = ++this.choice;
+            this.useCustomRate = false;
+            this.chosenDate = date || null;
+
+            // An empty or half-typed date: the field stays open and today's rate applies.
+            if (!date) {
+                this.dated = null;
+                this.persist();
+
+                return;
+            }
+
+            const dated = await this.$wire.rateOn(date);
+
+            if (choice === this.choice) {
+                this.dated = dated;
+                this.persist();
+            }
         },
         toggleCountries() {
             this.countryOpen = !this.countryOpen;
@@ -500,16 +556,43 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            await this.$wire.selectCountry(slug);
+            const choice = ++this.choice;
+            await this.switchCountry(slug, this.chosenDate);
+            this.syncCountry(choice);
+            this.persist();
+        },
+        async switchCountry(slug, date = null) {
+            this.switching = true;
+
+            try {
+                await this.$wire.selectCountry(slug, date);
+            } finally {
+                this.switching = false;
+            }
+        },
+        followAddress() {
+            if (!this.switching) {
+                this.closeDate();
+                this.syncCountry(this.choice);
+            }
+        },
+        // Takes over what the server holds for the country now selected.
+        syncCountry(choice) {
             this.currency = this.$wire.currency;
             this.currencySymbol = this.$wire.currencySymbol;
             this.rate = Number(this.$wire.selectedRate) || 0;
-            this.useCustomRate = false;
-            this.persist();
+
+            // The visitor may have typed a rate of their own or picked another day while the country loaded.
+            if (choice === this.choice) {
+                this.useCustomRate = false;
+                this.dated = this.$wire.dated;
+            }
         },
         async restore(entry) {
+            this.closeDate();
+
             if (entry.slug !== this.$wire.selectedCountrySlug) {
-                await this.$wire.selectCountry(entry.slug);
+                await this.switchCountry(entry.slug);
                 this.currency = this.$wire.currency;
                 this.currencySymbol = this.$wire.currencySymbol;
             }

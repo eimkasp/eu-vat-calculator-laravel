@@ -12,6 +12,20 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.5.0] — 2026-12-22 — The standard VAT rate on any date
+
+### New
+- **"Another date" in the calculator** — choose a day and the calculator uses the standard rate a country applied then, with the first and last day of that rate: Germany's 16% in October 2020, or Estonia's 22% in June 2025. A day up to 12 months ahead uses the changes already confirmed. In all 24 languages, and as a link: `/vat-calculator/germany?amount=100&date=2020-10-01`.
+- **API and MCP** — `/api/v1/calculate` and the MCP tool `calculate_vat` take a `date`. `/api/v1/countries/{slug}/history` lists every recorded standard rate with its dates, and so does the MCP tool `get_country_vat_rate`.
+
+### Fixed
+- **Changing the country** — the calculator keeps the amount and the direction you entered.
+- **Ireland's 21%** — the rate history left out the temporary cut from 1 September 2020 to 28 February 2021.
+- **"In force since"** — Croatia's 25% was shown as in force since 2023, replacing 25%. It has applied since 1 March 2012, replacing 23%.
+- **Rate history for France, Greece, Cyprus and the United Kingdom** — it was in the source data but not on the site.
+
+---
+
 ## [6.4.0] — 2026-12-22 — VAT rates by goods and services
 
 ### New

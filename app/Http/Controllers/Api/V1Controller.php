@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Vat\CrossBorderVat;
+use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
 use App\Support\Vat\VatNumberFormat;
@@ -34,6 +35,7 @@ class V1Controller extends Controller
                 'country_categories' => $baseUrl.'/api/v1/countries/{slug}/categories',
                 'categories' => $baseUrl.'/api/v1/categories',
                 'category' => $baseUrl.'/api/v1/categories/{slug}',
+                'country_history' => $baseUrl.'/api/v1/countries/{slug}/history',
                 'calculate' => $baseUrl.'/api/v1/calculate',
                 'cross_border' => $baseUrl.'/api/v1/cross-border',
                 'validate' => $baseUrl.'/api/v1/validate',
@@ -104,6 +106,26 @@ class V1Controller extends Controller
     }
 
     /**
+     * GET /api/v1/countries/{slug}/history — Every recorded standard rate of a country with its dates.
+     */
+    public function history(string $slug): JsonResponse
+    {
+        $country = Country::with(['vatRates', 'vatRateChanges'])
+            ->where('slug', $slug)
+            ->orWhere('iso_code', strtoupper($slug))
+            ->firstOrFail();
+
+        return response()->json([
+            'data' => [
+                'country' => $country->name,
+                'iso_code' => $country->iso_code,
+                'rate_type' => 'standard',
+                'periods' => StandardRateHistory::toArray($country),
+            ],
+        ]);
+    }
+
+    /**
      * GET /api/v1/calculate — Calculate VAT for an amount and country.
      */
     public function calculate(Request $request): JsonResponse
@@ -113,6 +135,7 @@ class V1Controller extends Controller
             'country' => 'required|string|max:50',
             'rate_type' => 'sometimes|string|in:standard,reduced,super_reduced,parking',
             'mode' => 'sometimes|string|in:add,remove',
+            'date' => 'sometimes|date_format:Y-m-d|after_or_equal:1900-01-01|before_or_equal:'.StandardRateHistory::lastDate()->toDateString(),
         ]);
 
         $country = Country::where('slug', $validated['country'])
@@ -129,10 +152,25 @@ class V1Controller extends Controller
         $amount = (float) $validated['amount'];
 
         $rate = $country->rateForType($rateType);
+        $date = StandardRateHistory::parseDate($validated['date'] ?? null);
+        $period = null;
+
+        if ($date && $rateType !== 'standard') {
+            return response()->json([
+                'error' => "A date works with the standard rate only: earlier {$rateType} rates are not recorded.",
+            ], 422);
+        }
+
+        if ($date) {
+            $period = StandardRateHistory::on($country, $date);
+            $rate = $period['rate'] ?? null;
+        }
 
         if ($rate === null) {
             return response()->json([
-                'error' => "Rate type '{$rateType}' is not available for {$country->name}.",
+                'error' => $date
+                    ? "No standard rate is recorded for {$country->name} on {$date->toDateString()}."
+                    : "Rate type '{$rateType}' is not available for {$country->name}.",
             ], 422);
         }
 
@@ -153,7 +191,11 @@ class V1Controller extends Controller
                 'vat' => $vat,
                 'gross' => $gross,
                 'currency' => $country->currencyCode(),
-            ],
+            ] + ($period ? [
+                'date' => $date->toDateString(),
+                'rate_from' => $period['from']?->toDateString(),
+                'rate_to' => $period['to']?->toDateString(),
+            ] : []),
         ]);
     }
 
@@ -309,6 +351,23 @@ class V1Controller extends Controller
                         ],
                     ],
                 ],
+                '/countries/{slug}/history' => [
+                    'get' => [
+                        'operationId' => 'getCountryHistory',
+                        'summary' => 'List every recorded standard rate of a country with its dates',
+                        'tags' => ['Countries'],
+                        'parameters' => [
+                            ['name' => 'slug', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Country slug (germany) or ISO alpha-2 (DE)'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'Standard rate periods, newest first, with the confirmed changes ahead',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/HistoryResponse']]],
+                            ],
+                            '404' => ['description' => 'Country not found'],
+                        ],
+                    ],
+                ],
                 '/calculate' => [
                     'get' => [
                         'operationId' => 'calculateVat',
@@ -319,6 +378,7 @@ class V1Controller extends Controller
                             ['name' => 'country', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Country slug, ISO code, or name'],
                             ['name' => 'rate_type', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['standard', 'reduced', 'super_reduced', 'parking'], 'default' => 'standard']],
                             ['name' => 'mode', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'enum' => ['add', 'remove'], 'default' => 'add'], 'description' => 'add = net→gross, remove = gross→net'],
+                            ['name' => 'date', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'string', 'format' => 'date'], 'description' => 'Use the standard rate that applied on this day, up to 12 months ahead. Works with rate_type=standard only.'],
                         ],
                         'responses' => [
                             '200' => [
@@ -326,7 +386,7 @@ class V1Controller extends Controller
                                 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CalculationResponse']]],
                             ],
                             '404' => ['description' => 'Country not found'],
-                            '422' => ['description' => 'Rate type unavailable for country'],
+                            '422' => ['description' => 'Rate type unavailable for country, or no rate recorded for the date'],
                         ],
                     ],
                 ],
@@ -521,6 +581,30 @@ class V1Controller extends Controller
                             ]],
                         ],
                     ],
+                    'HistoryResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'country' => ['type' => 'string'],
+                                    'iso_code' => ['type' => 'string'],
+                                    'rate_type' => ['type' => 'string', 'enum' => ['standard']],
+                                    'periods' => [
+                                        'type' => 'array',
+                                        'items' => [
+                                            'type' => 'object',
+                                            'properties' => [
+                                                'rate' => ['type' => 'number', 'example' => 16],
+                                                'from' => ['type' => ['string', 'null'], 'format' => 'date', 'example' => '2020-07-01', 'description' => 'First recorded day; null when not recorded'],
+                                                'to' => ['type' => ['string', 'null'], 'format' => 'date', 'example' => '2020-12-31', 'description' => 'Last day; null when no end is set'],
+                                            ],
+                                        ],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
                     'CalculationResponse' => [
                         'type' => 'object',
                         'properties' => [
@@ -537,6 +621,9 @@ class V1Controller extends Controller
                                     'vat' => ['type' => 'number'],
                                     'gross' => ['type' => 'number'],
                                     'currency' => ['type' => 'string'],
+                                    'date' => ['type' => 'string', 'format' => 'date', 'description' => 'Only when the request has a date'],
+                                    'rate_from' => ['type' => ['string', 'null'], 'format' => 'date', 'description' => 'First recorded day of the rate; null when not recorded. Only when the request has a date'],
+                                    'rate_to' => ['type' => ['string', 'null'], 'format' => 'date', 'description' => 'Last day of the rate; null when no end is set. Only when the request has a date'],
                                 ],
                             ],
                         ],

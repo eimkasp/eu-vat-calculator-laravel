@@ -3,6 +3,8 @@
     $compact = $variant === 'compact';
     $wide = ! $compact && in_array($surface, ['country-image', 'field'], true);
     $embedded = $surface === 'embed';
+    // Published embed codes have a fixed height that leaves no room for the date.
+    $datable = ! $compact && ! $embedded;
     $vatCells = (int) min(50, max(0, round($calculation->gross > 0 ? $calculation->vat / $calculation->gross * 50 : 0)));
     $id = $this->getId();
     $money = fn (float $value) => \App\Support\Vat\Money::format($value, $currency);
@@ -11,6 +13,7 @@
         'amount' => $amount,
         'rate' => $selectedRate,
         'customRate' => $customRate,
+        'dated' => $dated,
         'currency' => $currency,
         'currencySymbol' => $currencySymbol,
         'locale' => $locale,
@@ -24,7 +27,8 @@
     $groups = ['eu' => __('ui.calculator.groups.eu'), 'other_europe' => __('ui.calculator.groups.other_europe')];
 @endphp
 
-<div class="w-full" data-calculator-surface="{{ $surface }}" x-data="vatCalculator(@js($config))">
+{{-- Alpine owns the state after the first load: a new x-data would throw away the amount the visitor typed. --}}
+<div class="w-full" data-calculator-surface="{{ $surface }}" wire:ignore.self x-data="vatCalculator(@js($config))">
     @if(empty($this->countries) || ! $country)
         <div data-calculator-unavailable role="status" class="app-surface mx-auto max-w-4xl px-6 py-10 text-center">
             <h2 class="text-xl font-bold text-ink">{{ __('ui.calculator.unavailable_title') }}</h2>
@@ -194,9 +198,9 @@
                                 type="button"
                                 wire:key="rate-{{ $country->slug }}-{{ $option['type'] }}-{{ $option['rate'] }}"
                                 @click="pickRate({{ $option['rate'] }})"
-                                :aria-pressed="(!useCustomRate && Number(rate) === {{ $option['rate'] }}).toString()"
+                                :aria-pressed="(!useCustomRate && !usesDatedRate && Number(rate) === {{ $option['rate'] }}).toString()"
                                 class="app-chip min-h-10 px-3.5"
-                                :class="!useCustomRate && Number(rate) === {{ $option['rate'] }} && 'app-chip-active'"
+                                :class="!useCustomRate && !usesDatedRate && Number(rate) === {{ $option['rate'] }} && 'app-chip-active'"
                             >
                                 <span class="font-medium opacity-80">{{ $option['label'] }}</span>
                                 <span class="tabular">{{ \App\Models\Country::formatRate($option['rate']) }}%</span>
@@ -211,7 +215,34 @@
                             <input id="custom-rate-{{ $id }}" x-ref="customRate" x-model="customRate" @input="persist()" type="text" inputmode="decimal" maxlength="6" placeholder="0" class="tabular w-14 rounded-xs border border-action/40 bg-surface px-1.5 py-1 text-center text-sm font-semibold text-ink outline-none focus:border-action">
                             <span>%</span>
                         </div>
+                        @if($datable)
+                            <button type="button" x-show="!dateOpen" @click="openDate()" @if($dated) x-cloak @endif class="app-chip min-h-10 border-dashed px-3.5">
+                                <x-ui.icon name="calendar" class="size-3.5" />
+                                {{ __('ui.calculator.date_button') }}
+                            </button>
+                        @endif
                     </div>
+                    @if($datable)
+                        <div x-show="dateOpen" @unless($dated) x-cloak @endunless class="mt-3" data-rate-on-date>
+                            <label for="rate-date-{{ $id }}" class="mb-1.5 block text-[0.8125rem] font-semibold text-ink-muted">{{ __('ui.calculator.date_label') }}</label>
+                            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                                <input
+                                    id="rate-date-{{ $id }}"
+                                    x-ref="rateDate"
+                                    type="date"
+                                    max="{{ \App\Support\Vat\StandardRateHistory::lastDate()->toDateString() }}"
+                                    value="{{ $dated['date'] ?? '' }}"
+                                    @change="chooseDate($event.target.value)"
+                                    aria-describedby="rate-date-period-{{ $id }}"
+                                    class="app-field tabular h-11 w-auto min-w-44"
+                                >
+                                <p id="rate-date-period-{{ $id }}" aria-live="polite" class="text-sm text-ink-muted">
+                                    <span class="tabular mr-1.5 font-display text-lg font-semibold text-ink" x-show="usesDatedRate" x-text="usesDatedRate ? percent(dated.rate) : ''">{{ isset($dated['rate']) ? \App\Models\Country::formatPercent($dated['rate']) : '' }}</span>
+                                    <span x-text="dated?.period ?? ''">{{ $dated['period'] ?? '' }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    @endif
                 </fieldset>
 
                 @unless($compact)
@@ -234,7 +265,7 @@
                         {{ __('ui.calculator.copy') }}
                     </button>
                 </div>
-                <p class="mt-2 text-sm text-ink-muted" x-text="summaryText()">{{ strtr($mode === 'include' ? __('ui.calculator.summary_remove') : __('ui.calculator.summary_add'), [':amount' => $money($calculation->input()), ':rate' => \App\Models\Country::formatRate($selectedRate).'%', ':country' => $country->display_name]) }}</p>
+                <p class="mt-2 text-sm text-ink-muted" x-text="summaryText()">{{ strtr($mode === 'include' ? __('ui.calculator.summary_remove') : __('ui.calculator.summary_add'), [':amount' => $money($calculation->input()), ':rate' => \App\Models\Country::formatRate($calculation->rate).'%', ':country' => $country->display_name]) }}</p>
 
                 <dl class="mt-5 divide-y divide-line rounded-control border border-line bg-surface">
                     <div class="flex items-center justify-between px-4 py-3">
@@ -243,7 +274,7 @@
                     </div>
                     <div class="flex items-center justify-between px-4 py-3">
                         <dt class="text-sm text-ink-muted">
-                            <span x-text="@js(__('ui.calculator.vat_short')) + ' ' + percent(effectiveRate)">{{ __('ui.calculator.vat_short') }} {{ \App\Models\Country::formatRate($selectedRate) }}%</span>
+                            <span x-text="@js(__('ui.calculator.vat_short')) + ' ' + percent(effectiveRate)">{{ __('ui.calculator.vat_short') }} {{ \App\Models\Country::formatRate($calculation->rate) }}%</span>
                         </dt>
                         <dd class="tabular text-sm font-semibold text-action-deep" x-text="(mode === 'include' ? '− ' : '+ ') + money(result.vat)">{{ ($mode === 'include' ? '− ' : '+ ').$money($calculation->vat) }}</dd>
                     </div>
@@ -264,7 +295,7 @@
                 @endunless
 
                 <div class="mt-auto flex flex-wrap gap-2 pt-5">
-                    <a :href="shareUrl(@js(url(locale_path('/vat-calculation'))), $wire.selectedCountrySlug)" href="{{ url(\App\Livewire\SharedCalculation::calculationUrl($country->slug, $calculation->input(), $customRate ?? $selectedRate, $mode)) }}" @if($embedded) target="_blank" rel="noopener" @endif class="app-button-primary h-10 min-h-10 flex-1 whitespace-nowrap px-4">
+                    <a :href="shareUrl(@js(url(locale_path('/vat-calculation'))), $wire.selectedCountrySlug)" href="{{ url(\App\Livewire\SharedCalculation::calculationUrl($country->slug, $calculation->input(), $calculation->rate, $mode)) }}" @if($embedded) target="_blank" rel="noopener" @endif class="app-button-primary h-10 min-h-10 flex-1 whitespace-nowrap px-4">
                         <x-ui.icon name="share" class="size-4" />
                         {{ __('ui.calculator.share_details') }}
                     @if($embedded)<x-ui.new-tab />@endif</a>

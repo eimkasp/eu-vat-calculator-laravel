@@ -6,6 +6,7 @@ use App\Models\Country;
 use App\Services\CountryAnalyticsService;
 use App\Support\Vat\AmountParser;
 use App\Support\Vat\Money;
+use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
 use Illuminate\Support\Facades\Cache;
@@ -67,6 +68,14 @@ class HeroCalculator extends Component
     #[Locked]
     public ?float $customRate = null;
 
+    /**
+     * The standard rate on a chosen day; "rate" is null when none is recorded.
+     *
+     * @var ?array{date: string, rate: ?float, period: string}
+     */
+    #[Locked]
+    public ?array $dated = null;
+
     private ?string $previousCountrySlug = null;
 
     public function mount(
@@ -77,6 +86,7 @@ class HeroCalculator extends Component
         ?string $initialRate = null,
         ?string $initialMode = null,
         bool $lines = false,
+        ?string $initialDate = null,
     ): void {
         $this->surface = $surface;
         $this->lines = $lines;
@@ -89,6 +99,12 @@ class HeroCalculator extends Component
         $this->selectedCountrySlug = (string) $slug;
         $this->loadCountry();
         $this->applyPrefill($initialAmount, $initialRate, $initialMode);
+
+        // A rate in the address is the visitor's own choice, so a date next to it has nothing to decide.
+        if ($initialDate !== null && ! is_numeric($initialRate)) {
+            $this->rateOn($initialDate);
+        }
+
         $this->history = array_values(array_filter((array) session(self::HISTORY_KEY, []), 'is_array'));
     }
 
@@ -133,7 +149,40 @@ class HeroCalculator extends Component
         $this->selectCountry(is_string($slug) ? $slug : '');
     }
 
-    public function selectCountry(string $slug): void
+    /**
+     * Looks up the country's standard rate on a day such as 2020-10-01; an unusable day clears the choice.
+     *
+     * @return ?array{date: string, rate: ?float, period: string}
+     */
+    #[Renderless]
+    public function rateOn(string $date): ?array
+    {
+        $day = StandardRateHistory::parseDate($date);
+        $country = $this->country;
+
+        if (! $day || ! $country) {
+            return $this->dated = null;
+        }
+
+        $period = StandardRateHistory::on($country, $day);
+        $format = Country::formatDate(...);
+
+        return $this->dated = [
+            'date' => $day->toDateString(),
+            'rate' => $period['rate'] ?? null,
+            'period' => match (true) {
+                $period === null => __('ui.calculator.date_none'),
+                $period['from'] === null => '',
+                $period['to'] === null && $period['from']->isPast() => __('ui.calculator.rate_since', ['date' => $format($period['from'])]),
+                default => trim($format($period['from']).' – '.($period['to'] ? $format($period['to']) : '')),
+            },
+        ];
+    }
+
+    /**
+     * Changes the country, and looks the same day up again when the visitor had chosen one.
+     */
+    public function selectCountry(string $slug, ?string $date = null): void
     {
         if (! $this->findCountry($slug)) {
             $this->errorMessage = __('ui.calculator.unsupported_country');
@@ -144,6 +193,7 @@ class HeroCalculator extends Component
         $this->selectedCountrySlug = $slug;
         unset($this->country);
         $this->loadCountry();
+        $this->rateOn((string) $date);
 
         cookie()->queue('hero_calc_country', $slug, 60 * 24 * 90);
     }
@@ -192,6 +242,7 @@ class HeroCalculator extends Component
         }
     }
 
+    #[Renderless]
     public function clearHistory(): void
     {
         $this->history = [];
@@ -202,7 +253,7 @@ class HeroCalculator extends Component
     {
         $calculation = VatCalculation::make(
             AmountParser::parse($this->amount, app()->getLocale()) ?? 0,
-            $this->customRate ?? $this->selectedRate,
+            $this->customRate ?? $this->dated['rate'] ?? $this->selectedRate,
             VatMode::fromInput($this->mode),
         );
 

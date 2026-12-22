@@ -194,7 +194,8 @@ All API responses use JSON. No authentication required for read endpoints.
 | `GET` | `/api/v1/countries/{slug}/categories` | One EU country's rates by category of goods and services |
 | `GET` | `/api/v1/categories` | Categories of goods and services with the range of rates |
 | `GET` | `/api/v1/categories/{slug}` | One category compared across the EU |
-| `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`) |
+| `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`, `date` for the standard rate of a day) |
+| `GET` | `/api/v1/countries/{slug}/history` | Every recorded standard rate of a country with its dates |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 specification |
 | `GET` | `/api/countries` | All countries with VAT rates (cached) |
 | `GET` | `/api/countries/{slug}` | Single country details |

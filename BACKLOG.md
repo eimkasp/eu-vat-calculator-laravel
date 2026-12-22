@@ -15,6 +15,8 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 ### Medium
 - [x] **Compare every rate with the Commission's own list.** The site said its rates are checked against TEDB, but only a person did that. `vat:check-commission` now does it every Monday and files each difference as a rate report (6.3.0).
 - [x] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs. On since December 2026 (the home page answers with a 103).
+- [x] **The standard rate on a past or future day** in the calculator, the API and the MCP server (6.5.0).
+- [ ] **Reduced rates on a past day.** The dataset has standard rates only, and the Commission's list labels reduced rates differently from month to month, so each change needs its national source.
 - [ ] **Start hidden widgets later.** `x-ignore` the search dialog, the phone menu, the language menu and the footer theme menu, and start them on idle or first use; make `RecentCountries` and `VatRateChanges` plain Blade components (home goes from 4 Livewire snapshots to 2).
 - [x] **Which VAT applies to a sale.** Seller, customer and what is sold in, the country's VAT, who pays it and the invoice wording out: page, API and MCP (6.6.0).
 - [ ] **More cases in the cross-border tool.** Events, property, restaurants, passenger transport and vehicle hire as choices of their own; a reduced rate by category of goods; sellers with stock in more than one country.
@@ -46,7 +48,7 @@ Measurements and the full list of what 5.3.0 fixed are in `docs/benchmarks/cycle
 - [ ] **One brand name in titles.** Titles end in "| EU VAT Info", "| EU MwSt. Info", "| IVA na UE" and so on, while the WebSite entity and `og:site_name` say "EU VAT Info". Decide whether `ui.site_name` stays translated.
 - [ ] **Translate the embed widget builder** (`widget/embed.blade.php`, linked from the Tools menu in every language), or give it a `locale.` route and list it as English-only.
 - [x] **A social image per country calculator** (`CountryOgImage`) ("Germany VAT 19%"), rendered from the same template as `public/images/og-default.png`, regenerated when a rate changes.
-- [ ] **Rate history for France and Greece.** The synced dataset has none, so their history pages do not exist.
+- [x] **Rate history for France and Greece.** The dataset has both; the live database never received them. 6.5.0 loads the history once with a migration.
 - [ ] **Check the Roboto fallback on an Android phone.** Its 105% `size-adjust` was derived from Roboto's measured width against Arial, not measured on a device.
 
 - [x] **Recheck TBT on the home page.** Profiled in 5.4.0: the country list built with `x-for`, the per-row filters and a new number formatter per call. Fixed; home 497 → about 360 ms and the country calculator 448 → 310 ms (4× CPU, median of 7, side by side).

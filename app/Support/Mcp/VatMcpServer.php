@@ -16,7 +16,7 @@ final class VatMcpServer
 
     public const TITLE = 'EU VAT Info';
 
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.4.0';
 
     /** Newest first; the first entry is offered when a client asks for a version this server does not speak. */
     public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -75,7 +75,7 @@ final class VatMcpServer
             self::tool(
                 'get_country_vat_rate',
                 'Get a country\'s VAT rates',
-                'Current VAT rates, currency, VAT number format and last update time for one country.',
+                'Current VAT rates, currency, VAT number format and last update time for one country, with every recorded standard rate and its dates, newest first.',
                 ['country' => $country],
                 ['country'],
             ),
@@ -91,12 +91,13 @@ final class VatMcpServer
             self::tool(
                 'calculate_vat',
                 'Calculate VAT',
-                'Add VAT to a net amount or extract it from a gross amount at a country\'s standard, reduced, super-reduced or parking rate.',
+                'Add VAT to a net amount or extract it from a gross amount at a country\'s standard, reduced, super-reduced or parking rate, or at the standard rate of a past or future day.',
                 [
                     'amount' => ['type' => 'number', 'minimum' => 0, 'description' => 'Amount in the country\'s currency.'],
                     'country' => $country,
                     'mode' => ['type' => 'string', 'enum' => ['add', 'remove'], 'default' => 'add', 'description' => 'add: the amount is net and VAT is added. remove: the amount is gross and VAT is extracted.'],
                     'rate_type' => ['type' => 'string', 'enum' => ['standard', 'reduced', 'super_reduced', 'parking'], 'default' => 'standard', 'description' => 'Which rate to apply. reduced uses the lowest reduced rate.'],
+                    'date' => ['type' => 'string', 'format' => 'date', 'description' => 'Optional. Use the standard rate that applied on this day (YYYY-MM-DD), up to 12 months ahead. Works with rate_type standard only.'],
                 ],
                 ['amount', 'country'],
             ),

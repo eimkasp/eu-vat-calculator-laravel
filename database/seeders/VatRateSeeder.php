@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Country;
 use App\Models\VatRate;
+use App\Support\Vat\HistoryCorrections;
 use Illuminate\Database\Seeder;
 use League\Csv\Reader;
 
@@ -29,6 +30,8 @@ class VatRateSeeder extends Seeder
 
         $countries = Country::query()->pluck('id', 'iso_code')->mapWithKeys(fn ($id, $iso) => [strtoupper((string) $iso) => $id]);
 
+        $codes = $countries->flip();
+
         $reader = Reader::createFromPath($path);
         $reader->setHeaderOffset(0);
 
@@ -42,7 +45,7 @@ class VatRateSeeder extends Seeder
             $type = strtolower(trim((string) $record['rate_type']));
             $values = [
                 'rate' => round((float) $record['rate'] * 100, 2),
-                'effective_to' => $record['stop_date'] ?: null,
+                'effective_to' => $record['stop_date'] ?: HistoryCorrections::endOf($codes[$countryId], $type, $record['start_date']),
                 'source' => 'kdeldycke/vat-rates',
             ];
 
@@ -56,6 +59,8 @@ class VatRateSeeder extends Seeder
                 ? $existing->update($values)
                 : VatRate::create(['country_id' => $countryId, 'type' => $type, 'effective_from' => $record['start_date']] + $values);
         }
+
+        HistoryCorrections::apply();
     }
 
     /**

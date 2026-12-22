@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Vat\StandardRateHistory;
 use App\Traits\HasAnalytics;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -159,22 +160,15 @@ class Country extends Model implements Auditable, Sitemapable
      */
     public function standardRateSince(): ?array
     {
-        $periods = $this->vatRates()
-            ->where('type', 'standard')
-            ->whereDate('effective_from', '<=', today())
-            ->orderByDesc('effective_from')
-            ->limit(2)
-            ->get(['rate', 'effective_from', 'effective_to']);
+        $periods = StandardRateHistory::periods($this);
+        $current = StandardRateHistory::on($this, today());
+        $index = array_search($current, $periods);
 
-        $current = $periods->first();
-
-        if (! $current || ($current->effective_to && $current->effective_to->isPast()) || abs((float) $current->rate - (float) $this->standard_rate) > 0.001) {
+        if (! $current || $current['from'] === null) {
             return null;
         }
 
-        $previous = $periods->get(1);
-
-        return ['since' => $current->effective_from, 'previous' => $previous ? (float) $previous->rate : null];
+        return ['since' => $current['from'], 'previous' => $periods[$index - 1]['rate'] ?? null];
     }
 
     public function hasVatHistory(): bool
@@ -328,6 +322,17 @@ class Country extends Model implements Auditable, Sitemapable
         $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, $decimals);
 
         return (string) $formatter->format((float) $value);
+    }
+
+    /**
+     * A date in words, the way the current language writes it: 1 July 2020, 1. Juli 2020, 2020 m. liepos 1 d.
+     */
+    public static function formatDate(\DateTimeInterface $date): string
+    {
+        $locale = app()->getLocale();
+        $formatter = new \IntlDateFormatter($locale === 'en' ? 'en_GB' : $locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE, $date->getTimezone());
+
+        return (string) $formatter->format($date);
     }
 
     /**

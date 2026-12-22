@@ -122,12 +122,13 @@
                         country: { type: 'string', description: 'Country slug or ISO code' },
                         mode: { type: 'string', enum: ['add', 'remove'], description: 'add = net to gross, remove = gross to net. Default: add' },
                         rate_type: { type: 'string', enum: ['standard', 'reduced', 'super_reduced', 'parking'], description: 'VAT rate type. Default: standard' },
+                        date: { type: 'string', format: 'date', description: 'Use the standard rate that applied on this day (YYYY-MM-DD). Optional' },
                     },
                     required: ['amount', 'country'],
                     additionalProperties: false,
                 },
-                execute: ({ amount, country, mode, rate_type }) => {
-                    const params = new URLSearchParams({ amount, country, mode: mode === 'remove' ? 'remove' : 'add', rate_type: rate_type || 'standard' });
+                execute: ({ amount, country, mode, rate_type, date }) => {
+                    const params = new URLSearchParams({ amount, country, mode: mode === 'remove' ? 'remove' : 'add', rate_type: rate_type || 'standard', ...(date ? { date } : {}) });
                     return getJson('/api/v1/calculate?' + params);
                 },
             });

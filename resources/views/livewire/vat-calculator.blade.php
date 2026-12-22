@@ -92,7 +92,7 @@
                 <x-calculator.country-header :country="$country" />
 
                 <div id="calculator" role="region" class="mt-6 scroll-mt-24 sm:mt-8" aria-label="{{ __('ui.calculator.country_heading', ['country' => $country->display_name]) }}">
-                    <livewire:hero-calculator :key="'hero-calc-'.$country->id" :initial-country="$country->slug" :initial-amount="$prefill['amount']" :initial-rate="$prefill['rate']" :initial-mode="$prefill['mode']" surface="country-image" :lines="true" />
+                    <livewire:hero-calculator :key="'hero-calc-'.$country->id" :initial-country="$country->slug" :initial-amount="$prefill['amount']" :initial-rate="$prefill['rate']" :initial-mode="$prefill['mode']" :initial-date="$prefill['date']" surface="country-image" :lines="true" />
                 </div>
             </div>
         </section>
@@ -178,7 +178,7 @@
                     <h1 class="text-3xl font-semibold tracking-[-0.03em] text-ink sm:text-5xl sm:leading-[1.04]">{{ __('ui.calculator.european_heading') }}</h1>
                     <p class="mt-4 max-w-[54ch] text-base leading-7 text-ink-muted sm:text-lg">{{ __('ui.calculator.generic_subtitle') }}</p>
                 </div>
-                <livewire:hero-calculator :key="'hero-calc-default'" :initial-amount="$prefill['amount']" :initial-rate="$prefill['rate']" :initial-mode="$prefill['mode']" surface="field" :lines="true" />
+                <livewire:hero-calculator :key="'hero-calc-default'" :initial-amount="$prefill['amount']" :initial-rate="$prefill['rate']" :initial-mode="$prefill['mode']" :initial-date="$prefill['date']" surface="field" :lines="true" />
             </div>
         </section>
 

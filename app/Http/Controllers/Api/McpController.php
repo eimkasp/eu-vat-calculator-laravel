@@ -10,6 +10,7 @@ use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
 use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\GoodsCategories;
+use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
 use App\Support\Vat\VatNumberFormat;
@@ -128,7 +129,7 @@ class McpController extends Controller
             return $this->countryNotFound($arguments['country'] ?? null);
         }
 
-        return $this->toolResult($this->describeCountry($country));
+        return $this->toolResult($this->describeCountry($country) + ['standard_rate_history' => StandardRateHistory::toArray($country)]);
     }
 
     private function ratesByCategory(array $arguments): array
@@ -199,7 +200,27 @@ class McpController extends Controller
             return $this->countryNotFound($arguments['country'] ?? null);
         }
 
-        $rate = $country->rateForType($rateType);
+        $period = null;
+
+        if (isset($arguments['date'])) {
+            $date = StandardRateHistory::parseDate($arguments['date']);
+
+            if (! $date || $date->isAfter(StandardRateHistory::lastDate())) {
+                return $this->toolError('"date" must be a day such as 2020-10-01, at most 12 months ahead.');
+            }
+
+            if ($rateType !== 'standard') {
+                return $this->toolError("A date works with the standard rate only: earlier {$rateType} rates are not recorded.");
+            }
+
+            $period = StandardRateHistory::on($country, $date);
+
+            if (! $period) {
+                return $this->toolError("No standard rate is recorded for {$country->name} on {$date->toDateString()}.");
+            }
+        }
+
+        $rate = $period['rate'] ?? $country->rateForType($rateType);
 
         if ($rate === null) {
             return $this->toolError("{$country->name} has no {$rateType} VAT rate.");
@@ -217,7 +238,11 @@ class McpController extends Controller
             'net_amount' => $calculation->net,
             'vat_amount' => $calculation->vat,
             'gross_amount' => $calculation->gross,
-        ]);
+        ] + ($period ? [
+            'date' => $date->toDateString(),
+            'rate_from' => $period['from']?->toDateString(),
+            'rate_to' => $period['to']?->toDateString(),
+        ] : []));
     }
 
     private function treatment(array $arguments): array
