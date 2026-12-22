@@ -19,6 +19,7 @@
                 [__('ui.sitemap.home_all'), locale_path('/'), __('ui.sitemap.home_desc')],
                 [__('ui.sitemap.calculator'), locale_path('/vat-calculator'), __('ui.sitemap.calculator_desc')],
                 [__('ui.nav.vat_number_validator'), locale_path('/vat-number-validator'), __('ui.nav.validator_desc')],
+                [__('ui.goods.title'), locale_path('/vat-rates/categories'), __('ui.goods.nav_desc')],
                 [__('ui.sitemap.map'), locale_path('/vat-map'), __('ui.sitemap.map_desc')],
                 [__('ui.sitemap.history'), locale_path('/vat-changes'), __('ui.sitemap.history_desc')],
                 [__('ui.sitemap.top_calculations'), locale_path('/top-vat-calculations'), __('ui.sitemap.top_calculations_desc')],

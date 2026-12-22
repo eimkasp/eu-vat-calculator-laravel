@@ -3,6 +3,8 @@
 namespace App\Support;
 
 use App\Models\Country;
+use App\Services\Seo\VatCategorySeoService;
+use App\Support\Vat\GoodsCategories;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
@@ -32,6 +34,13 @@ final class SiteNavigation
                 'url' => locale_path('/vat-number-validator'),
                 'icon' => 'shield-check',
                 'active' => self::isActive('vies-validator*'),
+            ],
+            [
+                'label' => __('ui.goods.title'),
+                'description' => __('ui.goods.nav_desc'),
+                'url' => locale_path('/vat-rates/categories'),
+                'icon' => 'tag',
+                'active' => self::isActive('vat-rates.categories', 'vat-rates.category', 'vat-rates.country'),
             ],
             [
                 'label' => __('ui.nav.compare'),
@@ -140,7 +149,7 @@ final class SiteNavigation
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("site_palette_items_v7_{$locale}", 600, function () {
+        return Cache::remember("site_palette_items_v8_{$locale}", 600, function () {
             $countries = Country::calculatorAvailable()
                 ->orderByDesc('is_eu_member')
                 ->orderBy('name')
@@ -221,6 +230,19 @@ final class SiteNavigation
                     'url' => $page['url'],
                     'flag' => null,
                     'icon' => $page['icon'],
+                    'meta' => null,
+                ];
+            }
+
+            foreach (app(VatCategorySeoService::class)->eligibleCategories() as $category) {
+                $items[] = [
+                    'type' => 'page',
+                    'title' => __('ui.goods.category_title', ['category' => GoodsCategories::name($category['slug'])]),
+                    'subtitle' => __('ui.goods.nav_desc'),
+                    'keywords' => str_replace('-', ' ', $category['slug']),
+                    'url' => locale_path('/vat-rates/categories/'.$category['slug']),
+                    'flag' => null,
+                    'icon' => 'tag',
                     'meta' => null,
                 ];
             }

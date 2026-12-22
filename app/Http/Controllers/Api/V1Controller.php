@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
@@ -29,6 +30,9 @@ class V1Controller extends Controller
             'endpoints' => [
                 'countries' => $baseUrl.'/api/v1/countries',
                 'country' => $baseUrl.'/api/v1/countries/{slug}',
+                'country_categories' => $baseUrl.'/api/v1/countries/{slug}/categories',
+                'categories' => $baseUrl.'/api/v1/categories',
+                'category' => $baseUrl.'/api/v1/categories/{slug}',
                 'calculate' => $baseUrl.'/api/v1/calculate',
                 'validate' => $baseUrl.'/api/v1/validate',
             ],
@@ -62,6 +66,39 @@ class V1Controller extends Controller
         });
 
         return response()->json(['data' => $this->formatCountry($country)]);
+    }
+
+    /**
+     * GET /api/v1/categories — The categories of goods and services with listed rates.
+     */
+    public function categories(VatCategorySeoService $goods): JsonResponse
+    {
+        return response()->json(['data' => $goods->categoryIndex()]);
+    }
+
+    /**
+     * GET /api/v1/categories/{slug} — The rates each EU country lists for one category of goods and services.
+     */
+    public function category(string $slug, VatCategorySeoService $goods): JsonResponse
+    {
+        $data = $goods->categoryData($slug);
+
+        return $data === null
+            ? response()->json(['error' => 'Category not found.'], 404)
+            : response()->json(['data' => $data]);
+    }
+
+    /**
+     * GET /api/v1/countries/{slug}/categories — One EU country's rates by category of goods and services.
+     */
+    public function countryCategories(string $slug, VatCategorySeoService $goods): JsonResponse
+    {
+        $country = Country::where('slug', $slug)->orWhere('iso_code', strtoupper($slug))->first();
+        $data = $country ? $goods->countryData($country) : null;
+
+        return $data === null
+            ? response()->json(['error' => 'No rates by goods and services for this country.'], 404)
+            : response()->json(['data' => $data]);
     }
 
     /**
@@ -188,6 +225,53 @@ class V1Controller extends Controller
                         ],
                     ],
                 ],
+                '/countries/{slug}/categories' => [
+                    'get' => [
+                        'operationId' => 'getCountryCategories',
+                        'summary' => 'Get one EU country\'s VAT rates by category of goods and services',
+                        'tags' => ['Categories'],
+                        'parameters' => [
+                            ['name' => 'slug', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Country slug (germany) or ISO alpha-2 code (DE)'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'The categories with a rate of their own. Other goods and services usually have the standard rate.',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CountryCategoriesResponse']]],
+                            ],
+                            '404' => ['description' => 'Country not found, or outside the EU'],
+                        ],
+                    ],
+                ],
+                '/categories' => [
+                    'get' => [
+                        'operationId' => 'listCategories',
+                        'summary' => 'List the categories of goods and services with listed VAT rates',
+                        'tags' => ['Categories'],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'Categories with the range of rates across the EU',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CategoryListResponse']]],
+                            ],
+                        ],
+                    ],
+                ],
+                '/categories/{slug}' => [
+                    'get' => [
+                        'operationId' => 'getCategory',
+                        'summary' => 'Compare the VAT rates of one category of goods and services across the EU',
+                        'tags' => ['Categories'],
+                        'parameters' => [
+                            ['name' => 'slug', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Category slug from /categories, such as food or books'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'Each country\'s rates for the category',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CategoryResponse']]],
+                            ],
+                            '404' => ['description' => 'Category not found'],
+                        ],
+                    ],
+                ],
                 '/calculate' => [
                     'get' => [
                         'operationId' => 'calculateVat',
@@ -282,6 +366,99 @@ class V1Controller extends Controller
                         'type' => 'object',
                         'properties' => [
                             'data' => ['$ref' => '#/components/schemas/Country'],
+                        ],
+                    ],
+                    'CountryIdentity' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'country' => ['type' => 'string', 'example' => 'Germany'],
+                            'iso_code' => ['type' => 'string', 'example' => 'DE'],
+                            'slug' => ['type' => 'string', 'example' => 'germany'],
+                            'standard_rate' => ['type' => 'number', 'example' => 19],
+                        ],
+                    ],
+                    'CategoryRate' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'rate' => ['type' => 'number', 'example' => 7, 'description' => '0 means zero-rated or exempt; the notes say which where the country reports it'],
+                            'notes' => [
+                                'type' => 'array',
+                                'description' => 'What the rate covers, in the words of the Commission\'s Taxes in Europe Database or, where it names no goods, of the national tax authority',
+                                'items' => [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'heading' => ['type' => ['string', 'null'], 'description' => 'The heading of the VAT Directive when it is narrower than the category'],
+                                        'note' => ['type' => ['string', 'null']],
+                                        'source' => ['type' => 'string', 'format' => 'uri'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CategoryListResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'array',
+                                'items' => [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'slug' => ['type' => 'string', 'example' => 'food'],
+                                        'name' => ['type' => 'string', 'example' => 'Food'],
+                                        'countries' => ['type' => 'integer', 'description' => 'How many EU countries list a rate for it'],
+                                        'lowest_rate' => ['type' => 'number'],
+                                        'highest_rate' => ['type' => 'number'],
+                                        'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CategoryResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'slug' => ['type' => 'string', 'example' => 'food'],
+                                    'name' => ['type' => 'string', 'example' => 'Food'],
+                                    'countries' => [
+                                        'type' => 'array',
+                                        'description' => 'Lowest rate first',
+                                        'items' => ['allOf' => [
+                                            ['$ref' => '#/components/schemas/CountryIdentity'],
+                                            ['type' => 'object', 'properties' => ['rates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CategoryRate']]]],
+                                        ]],
+                                    ],
+                                    'not_listed' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CountryIdentity'], 'description' => 'Countries without a listed rate for the category. The standard rate usually applies, unless the goods are exempt or listed under another category.'],
+                                    'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CountryCategoriesResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => ['allOf' => [
+                                ['$ref' => '#/components/schemas/CountryIdentity'],
+                                [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'categories' => [
+                                            'type' => 'array',
+                                            'items' => [
+                                                'type' => 'object',
+                                                'properties' => [
+                                                    'slug' => ['type' => 'string', 'example' => 'food'],
+                                                    'name' => ['type' => 'string', 'example' => 'Food'],
+                                                    'rates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CategoryRate']],
+                                                ],
+                                            ],
+                                        ],
+                                        'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                    ],
+                                ],
+                            ]],
                         ],
                     ],
                     'CalculationResponse' => [

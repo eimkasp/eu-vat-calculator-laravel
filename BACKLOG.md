@@ -16,7 +16,8 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 - [x] **Compare every rate with the Commission's own list.** The site said its rates are checked against TEDB, but only a person did that. `vat:check-commission` now does it every Monday and files each difference as a rate report (6.3.0).
 - [x] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs. On since December 2026 (the home page answers with a 103).
 - [ ] **Start hidden widgets later.** `x-ignore` the search dialog, the phone menu, the language menu and the footer theme menu, and start them on idle or first use; make `RecentCountries` and `VatRateChanges` plain Blade components (home goes from 4 Livewire snapshots to 2).
-- [ ] **A /vat-rates hub and rate categories.** One indexable page per rate type, with the TEDB categories (food, books, medicines, hotels…) per country, and the distance-selling threshold. The largest content gap the SEO review found.
+- [x] **A /vat-rates hub and rate categories.** The TEDB categories (food, books, medicines, hotels…) compared across the EU and listed per country (6.4.0).
+- [ ] **A page per rate type and the distance-selling threshold.** What is left of the content gap the SEO review found once the categories have their pages.
 - [ ] **Comparison pages that compare.** Each approved comparison is a table; add two or three sentences worked out from the data (rate gap, VAT on €100, last change) so the pages are not near-duplicates.
 - [ ] **Validator pages per country** say little that differs; add the country's format notes, where to find a VAT number on an invoice and the local name of the number.
 - [ ] **Map on phones.** The visual review found the map hard to use on a phone: small countries are hard to tap and the selected country's details sit away from the map. Show the selection next to the tap and lead with the ranked list on narrow screens.

@@ -40,6 +40,11 @@ Schedule::command('vat:check-commission')->weeklyOn(1, '05:15')
     ->onOneServer()
     ->appendOutputTo(storage_path('logs/commission-check.log'));
 
+Schedule::command('vat:import-goods-rates')->weeklyOn(1, '05:20')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->appendOutputTo(storage_path('logs/goods-rates.log'));
+
 Schedule::command('vat-changes:notify-subscribers')->dailyAt('05:00')
     ->withoutOverlapping()
     ->onOneServer()

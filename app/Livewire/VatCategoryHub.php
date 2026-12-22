@@ -3,28 +3,33 @@
 namespace App\Livewire;
 
 use App\Services\Seo\VatCategorySeoService;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 
 class VatCategoryHub extends Component
 {
+    #[Locked]
     public string $category;
 
-    public function mount(string $category, VatCategorySeoService $categories): void
+    public function mount(string $category): void
     {
-        abort_unless($categories->categoryIsEligible($category), 404);
-
         $this->category = $category;
     }
 
-    public function render(VatCategorySeoService $categories)
+    public function render(VatCategorySeoService $goods)
     {
-        $summary = $categories->eligibleCategories()->firstWhere('slug', $this->category);
+        $categories = $goods->eligibleCategories();
+        $summary = $categories->firstWhere('slug', $this->category);
 
         abort_unless($summary, 404);
 
+        $listed = $goods->forCategory($this->category);
+
         return view('livewire.vat-category-hub', [
             'summary' => $summary,
-            'rules' => $categories->rulesForCategory($this->category),
+            'listed' => $listed,
+            'notListed' => $goods->countries()->whereNotIn('id', $listed->pluck('country.id'))->values(),
+            'categories' => $categories,
         ]);
     }
 }
