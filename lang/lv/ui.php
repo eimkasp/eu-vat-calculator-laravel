@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Visas 27 ES valstis',
     'no_signup_required' => 'Nav nepieciešama reģistrācija',
     'updated' => 'Likmes atjauninātas :date',
+    'checked' => 'Likmes pārbaudītas :date',
     'source_ec' => 'Avots: Eiropas Komisija',
     'source_dataset' => 'Avots: atvērtā datu kopa vat-rates',
   ),

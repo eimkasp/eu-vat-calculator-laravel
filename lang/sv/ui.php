@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Alla 27 EU-länder',
     'no_signup_required' => 'Ingen registrering krävs',
     'updated' => 'Satser uppdaterade :date',
+    'checked' => 'Satser kontrollerade :date',
     'source_ec' => 'Källa: Europeiska kommissionen',
     'source_dataset' => 'Källa: den öppna datamängden vat-rates',
   ),

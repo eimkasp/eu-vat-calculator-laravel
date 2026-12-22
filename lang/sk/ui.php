@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Všetkých 27 krajín EÚ',
     'no_signup_required' => 'Bez registrácie',
     'updated' => 'Sadzby aktualizované :date',
+    'checked' => 'Sadzby overené :date',
     'source_ec' => 'Zdroj: Európska komisia',
     'source_dataset' => 'Zdroj: otvorený súbor údajov vat-rates',
   ),

@@ -15,10 +15,17 @@ use Filament\Tables\Table;
 use UnitEnum;
 
 /**
- * Rates that visitors flagged as wrong. Check the source, correct the country if the report holds, then close it.
+ * Rates that visitors or the weekly check against the Commission's database flagged. Check the source, correct the
+ * country if the report holds, then close it. The weekly check closes its own reports once the rates agree again, and
+ * does not file a difference again after someone dismissed it.
  */
 class RateReportResource extends Resource
 {
+    private const ORIGINS = [
+        RateReport::ORIGIN_VISITOR => 'Visitor',
+        RateReport::ORIGIN_COMMISSION => 'Commission check',
+    ];
+
     protected static ?string $model = RateReport::class;
 
     protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-flag';
@@ -48,6 +55,11 @@ class RateReportResource extends Resource
                 TextColumn::make('country.name')
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('origin')
+                    ->label('From')
+                    ->badge()
+                    ->color(fn (string $state): string => $state === RateReport::ORIGIN_COMMISSION ? 'info' : 'gray')
+                    ->formatStateUsing(fn (string $state): string => self::ORIGINS[$state] ?? $state),
                 TextColumn::make('rate_type')
                     ->badge(),
                 TextColumn::make('shown_rate')
@@ -56,7 +68,12 @@ class RateReportResource extends Resource
                     ->placeholder('—'),
                 TextColumn::make('reported_rate')
                     ->label('Reported rate')
-                    ->suffix('%'),
+                    ->suffix('%')
+                    ->placeholder('Not listed'),
+                TextColumn::make('listed_on')
+                    ->label('List of')
+                    ->date()
+                    ->placeholder('—'),
                 TextColumn::make('source_url')
                     ->label('Source')
                     ->limit(40)
@@ -73,6 +90,9 @@ class RateReportResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
+                SelectFilter::make('origin')
+                    ->label('From')
+                    ->options(self::ORIGINS),
                 SelectFilter::make('status')
                     ->options([
                         RateReport::STATUS_NEW => 'New',

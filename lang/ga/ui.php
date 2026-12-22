@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Gach ceann de 27 tír an AE',
     'no_signup_required' => 'Gan clárú riachtanach',
     'updated' => 'Rátaí nuashonraithe :date',
+    'checked' => 'Rátaí seiceáilte :date',
     'source_ec' => 'Foinse: an Coimisiún Eorpach',
     'source_dataset' => 'Foinse: tacar sonraí oscailte vat-rates',
   ),

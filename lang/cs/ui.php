@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Všech 27 zemí EU',
     'no_signup_required' => 'Bez registrace',
     'updated' => 'Sazby aktualizovány :date',
+    'checked' => 'Sazby zkontrolovány :date',
     'source_ec' => 'Zdroj: Evropská komise',
     'source_dataset' => 'Zdroj: otevřená datová sada vat-rates',
   ),

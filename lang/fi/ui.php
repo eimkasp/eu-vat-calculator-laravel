@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Kaikki 27 EU-maata',
     'no_signup_required' => 'Ei rekisteröitymistä',
     'updated' => 'Kannat päivitetty :date',
+    'checked' => 'Kannat tarkistettu :date',
     'source_ec' => 'Lähde: Euroopan komissio',
     'source_dataset' => 'Lähde: avoin vat-rates-aineisto',
   ),

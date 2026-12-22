@@ -31,4 +31,11 @@ return [
         ],
     ],
 
+    // The European Commission's Taxes in Europe Database: a public SOAP service, no key needed.
+    'tedb' => [
+        'endpoint' => env('TEDB_ENDPOINT', 'https://ec.europa.eu/taxation_customs/tedb/ws/'),
+        'timeout' => 60,
+        'page' => 'https://ec.europa.eu/taxation_customs/tedb/#/vat-search',
+    ],
+
 ];

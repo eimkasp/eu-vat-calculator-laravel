@@ -139,7 +139,7 @@
                     </div>
                 </div>
             </div>
-            <x-rate-freshness :updated="$countryModel->updated_at" :eu="$countryModel->is_eu_member" class="mt-4 max-w-4xl" />
+            <x-rate-freshness :updated="$countryModel->updated_at" :checked="\App\Models\Country::ratesCheckedAt([$countryModel])" :eu="$countryModel->is_eu_member" class="mt-4 max-w-4xl" />
         </div>
     </section>
 

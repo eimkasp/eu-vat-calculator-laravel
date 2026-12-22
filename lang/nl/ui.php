@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Alle 27 EU-landen',
     'no_signup_required' => 'Geen aanmelding vereist',
     'updated' => 'Tarieven bijgewerkt op :date',
+    'checked' => 'Tarieven gecontroleerd op :date',
     'source_ec' => 'Bron: Europese Commissie',
     'source_dataset' => 'Bron: open dataset vat-rates',
   ),

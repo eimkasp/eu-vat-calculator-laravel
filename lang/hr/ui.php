@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Svih 27 država EU-a',
     'no_signup_required' => 'Bez registracije',
     'updated' => 'Stope ažurirane :date',
+    'checked' => 'Stope provjerene :date',
     'source_ec' => 'Izvor: Europska komisija',
     'source_dataset' => 'Izvor: otvoreni skup podataka vat-rates',
   ),

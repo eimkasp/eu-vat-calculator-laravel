@@ -22,7 +22,7 @@
         <div>
             <h2 id="country-reference-title" class="text-xl font-semibold text-ink">{{ __('ui.calculator.rates_and_formulas', ['country' => $country->display_name]) }}</h2>
         </div>
-        <x-rate-freshness :updated="$country->updated_at" :eu="$country->is_eu_member" />
+        <x-rate-freshness :updated="$country->updated_at" :checked="\App\Models\Country::ratesCheckedAt([$country])" :eu="$country->is_eu_member" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">

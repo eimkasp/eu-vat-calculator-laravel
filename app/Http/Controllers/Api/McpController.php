@@ -106,7 +106,7 @@ class McpController extends Controller
 
     private function allRates(): array
     {
-        $countries = Cache::remember('mcp_all_vat_rates_v2', 600, fn () => Country::query()
+        $countries = Cache::remember('mcp_all_vat_rates_v3', 600, fn () => Country::query()
             ->orderBy('name')
             ->get()
             ->map(fn (Country $country) => $this->describeCountry($country))
@@ -284,6 +284,7 @@ class McpController extends Controller
             'rates' => $country->apiRates(),
             'vat_number' => VatNumberFormat::forCountry($country),
             'last_updated' => $country->updated_at?->toIso8601String(),
+            'last_checked' => Country::ratesCheckedAt([$country])?->toIso8601String(),
         ];
     }
 

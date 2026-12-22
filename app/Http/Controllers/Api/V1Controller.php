@@ -268,7 +268,8 @@ class V1Controller extends Controller
                                     'pattern' => ['type' => 'string', 'example' => '^DE\\d{9}$', 'description' => 'Regular expression for a number written without spaces or punctuation'],
                                 ],
                             ],
-                            'last_updated' => ['type' => 'string', 'format' => 'date-time'],
+                            'last_updated' => ['type' => 'string', 'format' => 'date-time', 'description' => 'When the country\'s entry last changed'],
+                            'last_checked' => ['type' => ['string', 'null'], 'format' => 'date-time', 'description' => 'When the rates last matched the figures in the European Commission\'s Taxes in Europe Database, compared every week; null outside the EU and until the first check after a change'],
                         ],
                     ],
                     'CountryListResponse' => [
@@ -337,6 +338,7 @@ class V1Controller extends Controller
             'rates' => $c->apiRates(),
             'vat_number' => VatNumberFormat::forCountry($c),
             'last_updated' => $c->updated_at?->toIso8601String(),
+            'last_checked' => Country::ratesCheckedAt([$c])?->toIso8601String(),
         ];
     }
 }

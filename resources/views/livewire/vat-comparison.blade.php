@@ -52,7 +52,7 @@
     <x-page-header :title="$title" :description="__('ui.compare.intro')" :breadcrumbs="[__('ui.nav.compare') => locale_path('/compare'), $title => '']" />
 
     <div class="app-container space-y-8 py-8 sm:py-10">
-        <x-rate-freshness :updated="$countries->pluck('updated_at')->filter()->max()" :eu="$hasEu" class="mb-4">
+        <x-rate-freshness :updated="$countries->pluck('updated_at')->filter()->max()" :checked="\App\Models\Country::ratesCheckedAt($countries)" :eu="$hasEu" class="mb-4">
             {{-- A mix of EU and other European countries draws on both sources. --}}
             @if($hasEu && $hasOther)
                 <a href="{{ config('calculator.dataset_source_url') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 underline decoration-line-strong decoration-1 underline-offset-[3px] transition-colors hover:text-action hover:decoration-action">

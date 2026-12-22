@@ -265,6 +265,7 @@ return array (
     'all_27_countries' => 'Всички 27 държави от ЕС',
     'no_signup_required' => 'Без регистрация',
     'updated' => 'Ставките са обновени на :date',
+    'checked' => 'Ставките са проверени на :date',
     'source_ec' => 'Източник: Европейската комисия',
     'source_dataset' => 'Източник: отворен набор от данни vat-rates',
   ),
