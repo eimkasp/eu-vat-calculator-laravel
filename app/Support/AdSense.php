@@ -22,7 +22,8 @@ class AdSense
 
     /**
      * Route names (without `locale.` prefix) where AdSense ads must not load
-     * (legal/trust pages, internal/developer tools, navigation hubs, thin/utility views).
+     * (legal/trust pages, internal/developer tools, navigation hubs, thin/utility views, and the OSS return, where
+     * visitors open their sales and no outside script should run beside them).
      *
      * @var list<string>
      */
@@ -34,6 +35,7 @@ class AdSense
         'donate',
         'entity-map',
         'html-sitemap',
+        'oss-vat-return',
         'privacy',
         'shared-calculation',
         'styleguide',

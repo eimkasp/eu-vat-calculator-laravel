@@ -398,7 +398,7 @@ class V1Controller extends Controller
                                 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CalculationResponse']]],
                             ],
                             '404' => ['description' => 'Country not found'],
-                            '422' => ['description' => 'Rate type unavailable for country, or no rate recorded for the date'],
+                            '422' => ['description' => 'A parameter is missing or not allowed, the country has no rate of that type, or no rate is recorded for the date'],
                         ],
                     ],
                 ],

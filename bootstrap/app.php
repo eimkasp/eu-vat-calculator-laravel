@@ -9,10 +9,13 @@ use App\Http\Middleware\PublicDiscoveryCacheHeaders;
 use App\Http\Middleware\RedirectLegacySeoHost;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetLocale;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -42,5 +45,14 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(EmbedCookieFix::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // Without this, a caller that does not ask for JSON gets a redirect to the home page or an HTML error page.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson());
+
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            $missing = $exception->getPrevious();
+
+            return $missing instanceof ModelNotFoundException && $request->is('api/*')
+                ? response()->json(['message' => class_basename($missing->getModel()).' not found.'], 404)
+                : null;
+        });
     })->create();
