@@ -311,7 +311,7 @@
         </div>
 
         @unless($compact || $embedded)
-            <x-rate-freshness :updated="$country->updated_at" :eu="$country->is_eu_member" :class="\Illuminate\Support\Arr::toCssClasses(['mt-4', 'mx-auto max-w-5xl justify-center' => ! $wide])">
+            <x-rate-freshness :updated="$country->updated_at" :checked="\App\Models\Country::ratesCheckedAt([$country])" :eu="$country->is_eu_member" :class="\Illuminate\Support\Arr::toCssClasses(['mt-4', 'mx-auto max-w-5xl justify-center' => ! $wide])">
                 <span class="inline-flex items-center gap-1.5">
                     <x-ui.icon name="zap" class="size-3.5 shrink-0" />
                     {{ __('ui.calculator.instant_results') }}

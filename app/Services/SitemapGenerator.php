@@ -118,6 +118,7 @@ class SitemapGenerator
             ['path' => '/', 'lastmod' => $lastmod],
             ['path' => '/vat-calculator', 'lastmod' => $lastmod],
             ['path' => '/vat-number-validator', 'lastmod' => $lastmod],
+            ['path' => '/cross-border-vat', 'lastmod' => $lastmod],
             ['path' => '/oss-vat-return', 'lastmod' => $lastmod],
             ['path' => '/vat-validation-api', 'lastmod' => $lastmod, 'locales' => $this->englishOnly()],
             ['path' => '/vat-map', 'lastmod' => $lastmod],
@@ -278,39 +279,21 @@ class SitemapGenerator
 
     protected function categoryRecords(): Collection
     {
-        $records = collect();
         $categories = $this->vatCategories->eligibleCategories();
 
-        if ($categories->isNotEmpty()) {
-            $lastModified = CarbonImmutable::parse($categories->max('last_verified_at'))->toAtomString();
-            $records->push([
-                'path' => '/vat-rates/categories',
-                'lastmod' => $lastModified,
-                'locales' => $this->englishOnly(),
-            ]);
-
-            foreach ($categories as $category) {
-                $records->push([
-                    'path' => '/vat-rates/categories/'.$category['slug'],
-                    'lastmod' => CarbonImmutable::parse($category['last_verified_at'])->toAtomString(),
-                    'locales' => $this->englishOnly(),
-                ]);
-            }
+        if ($categories->isEmpty()) {
+            return collect();
         }
 
-        foreach ($this->vatCategories->currentRules() as $rule) {
-            $lastModified = $rule->verified_at->greaterThan($rule->updated_at)
-                ? $rule->verified_at
-                : $rule->updated_at;
-
-            $records->push([
-                'path' => '/vat-rates/'.$rule->country->slug.'/categories/'.$rule->category_slug,
-                'lastmod' => $lastModified->toAtomString(),
-                'locales' => $this->englishOnly(),
-            ]);
-        }
-
-        return $records;
+        return collect([['path' => '/vat-rates/categories', 'lastmod' => $categories->max('updated_at')->toAtomString()]])
+            ->concat($categories->map(fn (array $category) => [
+                'path' => '/vat-rates/categories/'.$category['slug'],
+                'lastmod' => $category['updated_at']->toAtomString(),
+            ]))
+            ->concat($this->vatCategories->countries()->map(fn (Country $country) => [
+                'path' => '/vat-rates/'.$country->slug,
+                'lastmod' => $this->vatCategories->dates($country)['updated_at']->toAtomString(),
+            ]));
     }
 
     /**

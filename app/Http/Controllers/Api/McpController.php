@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Country;
 use App\Models\VatRateChange;
+use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
+use App\Support\Vat\CrossBorderVat;
+use App\Support\Vat\GoodsCategories;
 use App\Support\Vat\OssReturn;
 use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
@@ -99,7 +102,9 @@ class McpController extends Controller
         return $this->result($id, match ($name) {
             'get_all_vat_rates' => $this->allRates(),
             'get_country_vat_rate' => $this->countryRates($arguments),
+            'get_vat_rates_by_category' => $this->ratesByCategory($arguments),
             'calculate_vat' => $this->calculate($arguments),
+            'get_vat_treatment' => $this->treatment($arguments),
             'prepare_oss_return' => is_string($answer = OssReturn::answer($arguments)) ? $this->toolError($answer) : $this->toolResult($answer),
             'compare_vat_rates' => $this->compare($arguments),
             'get_vat_rate_changes' => $this->rateChanges($arguments),
@@ -109,7 +114,7 @@ class McpController extends Controller
 
     private function allRates(): array
     {
-        $countries = Cache::remember('mcp_all_vat_rates_v2', 600, fn () => Country::query()
+        $countries = Cache::remember('mcp_all_vat_rates_v3', 600, fn () => Country::query()
             ->orderBy('name')
             ->get()
             ->map(fn (Country $country) => $this->describeCountry($country))
@@ -127,6 +132,54 @@ class McpController extends Controller
         }
 
         return $this->toolResult($this->describeCountry($country) + ['standard_rate_history' => StandardRateHistory::toArray($country)]);
+    }
+
+    private function ratesByCategory(array $arguments): array
+    {
+        $goods = app(VatCategorySeoService::class);
+        $category = $arguments['category'] ?? null;
+        $country = null;
+
+        if (filled($category) && ! in_array($category, GoodsCategories::all(), true)) {
+            return $this->toolError('"category" must be one of: '.implode(', ', GoodsCategories::all()).'.');
+        }
+
+        if (filled($arguments['country'] ?? null)) {
+            $country = $this->findCountry($arguments['country']);
+
+            if (! $country) {
+                return $this->countryNotFound($arguments['country']);
+            }
+
+            // The full notes run to pages for a whole country, so they come with one category at a time.
+            $data = $goods->countryData($country, fullNotes: filled($category));
+
+            if ($data === null) {
+                return $this->toolError("Rates by goods and services cover the EU member states, not {$country->name}.");
+            }
+
+            if (filled($category)) {
+                $data['categories'] = array_values(array_filter($data['categories'], fn (array $listed) => $listed['slug'] === $category));
+
+                if ($data['categories'] === []) {
+                    $data['comment'] = $category === GoodsCategories::ENERGY
+                        ? "The Commission's database has no entry for energy in {$country->name}, although a reduced rate may apply. Check with the national tax authority."
+                        : "The Commission's database lists no reduced or zero rate for this category in {$country->name}. The standard rate applies unless the goods or services are exempt from VAT, as most medical care, education and social services are, or listed under another category.";
+                }
+            }
+
+            return $this->toolResult($data);
+        }
+
+        if (filled($category)) {
+            $data = $goods->categoryData($category, fullNotes: false);
+
+            return $data === null
+                ? $this->toolError('This category cannot be compared between countries. Give a country as well.')
+                : $this->toolResult($data);
+        }
+
+        return $this->toolResult(['categories' => $goods->categoryIndex()]);
     }
 
     private function calculate(array $arguments): array
@@ -192,6 +245,36 @@ class McpController extends Controller
             'rate_from' => $period['from']?->toDateString(),
             'rate_to' => $period['to']?->toDateString(),
         ] : []));
+    }
+
+    private function treatment(array $arguments): array
+    {
+        $supply = $arguments['supply'] ?? null;
+        $customer = $arguments['customer'] ?? null;
+        $over = $arguments['over_threshold'] ?? false;
+        $amount = $arguments['amount'] ?? null;
+
+        if (! in_array($customer, ['consumer', 'business'], true) || ! in_array($supply, CrossBorderVat::SUPPLIES, true)) {
+            return $this->toolError('"customer" must be consumer or business, and "supply" goods, digital or services.');
+        }
+
+        if (! is_bool($over) || ($amount !== null && (! is_numeric($amount) || (float) $amount < 0))) {
+            return $this->toolError('"over_threshold" must be true or false, and "amount" a number of zero or more.');
+        }
+
+        $sides = [];
+
+        foreach (['from', 'to'] as $side) {
+            $query = $arguments[$side] ?? null;
+            $sides[] = $country = is_string($query) ? CrossBorderVat::findCountry($query) : false;
+
+            if ($country === false) {
+                return $this->toolError('"'.$side.'" must be a country this server knows, or non-eu for any country outside the EU.');
+            }
+        }
+
+        return $this->toolResult(CrossBorderVat::decide(...$sides, business: $customer === 'business', supply: $supply, overThreshold: $over)
+            ->toArray($amount === null ? null : (float) $amount));
     }
 
     private function compare(array $arguments): array
@@ -311,6 +394,7 @@ class McpController extends Controller
             'rates' => $country->apiRates(),
             'vat_number' => VatNumberFormat::forCountry($country),
             'last_updated' => $country->updated_at?->toIso8601String(),
+            'last_checked' => Country::ratesCheckedAt([$country])?->toIso8601String(),
         ];
     }
 

@@ -190,6 +190,10 @@ All API responses use JSON. No authentication required for read endpoints.
 |---|---|---|
 | `GET` | `/api/v1/countries` | All countries with every rate type, including multiple reduced rates |
 | `GET` | `/api/v1/countries/{slug}` | Single country by slug or ISO code |
+| `GET` | `/api/v1/cross-border` | Which country's VAT applies to a sale, who pays it and what the invoice needs |
+| `GET` | `/api/v1/countries/{slug}/categories` | One EU country's rates by category of goods and services |
+| `GET` | `/api/v1/categories` | Categories of goods and services with the range of rates |
+| `GET` | `/api/v1/categories/{slug}` | One category compared across the EU |
 | `POST` | `/api/v1/oss-return` | Taxable amount and VAT per country and rate for a quarter's OSS return, from a list of sales |
 | `GET` | `/api/v1/calculate` | Calculate VAT (`amount`, `country`, `rate_type`, `mode=add\|remove`, `date` for the standard rate of a day) |
 | `GET` | `/api/v1/countries/{slug}/history` | Every recorded standard rate of a country with its dates |
@@ -259,9 +263,14 @@ php artisan vat:refresh
 php artisan vat:refresh --skip-download
 php artisan vat:refresh --queue
 
-# Verify VAT rate accuracy against known values
+# Verify standard rates against the synced rate history
 php artisan vat:verify
 php artisan vat:verify --fix
+
+# Compare every member state's rates with the Commission's database (files rate reports, never changes a rate)
+php artisan vat:check-commission --dry-run
+php artisan vat:check-commission
+php artisan vat:import-goods-rates
 ```
 
 ### Scheduled Jobs
@@ -271,6 +280,8 @@ Data is kept fresh automatically via Laravel's scheduler (configured in `routes/
 | Schedule | Job | Description |
 |----------|-----|-------------|
 | Weekly (Mon 03:00) | `UpdateVatRates` | Download latest VAT rates from GitHub |
+| Weekly (Mon 05:15) | `vat:check-commission` | Compare the 27 member states' rates with the Commission's TEDB, today and 60 days ahead; differences go to `/admin/rate-reports` |
+| Weekly (Mon 05:20) | `vat:import-goods-rates` | Import the rate of each category of goods and services from TEDB |
 | Daily (04:00) | `VerifyVatRatesIntegrity` | Check data consistency |
 | Daily (04:30) | `GenerateVatRateChanges` | Record any rate changes |
 

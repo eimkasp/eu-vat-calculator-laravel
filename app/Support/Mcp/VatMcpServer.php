@@ -2,6 +2,8 @@
 
 namespace App\Support\Mcp;
 
+use App\Support\Vat\CrossBorderVat;
+use App\Support\Vat\GoodsCategories;
 use App\Support\Vat\OssReturn;
 use stdClass;
 
@@ -15,7 +17,7 @@ final class VatMcpServer
 
     public const TITLE = 'EU VAT Info';
 
-    public const VERSION = '1.3.0';
+    public const VERSION = '1.5.0';
 
     /** Newest first; the first entry is offered when a client asks for a version this server does not speak. */
     public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -48,8 +50,8 @@ final class VatMcpServer
 
     public static function instructions(): string
     {
-        return 'Use these tools for current EU VAT rates, VAT calculations, recorded and upcoming rate changes, and VIES VAT number checks. '
-            .'Rates come from European Commission data and are updated every week; each result carries its last update time. '
+        return 'Use these tools for current EU VAT rates, the rate of particular goods and services, VAT calculations, recorded and upcoming rate changes, and VIES VAT number checks. '
+            .'Rates come from European Commission data and are updated every week; each result carries its last update time, and for EU countries the last time its figures matched the Commission\'s database (last_checked). '
             .'Countries can be given as an English name, an ISO code (Greece accepts EL, the United Kingdom UK) or a slug such as czech-republic. '
             .'Amounts are in the country\'s own currency. VAT treatment depends on the goods or services and the customer, so present results as reference data rather than tax advice.';
     }
@@ -79,6 +81,15 @@ final class VatMcpServer
                 ['country'],
             ),
             self::tool(
+                'get_vat_rates_by_category',
+                'Get VAT rates by goods and services',
+                'Which VAT rate EU countries apply to a category of goods or services, such as food, books, hotels or medicines. Give a category to compare the countries, a country to list its categories, or both for the full notes of the source. Without either it lists the categories. A rate often covers only some goods of a category, as "covers" or "notes" says, so read it before you call the rate the country\'s rate for the category. A rate of 0 means zero-rated or exempt. A country under "not_listed" applies its standard rate, unless the goods are exempt there.',
+                [
+                    'category' => ['type' => 'string', 'enum' => GoodsCategories::all(), 'description' => 'Optional. The category of goods or services.'],
+                    'country' => array_merge($country, ['description' => 'Optional. One EU country, given as a name, ISO code or slug.']),
+                ],
+            ),
+            self::tool(
                 'calculate_vat',
                 'Calculate VAT',
                 'Add VAT to a net amount or extract it from a gross amount at a country\'s standard, reduced, super-reduced or parking rate, or at the standard rate of a past or future day.',
@@ -90,6 +101,20 @@ final class VatMcpServer
                     'date' => ['type' => 'string', 'format' => 'date', 'description' => 'Optional. Use the standard rate that applied on this day (YYYY-MM-DD), up to 12 months ahead. Works with rate_type standard only.'],
                 ],
                 ['amount', 'country'],
+            ),
+            self::tool(
+                'get_vat_treatment',
+                'Find which VAT applies to a sale',
+                'Which country\'s VAT applies to a sale, its standard rate, whether the seller or the customer pays it, and what the invoice must mention, under the general rules of the EU VAT Directive for goods that leave from the seller\'s country. Always tell the user what "exceptions" and "limits" say. The rate is the standard one: check get_vat_rates_by_category when the goods or service may have a reduced rate.',
+                [
+                    'from' => array_merge($country, ['description' => 'The seller\'s country as a name, ISO code or slug, or non-eu for any country outside the EU.']),
+                    'to' => array_merge($country, ['description' => 'The customer\'s country, written the same way.']),
+                    'customer' => ['type' => 'string', 'enum' => ['consumer', 'business'], 'description' => 'business: a company that buys for its business. In another EU country it should have a valid VAT number.'],
+                    'supply' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES, 'description' => 'digital: telecom, broadcasting and electronic services such as software, apps, streaming and downloads. services: every other service.'],
+                    'over_threshold' => ['type' => 'boolean', 'default' => false, 'description' => 'Whether the seller sells goods and digital services worth more than EUR 10,000 a year to consumers in other EU countries, this year or last year. It matters only when "over_threshold" in the answer is not null: ask the user then.'],
+                    'amount' => ['type' => 'number', 'minimum' => 0, 'description' => 'Optional. The net amount, to calculate the VAT the seller charges.'],
+                ],
+                ['from', 'to', 'customer', 'supply'],
             ),
             self::tool(
                 'compare_vat_rates',

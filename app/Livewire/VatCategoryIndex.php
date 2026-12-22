@@ -7,15 +7,15 @@ use Livewire\Component;
 
 class VatCategoryIndex extends Component
 {
-    public function mount(VatCategorySeoService $categories): void
+    public function render(VatCategorySeoService $goods)
     {
-        abort_if($categories->eligibleCategories()->isEmpty(), 404);
-    }
+        $categories = $goods->eligibleCategories();
 
-    public function render(VatCategorySeoService $categories)
-    {
+        abort_if($categories->isEmpty(), 404);
+
         return view('livewire.vat-category-index', [
-            'categories' => $categories->eligibleCategories(),
+            'categories' => $categories,
+            'countries' => $goods->countries(),
         ]);
     }
 }

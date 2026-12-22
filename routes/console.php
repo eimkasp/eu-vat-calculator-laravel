@@ -16,6 +16,7 @@ Artisan::command('inspire', function () {
 | VAT Data Refresh Schedule
 |--------------------------------------------------------------------------
 | Weekly: Download latest VAT rates from kdeldycke/vat-rates GitHub repo
+| Weekly: Compare every member state's rates with the Commission's database
 | Daily:  Verify integrity between vat_rates and countries tables
 | Daily:  Generate change records for the VAT history/changelog
 */
@@ -32,6 +33,17 @@ Schedule::job(new VerifyVatRatesIntegrity)->dailyAt('04:00')
 Schedule::job(new GenerateVatRateChanges)->dailyAt('04:30')
     ->withoutOverlapping()
     ->onOneServer();
+
+// After the weekly sync and the daily integrity check, so it compares the rates visitors will see.
+Schedule::command('vat:check-commission')->weeklyOn(1, '05:15')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->appendOutputTo(storage_path('logs/commission-check.log'));
+
+Schedule::command('vat:import-goods-rates')->weeklyOn(1, '05:20')
+    ->withoutOverlapping()
+    ->onOneServer()
+    ->appendOutputTo(storage_path('logs/goods-rates.log'));
 
 Schedule::command('vat-changes:notify-subscribers')->dailyAt('05:00')
     ->withoutOverlapping()

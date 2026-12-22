@@ -68,6 +68,7 @@
                         <li>
                             <strong>European Commission Taxes in Europe Database (TEDB):</strong> Used as the primary
                             machine-readable reference for member states' standard, reduced, super-reduced and parking rates.
+                            Every member state's rates are compared with it each week, and differences are reviewed by hand.
                         </li>
                         <li>
                             <strong>Your Europe VAT Rules and Rates:</strong> Consulted alongside TEDB to verify current

@@ -1,6 +1,7 @@
 @props(['country', 'since' => null])
 
 @use('App\Models\Country')
+@use('App\Support\Vat\GoodsCategories')
 @use('App\Support\Vat\Money')
 @use('App\Support\Vat\VatCalculation')
 @use('App\Support\Vat\VatNumberFormat')
@@ -14,6 +15,7 @@
     $remove = VatCalculation::removeVat(100, $standard);
     $since ??= $country->standardRateSince();
     $format = $country->vies_available ? config('vat-number-formats.'.strtoupper((string) $country->iso_code)) : null;
+    $goods = $country->is_eu_member ? app(\App\Services\Seo\VatCategorySeoService::class)->categoriesByRate($country) : collect();
     $historyUrl = $country->is_eu_member && $country->hasVatHistory() ? locale_path('/vat-rates/'.$country->slug.'/history') : null;
 @endphp
 
@@ -22,7 +24,7 @@
         <div>
             <h2 id="country-reference-title" class="text-xl font-semibold text-ink">{{ __('ui.calculator.rates_and_formulas', ['country' => $country->display_name]) }}</h2>
         </div>
-        <x-rate-freshness :updated="$country->updated_at" :eu="$country->is_eu_member" />
+        <x-rate-freshness :updated="$country->updated_at" :checked="\App\Models\Country::ratesCheckedAt([$country])" :eu="$country->is_eu_member" />
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -33,7 +35,7 @@
                     <div class="flex items-start justify-between gap-4 py-3">
                         <dt class="min-w-0">
                             <span class="block text-sm font-semibold text-ink">{{ __('ui.rate_type.'.$rate['type']) }}</span>
-                            <span class="mt-0.5 block text-xs leading-5 text-ink-muted">{{ __('ui.rate_type_desc.'.$rate['type']) }}</span>
+                            <span class="mt-0.5 block text-xs leading-5 text-ink-muted">{{ $rate['type'] !== 'standard' && $goods->has(Country::formatRate($rate['rate'])) ? GoodsCategories::sentence($goods[Country::formatRate($rate['rate'])]) : __('ui.rate_type_desc.'.$rate['type']) }}</span>
                             @if($rate['type'] === 'standard' && $since)
                                 <span class="mt-1 block text-xs leading-5 text-ink-quiet">
                                     {{ $since['previous'] !== null
@@ -66,6 +68,13 @@
                     </div>
                 @endif
             </dl>
+
+            @if($goods->isNotEmpty())
+                <a href="{{ locale_path('/vat-rates/'.$country->slug) }}" class="app-link mt-4 flex w-fit items-center gap-1.5 text-sm font-semibold">
+                    <x-ui.icon name="tag" class="size-4 shrink-0" />
+                    {{ __('ui.goods.country_title', ['country' => $country->display_name]) }}
+                </a>
+            @endif
 
             @if($historyUrl)
                 <a href="{{ $historyUrl }}" class="app-link mt-4 inline-flex items-center gap-1.5 text-sm font-semibold">

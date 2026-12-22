@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Country;
+use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
+use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\OssReturn;
 use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
@@ -31,8 +33,12 @@ class V1Controller extends Controller
             'endpoints' => [
                 'countries' => $baseUrl.'/api/v1/countries',
                 'country' => $baseUrl.'/api/v1/countries/{slug}',
+                'country_categories' => $baseUrl.'/api/v1/countries/{slug}/categories',
+                'categories' => $baseUrl.'/api/v1/categories',
+                'category' => $baseUrl.'/api/v1/categories/{slug}',
                 'country_history' => $baseUrl.'/api/v1/countries/{slug}/history',
                 'calculate' => $baseUrl.'/api/v1/calculate',
+                'cross_border' => $baseUrl.'/api/v1/cross-border',
                 'oss_return' => $baseUrl.'/api/v1/oss-return',
                 'validate' => $baseUrl.'/api/v1/validate',
             ],
@@ -66,6 +72,39 @@ class V1Controller extends Controller
         });
 
         return response()->json(['data' => $this->formatCountry($country)]);
+    }
+
+    /**
+     * GET /api/v1/categories — The categories of goods and services with listed rates.
+     */
+    public function categories(VatCategorySeoService $goods): JsonResponse
+    {
+        return response()->json(['data' => $goods->categoryIndex()]);
+    }
+
+    /**
+     * GET /api/v1/categories/{slug} — The rates each EU country lists for one category of goods and services.
+     */
+    public function category(string $slug, VatCategorySeoService $goods): JsonResponse
+    {
+        $data = $goods->categoryData($slug);
+
+        return $data === null
+            ? response()->json(['error' => 'Category not found.'], 404)
+            : response()->json(['data' => $data]);
+    }
+
+    /**
+     * GET /api/v1/countries/{slug}/categories — One EU country's rates by category of goods and services.
+     */
+    public function countryCategories(string $slug, VatCategorySeoService $goods): JsonResponse
+    {
+        $country = Country::where('slug', $slug)->orWhere('iso_code', strtoupper($slug))->first();
+        $data = $country ? $goods->countryData($country) : null;
+
+        return $data === null
+            ? response()->json(['error' => 'No rates by goods and services for this country.'], 404)
+            : response()->json(['data' => $data]);
     }
 
     /**
@@ -163,6 +202,41 @@ class V1Controller extends Controller
     }
 
     /**
+     * GET /api/v1/cross-border — Which country's VAT applies to a sale, who pays it and what the invoice needs.
+     */
+    public function crossBorder(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'from' => 'required|string|max:50',
+            'to' => 'required|string|max:50',
+            'customer' => 'required|string|in:consumer,business',
+            'supply' => 'required|string|in:'.implode(',', CrossBorderVat::SUPPLIES),
+            'over_threshold' => 'nullable|string|in:true,false,True,False,1,0',
+            'amount' => 'nullable|numeric|min:0|max:999999999',
+        ]);
+
+        $sides = [];
+
+        foreach (['from', 'to'] as $side) {
+            $sides[$side] = CrossBorderVat::findCountry($validated[$side]);
+
+            if ($sides[$side] === false) {
+                return response()->json(['error' => "Country not found: {$validated[$side]}. Use non-eu for a country outside the EU."], 404);
+            }
+        }
+
+        $answer = CrossBorderVat::decide(
+            $sides['from'],
+            $sides['to'],
+            $validated['customer'] === 'business',
+            $validated['supply'],
+            filter_var($validated['over_threshold'] ?? false, FILTER_VALIDATE_BOOL),
+        );
+
+        return response()->json(['data' => $answer->toArray(isset($validated['amount']) ? (float) $validated['amount'] : null)]);
+    }
+
+    /**
      * POST /api/v1/oss-return — The figures of a One Stop Shop return from a list of sales. Nothing is stored.
      */
     public function ossReturn(Request $request): JsonResponse
@@ -242,6 +316,53 @@ class V1Controller extends Controller
                         ],
                     ],
                 ],
+                '/countries/{slug}/categories' => [
+                    'get' => [
+                        'operationId' => 'getCountryCategories',
+                        'summary' => 'Get one EU country\'s VAT rates by category of goods and services',
+                        'tags' => ['Categories'],
+                        'parameters' => [
+                            ['name' => 'slug', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Country slug (germany) or ISO alpha-2 code (DE)'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'The categories with a rate of their own. Other goods and services usually have the standard rate.',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CountryCategoriesResponse']]],
+                            ],
+                            '404' => ['description' => 'Country not found, or outside the EU'],
+                        ],
+                    ],
+                ],
+                '/categories' => [
+                    'get' => [
+                        'operationId' => 'listCategories',
+                        'summary' => 'List the categories of goods and services with listed VAT rates',
+                        'tags' => ['Categories'],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'Categories with the range of rates across the EU',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CategoryListResponse']]],
+                            ],
+                        ],
+                    ],
+                ],
+                '/categories/{slug}' => [
+                    'get' => [
+                        'operationId' => 'getCategory',
+                        'summary' => 'Compare the VAT rates of one category of goods and services across the EU',
+                        'tags' => ['Categories'],
+                        'parameters' => [
+                            ['name' => 'slug', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Category slug from /categories, such as food or books'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'Each country\'s rates for the category',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CategoryResponse']]],
+                            ],
+                            '404' => ['description' => 'Category not found'],
+                        ],
+                    ],
+                ],
                 '/countries/{slug}/history' => [
                     'get' => [
                         'operationId' => 'getCountryHistory',
@@ -278,6 +399,29 @@ class V1Controller extends Controller
                             ],
                             '404' => ['description' => 'Country not found'],
                             '422' => ['description' => 'Rate type unavailable for country, or no rate recorded for the date'],
+                        ],
+                    ],
+                ],
+                '/cross-border' => [
+                    'get' => [
+                        'operationId' => 'getVatTreatment',
+                        'summary' => 'Find which country\'s VAT applies to a sale and who pays it',
+                        'tags' => ['Calculator'],
+                        'parameters' => [
+                            ['name' => 'from', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Seller\'s country: slug, ISO code or name, or non-eu for any country outside the EU'],
+                            ['name' => 'to', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Customer\'s country, written the same way'],
+                            ['name' => 'customer', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => ['consumer', 'business']]],
+                            ['name' => 'supply', 'in' => 'query', 'required' => true, 'schema' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES], 'description' => 'digital = telecom, broadcasting and electronic services'],
+                            ['name' => 'over_threshold', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'boolean', 'default' => false], 'description' => 'Whether the seller sells more than EUR 10,000 a year (goods and digital services) to consumers in other EU countries'],
+                            ['name' => 'amount', 'in' => 'query', 'required' => false, 'schema' => ['type' => 'number'], 'description' => 'Net amount, to get the VAT at the standard rate'],
+                        ],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'The VAT treatment under the general rules, with the articles of the VAT Directive',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/CrossBorderResponse']]],
+                            ],
+                            '404' => ['description' => 'Country not found'],
+                            '422' => ['description' => 'A parameter is missing or not allowed'],
                         ],
                     ],
                 ],
@@ -356,7 +500,8 @@ class V1Controller extends Controller
                                     'pattern' => ['type' => 'string', 'example' => '^DE\\d{9}$', 'description' => 'Regular expression for a number written without spaces or punctuation'],
                                 ],
                             ],
-                            'last_updated' => ['type' => 'string', 'format' => 'date-time'],
+                            'last_updated' => ['type' => 'string', 'format' => 'date-time', 'description' => 'When the country\'s entry last changed'],
+                            'last_checked' => ['type' => ['string', 'null'], 'format' => 'date-time', 'description' => 'When the rates last matched the figures in the European Commission\'s Taxes in Europe Database, compared every week; null outside the EU and until the first check after a change'],
                         ],
                     ],
                     'CountryListResponse' => [
@@ -369,6 +514,99 @@ class V1Controller extends Controller
                         'type' => 'object',
                         'properties' => [
                             'data' => ['$ref' => '#/components/schemas/Country'],
+                        ],
+                    ],
+                    'CountryIdentity' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'country' => ['type' => 'string', 'example' => 'Germany'],
+                            'iso_code' => ['type' => 'string', 'example' => 'DE'],
+                            'slug' => ['type' => 'string', 'example' => 'germany'],
+                            'standard_rate' => ['type' => 'number', 'example' => 19],
+                        ],
+                    ],
+                    'CategoryRate' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'rate' => ['type' => 'number', 'example' => 7, 'description' => '0 means zero-rated or exempt; the notes say which where the country reports it'],
+                            'notes' => [
+                                'type' => 'array',
+                                'description' => 'What the rate covers, in the words of the Commission\'s Taxes in Europe Database or, where it names no goods, of the national tax authority',
+                                'items' => [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'heading' => ['type' => ['string', 'null'], 'description' => 'The heading of the VAT Directive when it is narrower than the category'],
+                                        'note' => ['type' => ['string', 'null']],
+                                        'source' => ['type' => 'string', 'format' => 'uri'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CategoryListResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'array',
+                                'items' => [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'slug' => ['type' => 'string', 'example' => 'food'],
+                                        'name' => ['type' => 'string', 'example' => 'Food'],
+                                        'countries' => ['type' => 'integer', 'description' => 'How many EU countries list a rate for it'],
+                                        'lowest_rate' => ['type' => 'number'],
+                                        'highest_rate' => ['type' => 'number'],
+                                        'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                    ],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CategoryResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'slug' => ['type' => 'string', 'example' => 'food'],
+                                    'name' => ['type' => 'string', 'example' => 'Food'],
+                                    'countries' => [
+                                        'type' => 'array',
+                                        'description' => 'Lowest rate first',
+                                        'items' => ['allOf' => [
+                                            ['$ref' => '#/components/schemas/CountryIdentity'],
+                                            ['type' => 'object', 'properties' => ['rates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CategoryRate']]]],
+                                        ]],
+                                    ],
+                                    'not_listed' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CountryIdentity'], 'description' => 'Countries without a listed rate for the category. The standard rate usually applies, unless the goods are exempt or listed under another category.'],
+                                    'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CountryCategoriesResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => ['allOf' => [
+                                ['$ref' => '#/components/schemas/CountryIdentity'],
+                                [
+                                    'type' => 'object',
+                                    'properties' => [
+                                        'categories' => [
+                                            'type' => 'array',
+                                            'items' => [
+                                                'type' => 'object',
+                                                'properties' => [
+                                                    'slug' => ['type' => 'string', 'example' => 'food'],
+                                                    'name' => ['type' => 'string', 'example' => 'Food'],
+                                                    'rates' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CategoryRate']],
+                                                ],
+                                            ],
+                                        ],
+                                        'last_checked' => ['type' => 'string', 'format' => 'date-time'],
+                                    ],
+                                ],
+                            ]],
                         ],
                     ],
                     'HistoryResponse' => [
@@ -414,6 +652,36 @@ class V1Controller extends Controller
                                     'date' => ['type' => 'string', 'format' => 'date', 'description' => 'Only when the request has a date'],
                                     'rate_from' => ['type' => ['string', 'null'], 'format' => 'date', 'description' => 'First recorded day of the rate; null when not recorded. Only when the request has a date'],
                                     'rate_to' => ['type' => ['string', 'null'], 'format' => 'date', 'description' => 'Last day of the rate; null when no end is set. Only when the request has a date'],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'CrossBorderResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'seller' => ['type' => 'string', 'example' => 'DE', 'description' => 'ISO code, or non-eu'],
+                                    'customer' => ['type' => 'string', 'example' => 'ES', 'description' => 'ISO code, or non-eu'],
+                                    'customer_type' => ['type' => 'string', 'enum' => ['consumer', 'business']],
+                                    'supply' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES],
+                                    'over_threshold' => ['type' => ['boolean', 'null'], 'description' => 'Null when the yearly limit does not matter'],
+                                    'case' => ['type' => 'string', 'example' => 'consumer_over'],
+                                    'outcome' => ['type' => 'string', 'enum' => CrossBorderVat::OUTCOMES, 'description' => 'charge: the seller charges VAT. customer: the customer declares it. none: no EU VAT. import: VAT is due on import.'],
+                                    'seller_charges_vat' => ['type' => 'boolean'],
+                                    'vat_country' => ['type' => ['object', 'null'], 'properties' => ['name' => ['type' => 'string'], 'iso_code' => ['type' => 'string']], 'description' => 'The country whose VAT applies, whoever pays it'],
+                                    'standard_rate' => ['type' => ['number', 'null'], 'description' => 'Its standard rate; a reduced rate may apply to the goods or service'],
+                                    'net' => ['type' => ['number', 'null']],
+                                    'vat' => ['type' => ['number', 'null']],
+                                    'gross' => ['type' => ['number', 'null']],
+                                    'reason' => ['type' => 'string'],
+                                    'exceptions' => ['type' => ['string', 'null']],
+                                    'limits' => ['type' => 'string'],
+                                    'invoice_wording' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'What the invoice must mention when it has no VAT'],
+                                    'one_stop_shop' => ['type' => ['string', 'null'], 'enum' => ['union', 'non_union', 'import', null]],
+                                    'articles' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Articles of the VAT Directive (2006/112/EC)'],
+                                    'sources' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uri']],
                                 ],
                             ],
                         ],
@@ -481,6 +749,7 @@ class V1Controller extends Controller
             'rates' => $c->apiRates(),
             'vat_number' => VatNumberFormat::forCountry($c),
             'last_updated' => $c->updated_at?->toIso8601String(),
+            'last_checked' => Country::ratesCheckedAt([$c])?->toIso8601String(),
         ];
     }
 }

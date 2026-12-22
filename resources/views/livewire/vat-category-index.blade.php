@@ -1,62 +1,67 @@
+@use('App\Models\Country')
+@use('App\Support\Seo\SeoPolicy')
+@use('App\Support\Vat\GoodsCategories')
+
 @php
-    $baseUrl = app(\App\Support\Seo\SeoPolicy::class)->canonicalHost();
-    $canonical = $baseUrl.locale_path('/vat-rates/categories');
+    $host = app(SeoPolicy::class)->canonicalHost();
+    $canonical = $host.locale_path('/vat-rates/categories');
 @endphp
 
 @section('seo')
-    <x-seo-meta
-        title="EU VAT Rates by Category — Verified Country Rules"
-        description="Browse verified VAT category rules across EU countries, including rates, effective dates, coverage and source links."
-        :url="$canonical">
-        <script type="application/ld+json">{!! json_encode([
-            '@@context' => 'https://schema.org',
+    <x-seo-meta :title="__('ui.goods.meta_title')" :description="__('ui.goods.description')" :url="$canonical">
+        <x-json-ld :data="[
             '@type' => 'CollectionPage',
             '@id' => $canonical.'#webpage',
-            'name' => 'EU VAT rates by category',
+            'name' => __('ui.goods.title'),
             'url' => $canonical,
+            'inLanguage' => app()->getLocale(),
+            'dateModified' => $categories->max('updated_at')->toIso8601String(),
             'mainEntity' => [
                 '@type' => 'ItemList',
-                'itemListElement' => $categories->values()->map(fn (array $category, int $index) => [
+                'numberOfItems' => $categories->count(),
+                'itemListElement' => $categories->map(fn (array $category, int $index) => [
                     '@type' => 'ListItem',
                     'position' => $index + 1,
-                    'name' => $category['name'],
-                    'url' => $baseUrl.'/vat-rates/categories/'.$category['slug'],
+                    'name' => GoodsCategories::name($category['slug']),
+                    'url' => $host.locale_path('/vat-rates/categories/'.$category['slug']),
                 ])->all(),
             ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        ]" />
     </x-seo-meta>
 @endsection
 
 <div>
-    <x-page-header
-        title="EU VAT rates by category"
-        description="Compare published category-specific VAT rules only where country coverage and source verification meet our indexing standard."
-        eyebrow="Verified category rules"
-        :breadcrumbs="['VAT rate categories' => '']"
-    />
+    <x-page-header :title="__('ui.goods.title')" :breadcrumbs="[__('ui.goods.title') => '']" />
 
     <div class="app-container space-y-6 py-8 sm:py-10">
-        <ul class="app-surface divide-y divide-line overflow-hidden">
-            @foreach($categories as $category)
-                <li>
-                    <a href="{{ locale_path('/vat-rates/categories/'.$category['slug']) }}" class="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-surface-subtle sm:px-6">
-                        <span class="min-w-0 flex-1">
-                            <span class="block font-semibold text-ink group-hover:text-action">{{ $category['name'] }}</span>
-                            <span class="tabular mt-0.5 flex flex-wrap gap-x-3 text-sm text-ink-muted">
-                                <span>{{ $category['country_count'] }} EU countries</span>
-                                <span>{{ \App\Models\Country::formatRate($category['minimum_rate']) }}–{{ \App\Models\Country::formatRate($category['maximum_rate']) }}%</span>
-                            </span>
-                        </span>
-                        <span class="hidden text-sm font-semibold text-action sm:inline">Compare rates</span>
-                        <x-ui.icon name="chevron-right" class="size-4 text-ink-quiet group-hover:text-action" />
-                    </a>
-                </li>
-            @endforeach
-        </ul>
+        <x-rate-freshness :updated="$categories->max('updated_at')" :checked="$categories->max('last_verified_at')" />
 
-        <p class="app-note">
-            <x-ui.icon name="info" class="mt-1 size-4 text-action" />
-            <span>Category treatment can depend on product definitions, transaction details and national law. Every published rule links to its recorded source and verification date.</span>
-        </p>
+        <section class="app-surface overflow-hidden" aria-label="{{ __('ui.goods.title') }}">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="pl-5 sm:pl-6">{{ __('ui.goods.category') }}</th>
+                        <th scope="col" class="hidden text-right sm:table-cell">{{ __('ui.goods.countries') }}</th>
+                        <th scope="col" class="pr-5 text-right sm:pr-6">{{ __('ui.goods.range') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($categories as $category)
+                        <tr class="transition-colors hover:bg-surface-subtle">
+                            <th scope="row" class="pl-5 text-left sm:pl-6">
+                                <a class="flex min-h-8 items-center font-semibold text-ink hover:text-action" href="{{ locale_path('/vat-rates/categories/'.$category['slug']) }}">{{ GoodsCategories::name($category['slug']) }}</a>
+                            </th>
+                            <td class="tabular hidden text-right text-ink-muted sm:table-cell">{{ $category['country_count'] }}</td>
+                            <td class="tabular pr-5 text-right font-semibold whitespace-nowrap text-ink sm:pr-6">{{ collect([$category['minimum_rate'], $category['maximum_rate']])->unique()->map(fn (float $rate) => Country::formatPercent($rate))->implode(' – ') }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </section>
+
+        <section aria-labelledby="goods-countries">
+            <h2 id="goods-countries" class="text-lg font-semibold text-ink">{{ __('ui.goods.countries') }}</h2>
+            <x-goods-country-links :countries="$countries" class="mt-4" />
+        </section>
     </div>
 </div>
