@@ -2,6 +2,7 @@
 
 namespace App\Support\Mcp;
 
+use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\GoodsCategories;
 use stdClass;
 
@@ -15,7 +16,7 @@ final class VatMcpServer
 
     public const TITLE = 'EU VAT Info';
 
-    public const VERSION = '1.2.0';
+    public const VERSION = '1.3.0';
 
     /** Newest first; the first entry is offered when a client asks for a version this server does not speak. */
     public const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -98,6 +99,20 @@ final class VatMcpServer
                     'rate_type' => ['type' => 'string', 'enum' => ['standard', 'reduced', 'super_reduced', 'parking'], 'default' => 'standard', 'description' => 'Which rate to apply. reduced uses the lowest reduced rate.'],
                 ],
                 ['amount', 'country'],
+            ),
+            self::tool(
+                'get_vat_treatment',
+                'Find which VAT applies to a sale',
+                'Which country\'s VAT applies to a sale, its standard rate, whether the seller or the customer pays it, and what the invoice must mention, under the general rules of the EU VAT Directive for goods that leave from the seller\'s country. Always tell the user what "exceptions" and "limits" say. The rate is the standard one: check get_vat_rates_by_category when the goods or service may have a reduced rate.',
+                [
+                    'from' => array_merge($country, ['description' => 'The seller\'s country as a name, ISO code or slug, or non-eu for any country outside the EU.']),
+                    'to' => array_merge($country, ['description' => 'The customer\'s country, written the same way.']),
+                    'customer' => ['type' => 'string', 'enum' => ['consumer', 'business'], 'description' => 'business: a company that buys for its business. In another EU country it should have a valid VAT number.'],
+                    'supply' => ['type' => 'string', 'enum' => CrossBorderVat::SUPPLIES, 'description' => 'digital: telecom, broadcasting and electronic services such as software, apps, streaming and downloads. services: every other service.'],
+                    'over_threshold' => ['type' => 'boolean', 'default' => false, 'description' => 'Whether the seller sells goods and digital services worth more than EUR 10,000 a year to consumers in other EU countries, this year or last year. It matters only when "over_threshold" in the answer is not null: ask the user then.'],
+                    'amount' => ['type' => 'number', 'minimum' => 0, 'description' => 'Optional. The net amount, to calculate the VAT the seller charges.'],
+                ],
+                ['from', 'to', 'customer', 'supply'],
             ),
             self::tool(
                 'compare_vat_rates',

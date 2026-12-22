@@ -26,6 +26,7 @@ use App\Livewire\ChromeExtension;
 use App\Livewire\ContactPage;
 use App\Livewire\CountryGoodsRates;
 use App\Livewire\CountryVatHistory;
+use App\Livewire\CrossBorderSale;
 use App\Livewire\Donate;
 use App\Livewire\EntityMapPage;
 use App\Livewire\Home;
@@ -126,6 +127,7 @@ $registerRoutes = function () {
         ->where('pair', '[a-z0-9-]+-vs-[a-z0-9-]+(?:-vs-[a-z0-9-]+)?')
         ->middleware(CanonicalizeVatComparison::class)
         ->name('vat-comparison');
+    Route::get('/cross-border-vat', CrossBorderSale::class)->name('cross-border-vat');
     Route::get('/vat-guides/{scenario}', VatScenarioGuide::class)
         ->where('scenario', '[a-z0-9-]+')
         ->name('vat-scenario-guide');

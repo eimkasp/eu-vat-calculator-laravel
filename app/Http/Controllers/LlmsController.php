@@ -25,7 +25,7 @@ class LlmsController extends Controller
 
         $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
 
-        $text = Cache::remember('llms_txt:v9:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
+        $text = Cache::remember('llms_txt:v10:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
             $base = $this->baseUrl();
             $mcp = VatMcpServer::endpoint();
 
@@ -38,6 +38,7 @@ class LlmsController extends Controller
 
             $text .= "## Tools\n\n";
             $text .= "- [EU VAT calculator]({$base}/vat-calculator): Add or remove VAT for any EU country. Prefill with ?amount=100&rate=21&mode=exclude.\n";
+            $text .= "- [Which VAT applies to a sale]({$base}/cross-border-vat): Whose VAT applies between two countries, who pays it and what the invoice needs. Prefill with ?from=germany&to=spain&customer=consumer&sale=digital&limit=over, where from and to are country slugs or non-eu, customer is consumer or business, sale is goods, digital or services, and limit=over means more than EUR 10,000 a year to consumers in other EU countries.\n";
             $text .= "- [VAT number validator]({$base}/vat-number-validator): Check an EU VAT number against the European Commission's VIES service.\n";
             $text .= "- [VAT rate changes]({$base}/vat-changes): Recorded and upcoming rate changes with their official sources.\n";
             $text .= "- [VAT rate changes feed]({$base}/vat-changes/feed.xml): The same changes as an Atom feed, and as a calendar at {$base}/vat-changes/calendar.ics.\n";
@@ -126,7 +127,7 @@ class LlmsController extends Controller
 
         $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
 
-        $text = Cache::remember('llms_full_txt:v5:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked) {
+        $text = Cache::remember('llms_full_txt:v6:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked) {
             $base = $this->baseUrl();
 
             $text = "# EU VAT Info: EU VAT rates reference\n\n";
@@ -230,6 +231,7 @@ class LlmsController extends Controller
             $text .= "\n## Using the data\n\n";
             $text .= "- One country: GET {$base}/api/v1/countries/{slug-or-iso}, for example {$base}/api/v1/countries/germany\n";
             $text .= "- Calculate VAT: GET {$base}/api/v1/calculate?amount=100&country=DE&rate_type=standard&mode=add (mode=remove extracts VAT from a gross amount)\n";
+            $text .= "- Which VAT applies to a sale: GET {$base}/api/v1/cross-border?from=DE&to=ES&customer=consumer&supply=digital&over_threshold=true&amount=100 (from and to also take non-eu; supply is goods, digital or services)\n";
             $text .= "- Validate a VAT number: POST {$base}/api/v1/validate with {\"country_code\": \"DE\", \"vat_number\": \"123456789\"}\n";
             $text .= "- OpenAPI description: {$base}/api/v1/openapi.json\n";
             $text .= "- MCP server: {$mcp} over Streamable HTTP, no sign-up. Tools: ".implode(', ', VatMcpServer::toolNames())."\n";

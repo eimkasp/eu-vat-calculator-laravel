@@ -111,6 +111,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
     Route::get('/categories', [V1Controller::class, 'categories'])->name('categories');
     Route::get('/categories/{slug}', [V1Controller::class, 'category'])->name('category');
     Route::get('/calculate', [V1Controller::class, 'calculate'])->name('calculate');
+    Route::get('/cross-border', [V1Controller::class, 'crossBorder'])->name('cross-border');
     Route::post('/validate', [V1Controller::class, 'validateVat'])->middleware('throttle:vies')->name('validate');
     Route::get('/openapi.json', [V1Controller::class, 'openapi'])->name('openapi');
 });
