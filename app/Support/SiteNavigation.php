@@ -43,6 +43,13 @@ final class SiteNavigation
                 'active' => self::isActive('cross-border-vat'),
             ],
             [
+                'label' => __('ui.oss.nav'),
+                'description' => __('ui.oss.nav_desc'),
+                'url' => locale_path('/oss-vat-return'),
+                'icon' => 'file-text',
+                'active' => self::isActive('oss-vat-return'),
+            ],
+            [
                 'label' => __('ui.goods.title'),
                 'description' => __('ui.goods.nav_desc'),
                 'url' => locale_path('/vat-rates/categories'),
@@ -156,7 +163,7 @@ final class SiteNavigation
     {
         $locale = app()->getLocale();
 
-        return Cache::remember("site_palette_items_v9_{$locale}", 600, function () {
+        return Cache::remember("site_palette_items_v10_{$locale}", 600, function () {
             $countries = Country::calculatorAvailable()
                 ->orderByDesc('is_eu_member')
                 ->orderBy('name')

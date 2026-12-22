@@ -10,6 +10,7 @@ use App\Services\ViesValidationService;
 use App\Support\Mcp\VatMcpServer;
 use App\Support\Vat\CrossBorderVat;
 use App\Support\Vat\GoodsCategories;
+use App\Support\Vat\OssReturn;
 use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
@@ -104,6 +105,7 @@ class McpController extends Controller
             'get_vat_rates_by_category' => $this->ratesByCategory($arguments),
             'calculate_vat' => $this->calculate($arguments),
             'get_vat_treatment' => $this->treatment($arguments),
+            'prepare_oss_return' => is_string($answer = OssReturn::answer($arguments)) ? $this->toolError($answer) : $this->toolResult($answer),
             'compare_vat_rates' => $this->compare($arguments),
             'get_vat_rate_changes' => $this->rateChanges($arguments),
             'validate_vat_number' => $this->validateNumber($arguments, $request),

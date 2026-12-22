@@ -21,6 +21,7 @@
                 [__('ui.nav.vat_number_validator'), locale_path('/vat-number-validator'), __('ui.nav.validator_desc')],
                 [__('ui.cross.nav'), locale_path('/cross-border-vat'), __('ui.cross.nav_desc')],
                 [__('ui.goods.title'), locale_path('/vat-rates/categories'), __('ui.goods.nav_desc')],
+                [__('ui.oss.nav'), locale_path('/oss-vat-return'), __('ui.oss.nav_desc')],
                 [__('ui.sitemap.map'), locale_path('/vat-map'), __('ui.sitemap.map_desc')],
                 [__('ui.sitemap.history'), locale_path('/vat-changes'), __('ui.sitemap.history_desc')],
                 [__('ui.sitemap.top_calculations'), locale_path('/top-vat-calculations'), __('ui.sitemap.top_calculations_desc')],

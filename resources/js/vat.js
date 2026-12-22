@@ -7,7 +7,9 @@ export function round2(value) {
         return 0;
     }
 
-    const rounded = Number(`${Math.round(Number(`${Math.abs(number)}e2`))}e-2`);
+    // Fifteen digits are what a number holds exactly: 3.51 / 1.04 is 3.375, not 3.3749999999999996. PHP's round() agrees.
+    const exact = Number(Math.abs(number).toPrecision(15));
+    const rounded = Number(`${Math.round(Number(`${exact}e2`))}e-2`);
 
     return number < 0 ? -rounded : rounded;
 }

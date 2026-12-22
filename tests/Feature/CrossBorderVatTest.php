@@ -148,3 +148,8 @@ it('answers through the MCP server', function () {
         ->and($call(['to' => 'Atlantis'] + $sale)['isError'])->toBeTrue()
         ->and($call(['over_threshold' => 'yes'] + $sale)['isError'])->toBeTrue();
 });
+
+it('leads to the return for sales the One Stop Shop reports', function () {
+    $this->get('/cross-border-vat?from=germany&to=spain&sale=digital&limit=over')->assertOk()->assertSee('href="/oss-vat-return" class="app-link"', false);
+    $this->get('/cross-border-vat?from=germany&to=spain&sale=digital&limit=under')->assertOk()->assertDontSee('href="/oss-vat-return" class="app-link"', false);
+});

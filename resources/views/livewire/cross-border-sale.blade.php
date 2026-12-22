@@ -173,6 +173,9 @@
                         @if($number)
                             <li><a href="{{ $number }}" class="app-link">{{ __('ui.vies_page.country_h1', ['country' => $customerCountry->display_name]) }}</a></li>
                         @endif
+                        @if(in_array($answer->scheme, ['union', 'non_union'], true))
+                            <li><a href="{{ locale_path('/oss-vat-return') }}" class="app-link">{{ __('ui.oss.title') }}</a></li>
+                        @endif
                         @if($answer->country)
                             <li><a href="{{ locale_path('/vat-rates/'.$answer->country->slug) }}" class="app-link">{{ __('ui.goods.country_title', ['country' => $answer->country->display_name]) }}</a></li>
                         @endif

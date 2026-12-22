@@ -46,6 +46,7 @@ it('fits search result limits in every language', function (string $path) {
     'validator' => '/vat-number-validator',
     'country validator' => '/vat-number-validator/czech-republic',
     'cross-border VAT' => '/cross-border-vat',
+    'OSS return' => '/oss-vat-return',
     'VAT map' => '/vat-map',
     'rate history' => '/vat-changes',
     'top calculations' => '/top-vat-calculations',

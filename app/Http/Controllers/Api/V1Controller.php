@@ -7,6 +7,7 @@ use App\Models\Country;
 use App\Services\Seo\VatCategorySeoService;
 use App\Services\ViesValidationService;
 use App\Support\Vat\CrossBorderVat;
+use App\Support\Vat\OssReturn;
 use App\Support\Vat\StandardRateHistory;
 use App\Support\Vat\VatCalculation;
 use App\Support\Vat\VatMode;
@@ -38,6 +39,7 @@ class V1Controller extends Controller
                 'country_history' => $baseUrl.'/api/v1/countries/{slug}/history',
                 'calculate' => $baseUrl.'/api/v1/calculate',
                 'cross_border' => $baseUrl.'/api/v1/cross-border',
+                'oss_return' => $baseUrl.'/api/v1/oss-return',
                 'validate' => $baseUrl.'/api/v1/validate',
             ],
         ]);
@@ -235,6 +237,16 @@ class V1Controller extends Controller
     }
 
     /**
+     * POST /api/v1/oss-return — The figures of a One Stop Shop return from a list of sales. Nothing is stored.
+     */
+    public function ossReturn(Request $request): JsonResponse
+    {
+        $answer = OssReturn::answer($request->json()->all());
+
+        return is_string($answer) ? response()->json(['error' => $answer], 422) : response()->json(['data' => $answer]);
+    }
+
+    /**
      * POST /api/v1/validate — Validate a VAT number via VIES.
      */
     public function validateVat(Request $request, ViesValidationService $viesService): JsonResponse
@@ -410,6 +422,22 @@ class V1Controller extends Controller
                             ],
                             '404' => ['description' => 'Country not found'],
                             '422' => ['description' => 'A parameter is missing or not allowed'],
+                        ],
+                    ],
+                ],
+                '/oss-return' => [
+                    'post' => [
+                        'operationId' => 'prepareOssReturn',
+                        'summary' => 'Work out the figures of a One Stop Shop return from a list of sales',
+                        'description' => 'Send the country, date and amount of each sale only, never names, addresses or order numbers. Nothing is stored.',
+                        'tags' => ['Calculator'],
+                        'requestBody' => ['required' => true, 'content' => ['application/json' => ['schema' => OssReturn::schema()]]],
+                        'responses' => [
+                            '200' => [
+                                'description' => 'The taxable amount and VAT per country and rate',
+                                'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/OssReturnResponse']]],
+                            ],
+                            '422' => ['description' => 'Something in the request is missing or not allowed; "error" says what'],
                         ],
                     ],
                 ],
@@ -653,6 +681,35 @@ class V1Controller extends Controller
                                     'invoice_wording' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'What the invoice must mention when it has no VAT'],
                                     'one_stop_shop' => ['type' => ['string', 'null'], 'enum' => ['union', 'non_union', 'import', null]],
                                     'articles' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Articles of the VAT Directive (2006/112/EC)'],
+                                    'sources' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uri']],
+                                ],
+                            ],
+                        ],
+                    ],
+                    'OssReturnResponse' => [
+                        'type' => 'object',
+                        'properties' => [
+                            'data' => [
+                                'type' => 'object',
+                                'properties' => [
+                                    'quarter' => ['type' => 'object', 'properties' => ['id' => ['type' => 'string', 'example' => '2026-Q4'], 'from' => ['type' => 'string', 'format' => 'date'], 'to' => ['type' => 'string', 'format' => 'date'], 'due' => ['type' => 'string', 'format' => 'date', 'description' => 'Last day to file the return and pay']]],
+                                    'currency' => ['type' => 'string', 'example' => 'EUR'],
+                                    'rows' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                                        'country' => ['type' => 'object', 'properties' => ['iso_code' => ['type' => 'string'], 'name' => ['type' => 'string']]],
+                                        'rate_type' => ['type' => 'string', 'enum' => ['standard', 'reduced']],
+                                        'rate' => ['type' => 'number'],
+                                        'sales' => ['type' => 'integer', 'description' => 'How many sales the row adds up'],
+                                        'taxable_amount' => ['type' => 'number'],
+                                        'vat' => ['type' => 'number'],
+                                    ]]],
+                                    'taxable_amount' => ['type' => 'number'],
+                                    'vat' => ['type' => 'number'],
+                                    'left_out' => ['type' => 'array', 'description' => 'Sales that are not in the figures, by their place in the list, counted from 1', 'items' => ['type' => 'object', 'properties' => [
+                                        'reason' => ['type' => 'string', 'enum' => OssReturn::REASONS],
+                                        'meaning' => ['type' => 'string'],
+                                        'sales' => ['type' => 'array', 'items' => ['type' => 'integer']],
+                                    ]]],
+                                    'limits' => ['type' => 'string'],
                                     'sources' => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uri']],
                                 ],
                             ],

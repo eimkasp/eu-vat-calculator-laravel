@@ -666,6 +666,156 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
+    // The OSS return page. Everything happens here: the sales are never sent anywhere. The heavy part loads on first use.
+    Alpine.data('ossReturn', ({ countries, quarters, locale, texts }) => {
+        let tools = null;
+        let findCountry = null;
+
+        return {
+            text: '',
+            fileName: '',
+            home: '',
+            quarterId: quarters[1].id,
+            quarterChosen: false,
+            mode: 'include',
+            currency: 'EUR',
+            exchange: {},
+            table: null,
+            order: 'dmy',
+            orderUnclear: false,
+            error: '',
+            result: null,
+            get quarter() {
+                return quarters.find((quarter) => quarter.id === this.quarterId);
+            },
+            money(value) {
+                return formatMoney(value, 'EUR', locale);
+            },
+            percent(value) {
+                return texts.percent.replace('1', new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value));
+            },
+            country(iso) {
+                return countries[iso];
+            },
+            async openFile(file) {
+                if (file) {
+                    tools ??= await import('./oss');
+                    await this.read(tools.decodeText(await file.arrayBuffer(), locale));
+                    this.text = '';
+                    this.fileName = file.name;
+                }
+            },
+            async read(text) {
+                tools ??= await import('./oss');
+                findCountry ??= tools.countryFinder(countries, locale);
+                this.fileName = '';
+                this.table = null;
+                this.result = null;
+                this.error = '';
+
+                if (text.trim() === '') {
+                    return;
+                }
+
+                const table = tools.readTable(text, findCountry);
+
+                if (table.rows.length > tools.MAX_ROWS) {
+                    this.error = texts.tooLong;
+
+                    return;
+                }
+
+                if (table.columns.country < 0 && table.columns.amount < 0) {
+                    this.error = texts.unreadable;
+
+                    return;
+                }
+
+                // Kept out of Alpine's reach: it would wrap every cell of a long list.
+                table.rows = Object.freeze(table.rows);
+                this.table = table;
+                this.mode = tools.modeFromTitle(table.titles[table.columns.amount] ?? '') ?? this.mode;
+                this.readDates();
+                this.update();
+            },
+            readDates() {
+                const { rows, columns } = this.table;
+                const values = columns.date >= 0 ? rows.map((row) => row.cells[columns.date] ?? '') : [];
+                const order = tools.dateOrder(values);
+                this.orderUnclear = order === null;
+                this.order = order ?? this.order;
+                this.pickQuarter();
+            },
+            /** The quarter most sales fall in, unless the visitor chose one. */
+            pickQuarter() {
+                const { rows, columns } = this.table;
+                const values = columns.date >= 0 ? rows.map((row) => row.cells[columns.date] ?? '') : [];
+
+                if (this.quarterChosen || values.length === 0) {
+                    return;
+                }
+
+                const counts = {};
+                values.forEach((value) => {
+                    const date = tools.readDate(value, this.order);
+                    const quarter = date && quarters.find(({ from, to }) => date >= from && date <= to);
+
+                    if (quarter) {
+                        counts[quarter.id] = (counts[quarter.id] ?? 0) + 1;
+                    }
+                });
+                this.quarterId = Object.keys(counts).sort((a, b) => counts[b] - counts[a] || b.localeCompare(a))[0] ?? this.quarterId;
+            },
+            columnChanged(kind) {
+                if (kind === 'date') {
+                    this.readDates();
+                } else if (kind === 'amount') {
+                    this.mode = tools.modeFromTitle(this.table.titles[this.table.columns.amount] ?? '') ?? this.mode;
+                }
+
+                this.update();
+            },
+            update() {
+                // Sales in the seller's own country belong in another return, so there is no answer without it.
+                if (!this.table || !this.home) {
+                    this.result = null;
+
+                    return;
+                }
+
+                const { rows, columns } = this.table;
+                const exchange = Object.fromEntries(Object.entries(this.exchange).map(([code, value]) => [code, parseAmount(value, locale) ?? 0]));
+                const sales = tools.readSales({ rows, columns, order: this.order, locale, currency: this.currency }, findCountry);
+                this.result = tools.summarize(sales, { countries, quarter: this.quarter, home: this.home, mode: this.mode, exchange });
+            },
+            lines(numbers) {
+                return numbers.slice(0, 12).join(', ') + (numbers.length > 12 ? '…' : '');
+            },
+            async showExample() {
+                const day = (offset) => new Date(Date.parse(this.quarter.from) + offset * 864e5).toISOString().slice(0, 10);
+                this.home ||= 'DE';
+                const sample = [['FR', 49.9], ['ES', 120], ['LT', 15.5], ['FR', 230], ['AT', 89], ['PL', 64.99], ['IT', 310], ['CH', 75]];
+                this.text = `country;date;amount\n${sample.map(([iso, amount], i) => `${iso};${day(i * 11 + 2)};${amount.toFixed(2)}`).join('\n')}`;
+                await this.read(this.text);
+            },
+            clear() {
+                this.text = '';
+                this.exchange = {};
+                this.quarterChosen = false;
+                this.read('');
+                this.$nextTick(() => this.$refs.sales.focus());
+            },
+            download() {
+                const link = document.createElement('a');
+                const csv = tools.toCsv(this.result, { countries, types: texts.types, titles: texts.titles, total: texts.total, locale });
+                link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+                link.download = `oss-${this.quarterId.toLowerCase()}.csv`;
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+            },
+        };
+    });
+
     Alpine.data('viesValidator', ({ prefixes = {}, flagBase = '/images/flags', formats = {}, names = {}, mismatchTemplate = '' } = {}) => ({
         detected: false,
         mismatch: '',

@@ -1,0 +1,798 @@
+{
+  "countries": {
+    "EE": {
+      "name": "Estonia",
+      "slug": "estonia",
+      "names": [
+        "estonia",
+        "eesti",
+        "ee",
+        "est"
+      ],
+      "standard": [
+        {
+          "rate": 24,
+          "from": "2025-07-01",
+          "to": null
+        },
+        {
+          "rate": 22,
+          "from": "2024-01-01",
+          "to": "2025-06-30"
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 9,
+          "from": null,
+          "to": null
+        },
+        {
+          "rate": 13,
+          "from": null,
+          "to": null
+        }
+      ]
+    },
+    "FI": {
+      "name": "Finland",
+      "slug": "finland",
+      "names": [
+        "fi",
+        "fin",
+        "finland",
+        "finnland"
+      ],
+      "standard": [
+        {
+          "rate": 25.5,
+          "from": "2024-09-01",
+          "to": null
+        },
+        {
+          "rate": 24,
+          "from": "2013-01-01",
+          "to": "2024-08-31"
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 10,
+          "from": null,
+          "to": null
+        },
+        {
+          "rate": 14,
+          "from": null,
+          "to": "2025-12-31"
+        }
+      ]
+    },
+    "FR": {
+      "name": "France",
+      "slug": "france",
+      "names": [
+        "france",
+        "frankreich",
+        "fr",
+        "fra",
+        "mc",
+        "monaco"
+      ],
+      "standard": [
+        {
+          "rate": 20,
+          "from": "2014-01-01",
+          "to": null
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 5.5,
+          "from": null,
+          "to": null
+        },
+        {
+          "rate": 10,
+          "from": null,
+          "to": null
+        },
+        {
+          "rate": 2.1,
+          "from": null,
+          "to": null
+        }
+      ]
+    },
+    "DE": {
+      "name": "Germany",
+      "slug": "germany",
+      "names": [
+        "germany",
+        "deutschland",
+        "de",
+        "deu"
+      ],
+      "standard": [
+        {
+          "rate": 19,
+          "from": "2021-01-01",
+          "to": null
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 7,
+          "from": null,
+          "to": null
+        }
+      ]
+    },
+    "LT": {
+      "name": "Lithuania",
+      "slug": "lithuania",
+      "names": [
+        "lithuania",
+        "lietuva",
+        "lt",
+        "ltu"
+      ],
+      "standard": [
+        {
+          "rate": 21,
+          "from": "2009-09-01",
+          "to": null
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 9,
+          "from": null,
+          "to": "2025-12-31"
+        },
+        {
+          "rate": 12,
+          "from": "2026-01-01",
+          "to": null
+        },
+        {
+          "rate": 5,
+          "from": null,
+          "to": null
+        }
+      ]
+    },
+    "PL": {
+      "name": "Poland",
+      "slug": "poland",
+      "names": [
+        "poland",
+        "polska",
+        "pl",
+        "pol"
+      ],
+      "standard": [
+        {
+          "rate": 23,
+          "from": "2011-01-01",
+          "to": null
+        }
+      ],
+      "reduced": [
+        {
+          "rate": 8,
+          "from": null,
+          "to": null
+        },
+        {
+          "rate": 5,
+          "from": null,
+          "to": null
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "rates by country and day",
+      "quarter": {
+        "from": "2025-04-01",
+        "to": "2025-06-30"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "FR",
+          "amount": 120,
+          "date": "2025-04-02"
+        },
+        {
+          "country": "FR",
+          "amount": 11,
+          "date": "2025-05-02",
+          "rate": 10
+        },
+        {
+          "country": "EE",
+          "amount": 122,
+          "date": "2025-06-30"
+        },
+        {
+          "country": "LT",
+          "amount": 109,
+          "date": "2025-06-01",
+          "rate": 9
+        },
+        {
+          "country": "LT",
+          "amount": 112,
+          "date": "2025-06-01",
+          "rate": 12
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "EE",
+            "type": "standard",
+            "rate": 22,
+            "sales": 1,
+            "net": 100,
+            "vat": 22
+          },
+          {
+            "country": "FR",
+            "type": "standard",
+            "rate": 20,
+            "sales": 1,
+            "net": 100,
+            "vat": 20
+          },
+          {
+            "country": "FR",
+            "type": "reduced",
+            "rate": 10,
+            "sales": 1,
+            "net": 10,
+            "vat": 1
+          },
+          {
+            "country": "LT",
+            "type": "reduced",
+            "rate": 9,
+            "sales": 1,
+            "net": 100,
+            "vat": 9
+          }
+        ],
+        "net": 310,
+        "vat": 52,
+        "left_out": [
+          {
+            "reason": "rate",
+            "sales": [
+              5
+            ]
+          }
+        ],
+        "currencies": []
+      }
+    },
+    {
+      "name": "without a date a sale counts as one of the quarter",
+      "quarter": {
+        "from": "2025-07-01",
+        "to": "2025-09-30"
+      },
+      "home": null,
+      "mode": "exclude",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "EE",
+          "amount": 100
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "EE",
+            "type": "standard",
+            "rate": 24,
+            "sales": 1,
+            "net": 100,
+            "vat": 24
+          }
+        ],
+        "net": 100,
+        "vat": 24,
+        "left_out": [],
+        "currencies": []
+      }
+    },
+    {
+      "name": "each sale is rounded to the cent",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "DE",
+          "amount": 9.99
+        },
+        {
+          "country": "DE",
+          "amount": 9.99
+        },
+        {
+          "country": "DE",
+          "amount": 9.99
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "DE",
+            "type": "standard",
+            "rate": 19,
+            "sales": 3,
+            "net": 25.17,
+            "vat": 4.8
+          }
+        ],
+        "net": 25.17,
+        "vat": 4.8,
+        "left_out": [],
+        "currencies": []
+      }
+    },
+    {
+      "name": "sales that do not belong in the return",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": "DE",
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": null,
+          "amount": 10
+        },
+        {
+          "country": "outside",
+          "amount": 10
+        },
+        {
+          "country": "DE",
+          "amount": 10
+        },
+        {
+          "country": "FR",
+          "amount": 10,
+          "date": false
+        },
+        {
+          "country": "FR",
+          "amount": 10,
+          "date": "2026-09-30"
+        },
+        {
+          "country": "FR",
+          "amount": null,
+          "date": "2026-10-01"
+        },
+        {
+          "country": "FR",
+          "amount": 10,
+          "rate": 0
+        },
+        {
+          "country": "FR",
+          "amount": 10,
+          "rate": false
+        },
+        {
+          "country": "FR",
+          "amount": 12,
+          "date": "2026-10-01"
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FR",
+            "type": "standard",
+            "rate": 20,
+            "sales": 1,
+            "net": 10,
+            "vat": 2
+          }
+        ],
+        "net": 10,
+        "vat": 2,
+        "left_out": [
+          {
+            "reason": "country",
+            "sales": [
+              1
+            ]
+          },
+          {
+            "reason": "outside",
+            "sales": [
+              2
+            ]
+          },
+          {
+            "reason": "home",
+            "sales": [
+              3
+            ]
+          },
+          {
+            "reason": "date",
+            "sales": [
+              4
+            ]
+          },
+          {
+            "reason": "quarter",
+            "sales": [
+              5
+            ]
+          },
+          {
+            "reason": "amount",
+            "sales": [
+              6
+            ]
+          },
+          {
+            "reason": "rate",
+            "sales": [
+              7,
+              8
+            ]
+          }
+        ],
+        "currencies": []
+      }
+    },
+    {
+      "name": "other currencies are converted after they are added up",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {
+        "PLN": 4.25
+      },
+      "sales": [
+        {
+          "country": "PL",
+          "amount": 123,
+          "currency": "PLN"
+        },
+        {
+          "country": "PL",
+          "amount": 246,
+          "currency": "PLN"
+        },
+        {
+          "country": "PL",
+          "amount": 12.3
+        },
+        {
+          "country": "FR",
+          "amount": 100,
+          "currency": "SEK"
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "PL",
+            "type": "standard",
+            "rate": 23,
+            "sales": 3,
+            "net": 80.59,
+            "vat": 18.54
+          }
+        ],
+        "net": 80.59,
+        "vat": 18.54,
+        "left_out": [
+          {
+            "reason": "currency",
+            "sales": [
+              4
+            ]
+          }
+        ],
+        "currencies": [
+          "PLN",
+          "SEK"
+        ]
+      }
+    },
+    {
+      "name": "refunds lower a country's figures, and more refunds than sales leave it out",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "FR",
+          "amount": 240
+        },
+        {
+          "country": "FR",
+          "amount": -120
+        },
+        {
+          "country": "DE",
+          "amount": 119
+        },
+        {
+          "country": "DE",
+          "amount": -238
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FR",
+            "type": "standard",
+            "rate": 20,
+            "sales": 2,
+            "net": 100,
+            "vat": 20
+          }
+        ],
+        "net": 100,
+        "vat": 20,
+        "left_out": [
+          {
+            "reason": "refunds",
+            "sales": [
+              3,
+              4
+            ]
+          }
+        ],
+        "currencies": []
+      }
+    },
+    {
+      "name": "a sale without a date needs one when the standard rate changed in the quarter",
+      "quarter": {
+        "from": "2024-07-01",
+        "to": "2024-09-30"
+      },
+      "home": null,
+      "mode": "exclude",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "FI",
+          "amount": 100
+        },
+        {
+          "country": "FI",
+          "amount": 100,
+          "rate": 24
+        },
+        {
+          "country": "FI",
+          "amount": 100,
+          "rate": 25.5
+        },
+        {
+          "country": "FI",
+          "amount": 100,
+          "rate": 14
+        },
+        {
+          "country": "FI",
+          "amount": 100,
+          "date": "2024-09-01"
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FI",
+            "type": "standard",
+            "rate": 25.5,
+            "sales": 2,
+            "net": 200,
+            "vat": 51
+          },
+          {
+            "country": "FI",
+            "type": "standard",
+            "rate": 24,
+            "sales": 1,
+            "net": 100,
+            "vat": 24
+          },
+          {
+            "country": "FI",
+            "type": "reduced",
+            "rate": 14,
+            "sales": 1,
+            "net": 100,
+            "vat": 14
+          }
+        ],
+        "net": 400,
+        "vat": 89,
+        "left_out": [
+          {
+            "reason": "date",
+            "sales": [
+              1
+            ]
+          }
+        ],
+        "currencies": []
+      }
+    },
+    {
+      "name": "refunds of one rate do not lower another",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "FR",
+          "amount": -120
+        },
+        {
+          "country": "FR",
+          "amount": 211,
+          "rate": 5.5
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FR",
+            "type": "reduced",
+            "rate": 5.5,
+            "sales": 1,
+            "net": 200,
+            "vat": 11
+          }
+        ],
+        "net": 200,
+        "vat": 11,
+        "left_out": [
+          {
+            "reason": "refunds",
+            "sales": [
+              1
+            ]
+          }
+        ],
+        "currencies": []
+      }
+    },
+    {
+      "name": "a currency that could be several is left out",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {
+        "SEK": 10
+      },
+      "sales": [
+        {
+          "country": "FR",
+          "amount": 120,
+          "currency": false
+        },
+        {
+          "country": "FR",
+          "amount": 120,
+          "currency": "SEK"
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FR",
+            "type": "standard",
+            "rate": 20,
+            "sales": 1,
+            "net": 10,
+            "vat": 2
+          }
+        ],
+        "net": 10,
+        "vat": 2,
+        "left_out": [
+          {
+            "reason": "unclear",
+            "sales": [
+              1
+            ]
+          }
+        ],
+        "currencies": [
+          "SEK"
+        ]
+      }
+    },
+    {
+      "name": "half a cent goes up",
+      "quarter": {
+        "from": "2026-10-01",
+        "to": "2026-12-31"
+      },
+      "home": null,
+      "mode": "include",
+      "exchange": {},
+      "sales": [
+        {
+          "country": "LT",
+          "amount": 0.7,
+          "rate": 12
+        },
+        {
+          "country": "FR",
+          "amount": 0.69
+        },
+        {
+          "country": "FR",
+          "amount": 4.77
+        }
+      ],
+      "expected": {
+        "rows": [
+          {
+            "country": "FR",
+            "type": "standard",
+            "rate": 20,
+            "sales": 2,
+            "net": 4.56,
+            "vat": 0.9
+          },
+          {
+            "country": "LT",
+            "type": "reduced",
+            "rate": 12,
+            "sales": 1,
+            "net": 0.63,
+            "vat": 0.07
+          }
+        ],
+        "net": 5.19,
+        "vat": 0.97,
+        "left_out": [],
+        "currencies": []
+      }
+    }
+  ]
+}

@@ -15,6 +15,8 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 ### Medium
 - [x] **Compare every rate with the Commission's own list.** The site said its rates are checked against TEDB, but only a person did that. `vat:check-commission` now does it every Monday and files each difference as a rate report (6.3.0).
 - [x] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs. On since December 2026 (the home page answers with a 103).
+- [x] **VAT per country for the OSS return** from a list of sales, in the browser, the API and the MCP server (6.7.0).
+- [ ] **More of the OSS return.** Corrections of earlier quarters, goods and services from one list, goods sent from several countries, Northern Ireland, the ECB rates filled in, temporary rates (Spain's food rates in 2023 and 2024), XLSX files, and a comparison with the VAT the shop charged.
 - [x] **The standard rate on a past or future day** in the calculator, the API and the MCP server (6.5.0).
 - [ ] **Reduced rates on a past day.** The dataset has standard rates only, and the Commission's list labels reduced rates differently from month to month, so each change needs its national source.
 - [ ] **Start hidden widgets later.** `x-ignore` the search dialog, the phone menu, the language menu and the footer theme menu, and start them on idle or first use; make `RecentCountries` and `VatRateChanges` plain Blade components (home goes from 4 Livewire snapshots to 2).
