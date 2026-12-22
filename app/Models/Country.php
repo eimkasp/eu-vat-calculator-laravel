@@ -57,7 +57,22 @@ class Country extends Model implements Auditable, Sitemapable
         return [
             'is_eu_member' => 'boolean',
             'vies_available' => 'boolean',
+            'last_verified_at' => 'datetime',
         ];
+    }
+
+    /**
+     * The oldest day these countries' rates last matched the Commission's (`vat:check-commission`), or null when one of
+     * them has no check since it last changed. Countries outside the EU are never checked.
+     *
+     * @param  iterable<self>  $countries
+     */
+    public static function ratesCheckedAt(iterable $countries): ?CarbonInterface
+    {
+        $dates = collect($countries)->map(fn (self $country) => $country->is_eu_member
+            && $country->last_verified_at?->gte($country->updated_at) ? $country->last_verified_at : null);
+
+        return $dates->isEmpty() || $dates->containsStrict(null) ? null : $dates->min();
     }
 
     /**

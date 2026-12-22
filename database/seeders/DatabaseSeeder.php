@@ -22,5 +22,6 @@ class DatabaseSeeder extends Seeder
         Artisan::call('vat:verify', ['--fix' => true]);
         RateCorrections::apply();
         ScheduledChanges::apply();
+        Artisan::call('vat:import-goods-rates', ['--snapshot' => true]);
     }
 }

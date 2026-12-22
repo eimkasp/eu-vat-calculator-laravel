@@ -1,106 +1,94 @@
+@use('App\Models\Country')
+@use('App\Support\Seo\SeoPolicy')
+@use('App\Support\Vat\GoodsCategories')
+
 @php
-    $baseUrl = app(\App\Support\Seo\SeoPolicy::class)->canonicalHost();
-    $path = '/vat-rates/categories/'.$summary['slug'];
-    $canonical = $baseUrl.locale_path($path);
-    $title = $summary['name'].' VAT rates across the EU';
-    $dateModified = \Carbon\CarbonImmutable::parse($summary['last_verified_at']);
+    $host = app(SeoPolicy::class)->canonicalHost();
+    $canonical = $host.locale_path('/vat-rates/categories/'.$summary['slug']);
+    $name = GoodsCategories::name($summary['slug']);
+    $title = __('ui.goods.category_title', ['category' => $name]);
+    $description = __('ui.goods.category_desc', ['category' => $name]);
 @endphp
 
 @section('seo')
-    <x-seo-meta
-        :title="$title.' — Verified Country Comparison'"
-        :description="'Compare verified '.$summary['name'].' VAT rates across '.$summary['country_count'].' EU countries, with effective dates and source links.'"
-        :url="$canonical">
-        <script type="application/ld+json">{!! json_encode([
-            '@@context' => 'https://schema.org',
-            '@graph' => [
-                [
-                    '@type' => 'BreadcrumbList',
-                    '@id' => $canonical.'#breadcrumbs',
-                    'itemListElement' => [
-                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'EU VAT Info', 'item' => $baseUrl.'/'],
-                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'VAT rate categories', 'item' => $baseUrl.'/vat-rates/categories'],
-                        ['@type' => 'ListItem', 'position' => 3, 'name' => $summary['name'], 'item' => $canonical],
-                    ],
-                ],
-                [
-                    '@type' => 'CollectionPage',
-                    '@id' => $canonical.'#webpage',
-                    'name' => $title,
-                    'url' => $canonical,
-                    'dateModified' => $dateModified->toIso8601String(),
-                    'mainEntity' => [
-                        '@type' => 'ItemList',
-                        'numberOfItems' => $rules->count(),
-                        'itemListElement' => $rules->values()->map(fn ($rule, int $index) => [
-                            '@type' => 'ListItem',
-                            'position' => $index + 1,
-                            'name' => $rule->country->name.' '.$summary['name'].' VAT rate',
-                            'url' => $baseUrl.'/vat-rates/'.$rule->country->slug.'/categories/'.$summary['slug'],
-                        ])->all(),
-                    ],
-                ],
+    <x-seo-meta :title="$title" :description="$description" :url="$canonical">
+        <x-json-ld :data="[
+            '@type' => 'CollectionPage',
+            '@id' => $canonical.'#webpage',
+            'name' => $title,
+            'url' => $canonical,
+            'inLanguage' => app()->getLocale(),
+            'dateModified' => $summary['updated_at']->toIso8601String(),
+            'isBasedOn' => config('services.tedb.page'),
+            'mainEntity' => [
+                '@type' => 'ItemList',
+                'numberOfItems' => $listed->count(),
+                'itemListElement' => $listed->map(fn (array $row, int $index) => [
+                    '@type' => 'ListItem',
+                    'position' => $index + 1,
+                    'name' => $row['country']->display_name,
+                    'url' => $host.locale_path('/vat-rates/'.$row['country']->slug),
+                ])->all(),
             ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+        ]" />
     </x-seo-meta>
 @endsection
 
 <div>
-    <x-page-header
-        :title="$title"
-        :description="'Compare '.strtolower($summary['name']).' VAT rules currently verified for '.$summary['country_count'].' EU countries. Each row links to the country rule and recorded source.'"
-        eyebrow="Category comparison"
-        :breadcrumbs="['VAT rate categories' => locale_path('/vat-rates/categories'), $summary['name'] => '']"
-    >
-        <x-slot:actions>
-            <span class="inline-flex items-center gap-2 rounded-control border border-line bg-surface-subtle px-3 py-1.5 text-sm text-ink-muted">
-                <x-ui.icon name="check-circle" class="size-4" />
-                <span>Last verified <time class="tabular" datetime="{{ $dateModified->toDateString() }}">{{ $dateModified->format('j F Y') }}</time></span>
-            </span>
-        </x-slot:actions>
-    </x-page-header>
+    <x-page-header :title="$title" :breadcrumbs="[__('ui.goods.title') => locale_path('/vat-rates/categories'), $name => '']" />
 
     <div class="app-container space-y-6 py-8 sm:py-10">
+        <x-rate-freshness :updated="$summary['updated_at']" :checked="$summary['last_verified_at']" />
+
         <section class="app-surface overflow-hidden" aria-label="{{ $title }}">
-            <div class="relative overflow-x-auto">
-                <table class="app-table min-w-[44rem]">
-                    <thead>
-                        <tr>
-                            <th scope="col" class="pl-5 sm:pl-6">Country</th>
-                            <th scope="col" class="text-right">Rate</th>
-                            <th scope="col">Classification</th>
-                            <th scope="col">Effective from</th>
-                            <th scope="col" class="pr-5 sm:pr-6">Source</th>
-                        </tr>
-                    </thead>
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th scope="col" class="pl-5 sm:pl-6">{{ __('ui.top_calc.country') }}</th>
+                        <th scope="col" class="text-right">{{ $name }}</th>
+                        <th scope="col" class="hidden pr-6 text-right sm:table-cell">{{ __('ui.compare.standard_rate') }}</th>
+                    </tr>
+                </thead>
+                @foreach($listed as $row)
+                    @php($hasNotes = $row['rates']->contains(fn (array $rate) => $rate['notes'] !== []))
                     <tbody>
-                        @foreach($rules as $rule)
-                            <tr class="transition-colors hover:bg-surface-subtle">
-                                <td class="pl-5 sm:pl-6">
-                                    <a class="flex min-h-10 items-center gap-3 font-semibold text-ink hover:text-action" href="{{ locale_path('/vat-rates/'.$rule->country->slug.'/categories/'.$rule->category_slug) }}">
-                                        <x-ui.flag :iso="$rule->country->iso_code" size="lg" class="h-5 w-[1.625rem]" />
-                                        {{ $rule->country->name }}
-                                    </a>
-                                </td>
-                                <td class="tabular text-right text-base font-bold text-ink">{{ \App\Models\Country::formatRate($rule->rate) }}%</td>
-                                <td class="text-ink">{{ str($rule->rate_type)->replace('_', '-')->ucfirst() }}</td>
-                                <td class="tabular text-ink-muted">{{ $rule->effective_from?->format('j M Y') ?? 'Not specified' }}</td>
-                                <td class="pr-5 sm:pr-6">
-                                    <a class="inline-flex items-center gap-1 font-semibold text-action hover:text-action-deep hover:underline" href="{{ $rule->source_url }}" rel="nofollow noopener">
-                                        Official source
-                                        <x-ui.icon name="arrow-up-right" class="size-3.5" />
-                                    </a>
-                                </td>
+                        <tr>
+                            <th scope="row" class="pl-5 text-left sm:pl-6">
+                                <a class="flex min-h-8 items-center gap-3 font-semibold text-ink hover:text-action" href="{{ locale_path('/vat-rates/'.$row['country']->slug).'#'.$summary['slug'] }}">
+                                    <x-ui.flag :iso="$row['country']->iso_code" size="lg" class="h-5 w-[1.625rem]" />
+                                    {{ $row['country']->display_name }}
+                                </a>
+                            </th>
+                            <td class="pr-5 text-right sm:pr-4"><x-goods-rate-values :rates="$row['rates']" /></td>
+                            <td class="tabular hidden pr-6 text-right text-ink-muted sm:table-cell">{{ Country::formatPercent($row['country']->standard_rate) }}</td>
+                        </tr>
+                        @if($hasNotes)
+                            <tr>
+                                <td colspan="3" class="border-t-0 px-5 pt-0 pb-1 sm:pl-[4.125rem]"><x-goods-rate-notes :rates="$row['rates']" :of="$row['country']->display_name" /></td>
                             </tr>
-                        @endforeach
+                        @endif
                     </tbody>
-                </table>
-            </div>
+                @endforeach
+            </table>
         </section>
+
+        @if($notListed->isNotEmpty())
+            <section aria-labelledby="not-listed">
+                <h2 id="not-listed" class="text-lg font-semibold text-ink">{{ __('ui.goods.not_listed') }}</h2>
+                <p class="mt-1 max-w-[64ch] text-sm leading-6 text-ink-muted">{{ __('ui.goods.not_listed_text') }}</p>
+                <x-goods-country-links :countries="$notListed" class="mt-4" />
+            </section>
+        @endif
 
         <p class="app-note">
             <x-ui.icon name="info" class="mt-1 size-4 text-action" />
-            <span>Rates are references, not transaction-specific tax advice. Product classification, customer status and place-of-supply rules can change the applicable treatment.</span>
+            <span>{{ __('ui.goods.disclaimer') }}</span>
         </p>
+
+        <nav aria-label="{{ __('ui.goods.title') }}" class="flex flex-wrap gap-2">
+            @foreach($categories->reject(fn (array $category) => $category['slug'] === $summary['slug']) as $category)
+                <a class="app-chip" href="{{ locale_path('/vat-rates/categories/'.$category['slug']) }}">{{ GoodsCategories::name($category['slug']) }}</a>
+            @endforeach
+        </nav>
     </div>
 </div>

@@ -128,7 +128,8 @@
                         @endforeach
                     </ul>
                     <div class="mt-5 space-y-2">
-                        <a class="app-button-primary w-full" href="{{ locale_path('/vat-calculator') }}">Open VAT calculator</a>
+                        <a class="app-button-primary w-full" href="{{ locale_path('/cross-border-vat') }}">Check whose VAT applies</a>
+                        <a class="app-button-secondary w-full" href="{{ locale_path('/vat-calculator') }}">Open VAT calculator</a>
                         <a class="app-button-secondary w-full" href="{{ locale_path('/vat-number-validator') }}">Check a VAT number</a>
                     </div>
                 </div>

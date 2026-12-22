@@ -13,11 +13,15 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 - [ ] **Inline the CSS on a first visit.** Inlining the 16 KB (brotli) stylesheet moved first paint from about 1.24 s to 0.21 s after the HTML on production in the review's runs. Write it inline when a visitor has no CSS-version cookie, prefetch the file after load and use the normal link afterwards. Then keep the hero texture from being the phone LCP element (leave it out below 640px or make it small enough to be ignored).
 
 ### Medium
+- [x] **Compare every rate with the Commission's own list.** The site said its rates are checked against TEDB, but only a person did that. `vat:check-commission` now does it every Monday and files each difference as a rate report (6.3.0).
+- [x] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs. On since December 2026 (the home page answers with a 103).
 - [x] **The standard rate on a past or future day** in the calculator, the API and the MCP server (6.5.0).
 - [ ] **Reduced rates on a past day.** The dataset has standard rates only, and the Commission's list labels reduced rates differently from month to month, so each change needs its national source.
-- [ ] **Turn on Early Hints in Cloudflare** (Speed → Optimization). 5.4.0 sends the `Link` preload headers it needs.
 - [ ] **Start hidden widgets later.** `x-ignore` the search dialog, the phone menu, the language menu and the footer theme menu, and start them on idle or first use; make `RecentCountries` and `VatRateChanges` plain Blade components (home goes from 4 Livewire snapshots to 2).
-- [ ] **A /vat-rates hub and rate categories.** One indexable page per rate type, with the TEDB categories (food, books, medicines, hotels…) per country, and the distance-selling threshold. The largest content gap the SEO review found.
+- [x] **Which VAT applies to a sale.** Seller, customer and what is sold in, the country's VAT, who pays it and the invoice wording out: page, API and MCP (6.6.0).
+- [ ] **More cases in the cross-border tool.** Events, property, restaurants, passenger transport and vehicle hire as choices of their own; a reduced rate by category of goods; sellers with stock in more than one country.
+- [x] **A /vat-rates hub and rate categories.** The TEDB categories (food, books, medicines, hotels…) compared across the EU and listed per country (6.4.0).
+- [ ] **A page per rate type and the distance-selling threshold.** What is left of the content gap the SEO review found once the categories have their pages.
 - [ ] **Comparison pages that compare.** Each approved comparison is a table; add two or three sentences worked out from the data (rate gap, VAT on €100, last change) so the pages are not near-duplicates.
 - [ ] **Validator pages per country** say little that differs; add the country's format notes, where to find a VAT number on an invoice and the local name of the number.
 - [ ] **Map on phones.** The visual review found the map hard to use on a phone: small countries are hard to tap and the selected country's details sit away from the map. Show the selection next to the tap and lead with the ranked list on narrow screens.
@@ -35,7 +39,7 @@ Items identified during the audit/fix/growth/polish cycles. Grouped by priority.
 Measurements and the full list of what 5.3.0 fixed are in `docs/benchmarks/cycle-5.3/README.md`.
 
 ### High
-- [ ] **Country names in every language.** Titles, headings and questions say "MwSt-Rechner Germany" and "Calculateur de TVA pour Germany": `Country::name` is English and goes into every `:country` placeholder (55 keys × 23 languages). Add the CLDR name per locale (`lang/{locale}/countries.php`, generated once from PHP intl) and rewrite each template so the name fits the sentence's case (nominative forms such as "Niemcy: kalkulator VAT" where a language inflects). Native-language queries ("Mehrwertsteuer Deutschland") are the largest search gain left.
+- [x] **Country names in every language** (`Country::display_name`, from PHP intl). Titles, headings and questions say "MwSt-Rechner Germany" and "Calculateur de TVA pour Germany": `Country::name` is English and goes into every `:country` placeholder (55 keys × 23 languages). Add the CLDR name per locale (`lang/{locale}/countries.php`, generated once from PHP intl) and rewrite each template so the name fits the sentence's case (nominative forms such as "Niemcy: kalkulator VAT" where a language inflects). Native-language queries ("Mehrwertsteuer Deutschland") are the largest search gain left.
 - [ ] **Turn off Rocket Loader in Cloudflare** (Speed → Optimization → Content Optimization). 5.3.0 opts every script out, but the loader still injects its own script on every page.
 
 ### Medium
@@ -43,7 +47,7 @@ Measurements and the full list of what 5.3.0 fixed are in `docs/benchmarks/cycle
 - [ ] **Duplicate security headers.** HTML responses carry `X-Frame-Options` and `X-Content-Type-Options` twice (nginx and `SecurityHeaders`); keep one source.
 - [ ] **One brand name in titles.** Titles end in "| EU VAT Info", "| EU MwSt. Info", "| IVA na UE" and so on, while the WebSite entity and `og:site_name` say "EU VAT Info". Decide whether `ui.site_name` stays translated.
 - [ ] **Translate the embed widget builder** (`widget/embed.blade.php`, linked from the Tools menu in every language), or give it a `locale.` route and list it as English-only.
-- [ ] **A social image per country calculator** ("Germany VAT 19%"), rendered from the same template as `public/images/og-default.png`, regenerated when a rate changes.
+- [x] **A social image per country calculator** (`CountryOgImage`) ("Germany VAT 19%"), rendered from the same template as `public/images/og-default.png`, regenerated when a rate changes.
 - [x] **Rate history for France and Greece.** The dataset has both; the live database never received them. 6.5.0 loads the history once with a migration.
 - [ ] **Check the Roboto fallback on an Android phone.** Its 105% `size-adjust` was derived from Roboto's measured width against Arial, not measured on a device.
 

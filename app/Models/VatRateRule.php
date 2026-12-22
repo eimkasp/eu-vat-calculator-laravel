@@ -14,6 +14,8 @@ class VatRateRule extends Model
         'category_name',
         'rate_type',
         'rate',
+        'heading',
+        'note',
         'effective_from',
         'effective_to',
         'legal_basis',
@@ -76,12 +78,17 @@ class VatRateRule extends Model
             ->whereHas('country', fn (Builder $country) => $country->where('is_eu_member', true));
     }
 
+    /**
+     * In force today. The Commission's list says what applies on a date, not since when, so a rule without a start
+     * date counts as in force.
+     */
     public function scopeCurrent(Builder $query): Builder
     {
         return $query
-            ->whereNotNull('effective_from')
             ->where(function (Builder $effectiveFrom) {
-                $effectiveFrom->whereDate('effective_from', '<=', today());
+                $effectiveFrom
+                    ->whereNull('effective_from')
+                    ->orWhereDate('effective_from', '<=', today());
             })
             ->where(function (Builder $effectiveTo) {
                 $effectiveTo
