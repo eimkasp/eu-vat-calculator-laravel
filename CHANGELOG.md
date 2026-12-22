@@ -4,6 +4,14 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.7.1] — 2026-12-22 — API errors in JSON
+
+### Fixed
+- **API errors** — a wrong or missing parameter, an unknown country and a wrong path now always get a JSON answer that says what is wrong. Callers that did not ask for JSON were sent to the home page or got an HTML page.
+- **No ads on the OSS return** — the ad script no longer loads on the page where you open your sales.
+
+---
+
 ## [6.7.0] — 2026-12-22 — VAT per country for the OSS return
 
 ### New

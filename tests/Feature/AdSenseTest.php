@@ -113,6 +113,8 @@ it('keeps the AdSense script off non-content, legal, utility, and thin calculati
     'contact' => '/contact',
     'terms' => '/terms',
     'privacy' => '/privacy',
+    'OSS return, where visitors open their sales' => '/oss-vat-return',
+    'translated OSS return' => '/de/oss-vat-return',
     'donate' => '/donate',
     'sitemap' => '/sitemap',
     'tools' => '/tools',
