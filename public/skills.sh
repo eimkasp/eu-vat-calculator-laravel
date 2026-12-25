@@ -7,7 +7,7 @@ cat <<'EOF'
 {
   "name": "EU VAT Info",
   "url": "https://eu-vat.info",
-  "description": "Free, daily-updated EU VAT rates, calculators, VIES validation, and MCP server for all 27 EU member states.",
+  "description": "Free EU VAT rates updated weekly, calculators, VIES validation, and MCP server for all 27 EU member states.",
   "auth": "none",
   "mcp_server": "https://eu-vat.info/api/mcp",
   "discovery": {
