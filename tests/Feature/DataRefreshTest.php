@@ -7,9 +7,6 @@ use App\Models\Country;
 use App\Models\VatRate;
 use App\Models\VatRateChange;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 // ── VAT History Page ──────────────────────────────────────────────────────
 
@@ -56,7 +53,7 @@ it('links the rate history from the header, the home page and the footer', funct
 
 // ── Data Refresh Jobs ──────────────────────────────────────────────────────
 
-it('verify integrity job syncs every rate type but the reduced rates', function () {
+it('corrects every rate but the reduced ones in the integrity job', function () {
     $country = Country::factory()->create([
         'iso_code' => 'XX',
         'standard_rate' => 15.0,

@@ -126,8 +126,6 @@ it('includes x402 entry in api-catalog linkset', function () {
     expect($x402Entry)->toHaveKey('describes');
 });
 
-// ── OAuth Protected Resource includes x402 ──────────────────────────────────
-
 // ── ACP Discovery Document ──────────────────────────────────────────────────
 
 it('serves ACP discovery document at /.well-known/acp.json', function () {

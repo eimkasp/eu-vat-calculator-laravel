@@ -1,9 +1,6 @@
 <?php
 
 use App\Models\Country;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 // ── GET /api/countries ────────────────────────────────────────────────────────
 

@@ -65,8 +65,6 @@ it('does not affect free API routes when x402 is enabled', function () {
         ->assertSuccessful();
 });
 
-// ── PAYMENT-REQUIRED header is valid base64 JSON ────────────────────────────
-
 // ── Premium endpoints return enriched data ──────────────────────────────────
 
 it('returns enriched data from premium vat-rates endpoint', function () {
@@ -121,8 +119,6 @@ it('returns API discovery index from /api root', function () {
             'x402' => ['info', 'protocol', 'version', 'network', 'enabled', 'endpoints'],
         ]);
 });
-
-// ── x402 info endpoint includes full discovery fields ───────────────────────
 
 // ── 402 response includes CORS expose headers ───────────────────────────────
 

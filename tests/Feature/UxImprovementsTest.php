@@ -2,9 +2,6 @@
 
 use App\Models\Country;
 use App\Support\EuropeMapSvg;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Country::factory()->create([
@@ -38,8 +35,6 @@ beforeEach(function () {
     ]);
 });
 
-// ── /vat-changes route is enabled (VAT History page) ──────────────────────
-
 // ── VAT Map improvements ───────────────────────────────────────────────────
 
 it('shows the map and links every country rate to its calculator', function () {
@@ -65,12 +60,6 @@ it('renders an accessible choropleth with a colour bucket per country', function
         ->and(EuropeMapSvg::bucket(21.5))->toBe(2)
         ->and(EuropeMapSvg::bucket(27))->toBe(4);
 });
-
-// ── Calculator compactness (view assertions) ───────────────────────────────
-
-// ── XML sitemap is valid and accessible ─────────────────────────────────────
-
-// ── robots.txt and llms.txt exclude vat-changes ────────────────────────────
 
 it('robots txt does not reference vat-changes', function () {
     $content = file_get_contents(public_path('robots.txt'));

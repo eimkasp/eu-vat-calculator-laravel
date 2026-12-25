@@ -2,9 +2,6 @@
 
 use App\Models\Country;
 use App\Models\VatRate;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 it('selects EU and configured other European calculator countries', function () {
     config()->set('calculator.additional_country_slugs', ['norway']);

@@ -1,9 +1,6 @@
 <?php
 
 use App\Models\Country;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 it('calculates country rank correctly', function () {
     Country::factory()->create(['standard_rate' => 25, 'slug' => 'country-high']);
