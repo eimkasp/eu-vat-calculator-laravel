@@ -721,11 +721,14 @@ class V1Controller extends Controller
                             'data' => [
                                 'type' => 'object',
                                 'properties' => [
-                                    'valid' => ['type' => 'boolean'],
+                                    'valid' => ['type' => 'boolean', 'description' => 'Also false when the number could not be checked: read error_code first.'],
                                     'country_code' => ['type' => 'string'],
                                     'vat_number' => ['type' => 'string'],
-                                    'company_name' => ['type' => ['string', 'null']],
-                                    'company_address' => ['type' => ['string', 'null']],
+                                    'name' => ['type' => ['string', 'null']],
+                                    'address' => ['type' => ['string', 'null']],
+                                    'source' => ['type' => 'string', 'enum' => ['vies_api', 'cache', 'database', 'database_fallback', 'error']],
+                                    'error' => ['type' => 'string', 'description' => 'Only when the number could not be checked'],
+                                    'error_code' => ['type' => 'string', 'description' => 'Only when the number could not be checked. INVALID_INPUT and codes that start with VOW-ERR mean VIES rejected the format; any other code, such as MS_UNAVAILABLE, means VIES or the member state did not answer.'],
                                 ],
                             ],
                         ],

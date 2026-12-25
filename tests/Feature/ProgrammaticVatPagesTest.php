@@ -169,3 +169,12 @@ it('keeps non-EU changes out of the canonical changes page and freshness data', 
         ->assertSee('"dateModified":"2026-04-01T', false)
         ->assertDontSee('"dateModified":"2026-06-01T', false);
 });
+
+it('writes the amounts on the popular calculations pages the way each language does', function () {
+    Country::factory()->create(['name' => 'Germany', 'slug' => 'germany', 'iso_code' => 'DE', 'standard_rate' => 19]);
+
+    $this->get('/top-vat-calculations/1000')->assertOk()->assertSee('VAT on €1,000');
+    $this->get('/de/top-vat-calculations/1000')->assertOk()
+        ->assertSee("MwSt. auf 1.000\u{a0}€")
+        ->assertDontSee('€1,000');
+});

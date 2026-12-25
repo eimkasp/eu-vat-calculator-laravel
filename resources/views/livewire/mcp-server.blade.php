@@ -10,8 +10,11 @@
     $icons = [
         'get_all_vat_rates' => 'grid',
         'get_country_vat_rate' => 'map-pin',
+        'get_vat_rates_by_category' => 'tag',
         'calculate_vat' => 'calculator',
+        'get_vat_treatment' => 'globe',
         'compare_vat_rates' => 'trending-up',
+        'prepare_oss_return' => 'file-text',
         'get_vat_rate_changes' => 'history',
         'validate_vat_number' => 'shield-check',
     ];
@@ -147,7 +150,7 @@
         <section aria-labelledby="mcp-tools">
             <div class="max-w-3xl">
                 <h2 id="mcp-tools" class="text-2xl font-semibold tracking-[-0.02em] text-ink">{{ __('ui.mcp_page.tools_heading') }}</h2>
-                <p class="mt-2 text-base leading-7 text-ink-muted">{{ __('ui.mcp_page.tools_desc') }}</p>
+                <p class="mt-2 text-base leading-7 text-ink-muted">{{ __('ui.mcp_page.tools_desc', ['count' => count($tools)]) }}</p>
             </div>
 
             <ul class="mt-6 grid gap-4 md:grid-cols-2">

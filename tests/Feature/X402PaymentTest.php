@@ -3,6 +3,8 @@
 use App\Models\Country;
 use App\Models\VatRateChange;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Testing\TestResponse;
 
 uses(RefreshDatabase::class);
 
@@ -261,4 +263,41 @@ it('returns Access-Control-Expose-Headers on 402 response', function () {
 
     $response->assertStatus(402);
     $response->assertHeader('Access-Control-Expose-Headers', 'PAYMENT-REQUIRED, PAYMENT-RESPONSE');
+});
+
+// ── Settlement ──────────────────────────────────────────────────────────────
+
+function payX402(string $url, array $settlement = ['success' => true]): TestResponse
+{
+    config(['x402.enabled' => true, 'x402.wallet_address' => '0xTestWalletAddress', 'x402.facilitator_url' => 'https://facilitator.test']);
+    Http::fake([
+        'facilitator.test/verify' => Http::response(['isValid' => true]),
+        'facilitator.test/settle' => Http::response($settlement),
+    ]);
+
+    return test()->getJson($url, ['PAYMENT-SIGNATURE' => base64_encode('{}')]);
+}
+
+it('takes the payment and says so', function () {
+    $response = payX402('/api/x402/donate')->assertOk();
+
+    expect(json_decode(base64_decode($response->headers->get('PAYMENT-RESPONSE')), true)['success'])->toBeTrue();
+});
+
+it('says when the payment did not go through', function () {
+    $response = payX402('/api/x402/donate', ['success' => false, 'errorReason' => 'insufficient_funds'])->assertOk();
+
+    expect(json_decode(base64_decode($response->headers->get('PAYMENT-RESPONSE')), true)['success'])->toBeFalse();
+});
+
+it('takes no payment for an error', function () {
+    payX402('/api/x402/premium/country/atlantis')->assertNotFound()->assertHeaderMissing('PAYMENT-RESPONSE');
+
+    Http::assertNotSent(fn ($request) => str_ends_with($request->url(), '/settle'));
+});
+
+it('asks for payment when the path is percent-encoded', function () {
+    config(['x402.enabled' => true, 'x402.wallet_address' => '0xTestWalletAddress']);
+
+    $this->getJson('/api/x402/premium/vat%2Drates')->assertStatus(402);
 });

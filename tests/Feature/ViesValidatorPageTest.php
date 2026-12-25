@@ -2,6 +2,7 @@
 
 use App\Livewire\ViesValidatorPage;
 use App\Models\Country;
+use App\Models\VatValidationCache;
 use App\Models\VatValidationLog;
 use App\Services\ViesValidationService;
 use Illuminate\Support\Facades\Cache;
@@ -159,4 +160,59 @@ it('falls back to the stored result when VIES is down', function () {
     expect($result['source'])->toBe('database_fallback')
         ->and($result['valid'])->toBeTrue()
         ->and($result['name'])->toBe('ACME');
+});
+
+it('keeps the VIES answer when the browser or the company has a very long name', function () {
+    fakeVies(['valid' => true, 'name' => str_repeat('Ω', 300), 'address' => str_repeat('Ω', 300)]);
+    request()->headers->set('User-Agent', str_repeat('a', 400));
+
+    $result = app(ViesValidationService::class)->validate('DE', '123456789');
+    $log = VatValidationLog::sole();
+
+    expect($result['valid'])->toBeTrue()
+        ->and($result['source'])->toBe('vies_api')
+        ->and(mb_strlen($log->user_agent))->toBe(255)
+        ->and(mb_strlen($log->name))->toBe(255)
+        ->and(mb_strlen($log->address))->toBe(255)
+        ->and(mb_strlen(VatValidationCache::sole()->name))->toBe(255);
+});
+
+it('matches company names in every alphabet', function (string $given, string $registered, bool $match) {
+    fakeVies(['valid' => true, 'name' => $registered, 'address' => null]);
+
+    expect(app(ViesValidationService::class)->validate('DE', '123456789', $given)['name_match']['is_match'])->toBe($match);
+})->with([
+    'Greek' => ['Αφοί Παπαδόπουλοι ΑΕ', 'ΑΦΟΙ ΠΑΠΑΔΟΠΟΥΛΟΙ Α.Ε.', true],
+    'Bulgarian' => ['Европейска банка ООД', 'ЕВРОПЕЙСКА БАНКА ООД', true],
+    'Bulgarian in Latin letters' => ['Evropeyska banka OOD', 'ЕВРОПЕЙСКА БАНКА ООД', true],
+    'German' => ['Grosse Söhne GmbH', 'GROßE SÖHNE GMBH', true],
+    'another Greek company' => ['Παπαδόπουλος ΑΕ', 'ΔΕΗ ΑΕ', false],
+]);
+
+it('documents what the API answers when VIES is down', function () {
+    fakeVies(['actionSucceed' => false, 'errorWrappers' => [['error' => 'MS_UNAVAILABLE']]]);
+    $number = ['country_code' => 'DE', 'vat_number' => '123456789'];
+
+    $this->postJson('/api/vat/validation/validate', $number)->assertOk()
+        ->assertJsonPath('data.valid', false)
+        ->assertJsonPath('data.error_code', 'MS_UNAVAILABLE')
+        ->assertJsonPath('data.source', 'error');
+
+    $documented = $this->getJson('/api/v1/openapi.json')->assertOk()->json('components.schemas.ValidationResponse.properties.data.properties');
+    $answer = $this->postJson('/api/v1/validate', $number)->assertOk()->json('data');
+
+    expect(array_diff(array_keys($answer), array_keys($documented)))->toBe([]);
+
+    $this->get('/vat-validation-api')->assertOk()->assertSee('data.error_code')->assertDontSee('503');
+});
+
+it('describes the fields of a checked number in the OpenAPI file', function () {
+    fakeVies(['valid' => true, 'name' => 'ACME', 'address' => 'Berlin']);
+
+    $answer = $this->postJson('/api/v1/validate', ['country_code' => 'DE', 'vat_number' => '123456789'])->assertOk()->json('data');
+    $documented = $this->getJson('/api/v1/openapi.json')->json('components.schemas.ValidationResponse.properties.data.properties');
+
+    expect($documented)->toHaveKeys(['name', 'address', 'source'])->not->toHaveKeys(['company_name', 'company_address'])
+        ->and($answer)->toHaveKeys(['name', 'address', 'source'])
+        ->and($documented['source']['enum'])->toContain($answer['source']);
 });

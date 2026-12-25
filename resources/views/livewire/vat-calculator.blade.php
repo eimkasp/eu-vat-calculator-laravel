@@ -193,10 +193,7 @@
             </div>
 
             <section class="app-surface app-deferred p-6 sm:p-8" aria-labelledby="calc-guide-heading">
-                <div class="max-w-3xl">
-                    <h2 id="calc-guide-heading" class="text-2xl font-semibold tracking-[-0.02em] text-ink">{{ __('ui.calculator.guide_heading') }}</h2>
-                    <p class="mt-2 max-w-[68ch] text-base leading-7 text-ink-muted">{{ __('ui.calculator.guide_intro') }}</p>
-                </div>
+                <h2 id="calc-guide-heading" class="text-2xl font-semibold tracking-[-0.02em] text-ink">{{ __('ui.calculator.guide_heading') }}</h2>
 
                 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
                     <div class="space-y-2">
