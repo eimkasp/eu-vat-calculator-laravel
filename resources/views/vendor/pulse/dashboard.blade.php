@@ -5,9 +5,12 @@
 
     <livewire:pulse.queues cols="4" />
 
-    <livewire:pulse.cache cols="4" />
-
-    <livewire:pulse.slow-queries cols="8" />
+    @if(config('pulse.recorders.'.\Laravel\Pulse\Recorders\CacheInteractions::class.'.enabled'))
+        <livewire:pulse.cache cols="4" />
+        <livewire:pulse.slow-queries cols="8" />
+    @else
+        <livewire:pulse.slow-queries cols="full" />
+    @endif
 
     <livewire:pulse.exceptions cols="6" />
 
