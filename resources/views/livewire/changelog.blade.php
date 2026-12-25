@@ -78,7 +78,7 @@
                                                         @else
                                                             <li class="flex items-start gap-3 text-[0.9375rem] leading-7 text-ink-muted">
                                                                 <x-ui.icon name="minus" class="mt-1.5 size-4 shrink-0 text-ink-quiet" />
-                                                                <span class="min-w-0 [overflow-wrap:anywhere] [&_a]:text-action [&_a]:underline [&_code]:rounded-xs [&_code]:bg-surface-muted [&_code]:px-1 [&_strong]:font-semibold [&_strong]:text-ink">{!! Str::inlineMarkdown($item['text'], ['html_input' => 'escape', 'allow_unsafe_links' => false]) !!}</span>
+                                                                <span class="min-w-0 [overflow-wrap:anywhere] [&_a]:text-action [&_a]:underline [&_code]:rounded-xs [&_code]:bg-surface-muted [&_code]:px-1 [&_strong]:font-semibold [&_strong]:text-ink">{!! $item['html'] !!}</span>
                                                             </li>
                                                         @endif
                                                     @endforeach

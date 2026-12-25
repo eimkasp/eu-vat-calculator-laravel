@@ -2,18 +2,12 @@
 
 namespace App\Livewire;
 
+use App\Support\InlineMarkdown;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
 
 class Changelog extends Component
 {
-    public array $releases = [];
-
-    public function mount(): void
-    {
-        $this->releases = Cache::remember('app_changelog', 3600, fn () => $this->parseChangelog());
-    }
-
     private function parseChangelog(): array
     {
         $path = base_path('CHANGELOG.md');
@@ -98,7 +92,7 @@ class Changelog extends Component
                 if ($currentGroup === null) {
                     $currentGroup = 'Changes';
                 }
-                $currentItems[] = ['type' => 'item', 'text' => trim($m[1])];
+                $currentItems[] = ['type' => 'item', 'html' => InlineMarkdown::toHtml(trim($m[1]))];
 
                 continue;
             }
@@ -121,6 +115,9 @@ class Changelog extends Component
 
     public function render()
     {
-        return view('livewire.changelog');
+        // Not a public property: Livewire would write the whole list into the page a second time.
+        return view('livewire.changelog', [
+            'releases' => Cache::remember('app_changelog_html', 3600, fn () => $this->parseChangelog()),
+        ]);
     }
 }
