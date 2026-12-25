@@ -15,7 +15,8 @@ class LatestAnalytics extends TableWidget
     public function table(Table $table): Table
     {
         return $table
-            ->query(CountryAnalytic::query()->with('country')->latest()->limit(5))
+            // Without its own order by id, Filament sorts equal times by ascending id, which reads the whole table.
+            ->query(CountryAnalytic::query()->with('country')->latest()->latest('id')->limit(5))
             ->paginated(false)
             ->columns([
                 TextColumn::make('country.name'),
