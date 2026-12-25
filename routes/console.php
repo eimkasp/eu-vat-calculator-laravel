@@ -3,6 +3,7 @@
 use App\Jobs\GenerateVatRateChanges;
 use App\Jobs\UpdateVatRates;
 use App\Jobs\VerifyVatRatesIntegrity;
+use App\Models\CountryAnalytic;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -49,6 +50,15 @@ Schedule::command('vat-changes:notify-subscribers')->dailyAt('05:00')
     ->withoutOverlapping()
     ->onOneServer()
     ->appendOutputTo(storage_path('logs/vat-change-notifications.log'));
+
+// Statistics past the 12 months in the privacy policy, and cache rows nobody will read again.
+Schedule::command('model:prune', ['--model' => CountryAnalytic::class])->dailyAt('03:30')
+    ->withoutOverlapping()
+    ->onOneServer();
+
+Schedule::command('cache:prune-expired')->dailyAt('03:35')
+    ->withoutOverlapping()
+    ->onOneServer();
 
 // Draw the social images of the country pages that are missing, after the rate jobs above: a rate
 // change gives a country a new image URL (App\Support\Seo\CountryOgImage).
