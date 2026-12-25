@@ -267,6 +267,7 @@ php artisan design-system:storybook  # Regenerate the stories after changing an 
 
 # Testing (clear cached config first: with it, tests run against the real database and refresh it)
 composer check                       # Everything before a push: Pint, all tests, the asset and Storybook build
+composer check:fast                  # While you work, never as evidence: Pint on uncommitted files, tests outside the `slow` group (tests/Pest.php), no builds
 php artisan optimize:clear
 php artisan test                     # Run all tests
 ./vendor/bin/pest                    # Run Pest tests
