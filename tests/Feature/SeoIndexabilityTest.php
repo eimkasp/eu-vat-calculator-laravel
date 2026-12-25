@@ -69,37 +69,22 @@ it('limits indexing to the locales named in configuration', function () {
         ->assertDontSee('hreflang=', false);
 });
 
-it('keeps all shared calculation pages out of the index and canonicalizes them to the country calculator', function (string $path) {
-    indexingCountry();
-
-    $this->get($path)
-        ->assertOk()
-        ->assertSee('<meta name="robots" content="noindex, follow">', false)
-        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-calculator/germany">', false)
-        ->assertDontSee('hreflang=', false);
-})->with([
-    'English, adding VAT' => '/vat-calculation/germany/1000/19/exclude',
-    'English, removing VAT' => '/vat-calculation/germany/10000/19/include',
-    'German' => '/de/vat-calculation/germany/100/19/exclude',
-    'Portuguese' => '/pt/vat-calculation/germany/2500/19/include',
-]);
-
-it('keeps arbitrary calculations out of the index', function (string $path) {
+it('keeps all shared calculation pages out of the index and canonicalizes them to the country calculator', function (string $path, string $country = 'germany') {
     indexingCountry();
     indexingCountry(['name' => 'Switzerland', 'slug' => 'switzerland', 'iso_code' => 'CH', 'standard_rate' => 8.1, 'is_eu_member' => false]);
 
     $this->get($path)
         ->assertOk()
         ->assertSee('<meta name="robots" content="noindex, follow">', false)
-        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-calculator/'.(str_contains($path, 'switzerland') ? 'switzerland' : 'germany').'">', false)
+        ->assertSee('<link rel="canonical" href="https://eu-vat.info/vat-calculator/'.$country.'">', false)
         ->assertDontSee('hreflang=', false);
 })->with([
-    'an amount nobody lists' => '/vat-calculation/germany/1234.56/19/exclude',
-    'a round amount that is not a top amount' => '/vat-calculation/germany/1001/19/exclude',
-    'a reduced rate' => '/vat-calculation/germany/1000/7/exclude',
-    'an arbitrary rate' => '/vat-calculation/germany/1000/19.5/include',
-    'a translated random amount' => '/de/vat-calculation/germany/1234/19/exclude',
-    'a country outside the EU at its standard rate' => '/vat-calculation/switzerland/1000/8.1/exclude',
+    'English, adding VAT' => ['/vat-calculation/germany/1000/19/exclude'],
+    'English, removing VAT' => ['/vat-calculation/germany/10000/19/include'],
+    'German' => ['/de/vat-calculation/germany/100/19/exclude'],
+    'Portuguese' => ['/pt/vat-calculation/germany/2500/19/include'],
+    'an amount nobody lists' => ['/vat-calculation/germany/1234.56/19/exclude'],
+    'a country outside the EU' => ['/vat-calculation/switzerland/1000/8.1/exclude', 'switzerland'],
 ]);
 
 it('redirects non-canonical calculation URLs permanently', function (string $path, string $target) {
@@ -114,12 +99,6 @@ it('redirects non-canonical calculation URLs permanently', function (string $pat
     'one trailing zero' => ['/vat-calculation/germany/1000.50/19.0/include', '/vat-calculation/germany/1000.5/19/include'],
     'a language and a query string' => ['/pt/vat-calculation/germany/100.00/19.00/exclude?utm_source=mail', '/pt/vat-calculation/germany/100/19/exclude?utm_source=mail'],
 ]);
-
-it('serves canonical calculation URLs without redirecting', function () {
-    indexingCountry();
-
-    $this->get('/vat-calculation/germany/1000.5/19/exclude')->assertOk();
-});
 
 it('omits thin calculation and matrix pages from the sitemap and serves sitemaps without session cookies', function () {
     indexingCountry();

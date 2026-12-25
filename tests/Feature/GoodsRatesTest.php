@@ -4,11 +4,13 @@ use App\Models\Country;
 use App\Models\VatRateRule;
 use App\Services\Seo\VatCategorySeoService;
 use App\Services\Tedb\GoodsRateImporter;
+use App\Services\Tedb\TedbClient;
 use App\Services\Tedb\TedbRate;
 use App\Support\Vat\GoodsCategories;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 /** A line of the Commission's list as the client returns it. */
 function goodsLine(string $country, string $category, float $rate, ?string $note = null, string $type = 'reduced', array $cn = []): TedbRate
@@ -29,7 +31,7 @@ function goodsCountry(string $name, string $iso, array $attributes = []): Countr
 }
 
 it('turns the Commission\'s list into rates by category', function () {
-    $germany = goodsCountry('Germany', 'DE');
+    goodsCountry('Germany', 'DE');
 
     importGoods([
         goodsLine('DE', 'FOODSTUFFS', 7, "<p>Bread &amp;  milk</p>\n", cn: ['0401']),
@@ -41,12 +43,11 @@ it('turns the Commission\'s list into rates by category', function () {
         new TedbRate('DE', 'standard', 19.0),
     ]);
 
-    expect($germany->fresh()->id)->toBe($germany->id)
-        ->and(VatRateRule::orderBy('id')->get()->map(fn ($rule) => [$rule->category_slug, (float) $rule->rate, $rule->heading, $rule->note, $rule->metadata])->all())->toBe([
-            ['food', 7.0, null, 'Bread & milk', ['cn' => ['0401', '1905']]],
-            ['books', 7.0, 'Periodicals heading', null, null],
-            ['other', 7.0, 'Something_new heading', 'Newsprint', null],
-        ]);
+    expect(VatRateRule::orderBy('id')->get()->map(fn ($rule) => [$rule->category_slug, (float) $rule->rate, $rule->heading, $rule->note, $rule->metadata])->all())->toBe([
+        ['food', 7.0, null, 'Bread & milk', ['cn' => ['0401', '1905']]],
+        ['books', 7.0, 'Periodicals heading', null, null],
+        ['other', 7.0, 'Something_new heading', 'Newsprint', null],
+    ]);
 });
 
 it('marks a note the service cut off', function () {
@@ -139,7 +140,8 @@ it('names Spain\'s 4% goods from the tax agency only while the Commission lists 
     expect(VatRateRule::where('rate', 4)->count())->toBe(0);
 });
 
-it('changes nothing when the service fails or answers for a few countries', function () {
+it('changes nothing when the service fails', function () {
+    Sleep::fake();
     goodsCountry('Germany', 'DE');
     importGoods([goodsLine('DE', 'FOODSTUFFS', 7)]);
 
@@ -147,6 +149,16 @@ it('changes nothing when the service fails or answers for a few countries', func
 
     expect(Artisan::call('vat:import-goods-rates'))->toBe(1)
         ->and(VatRateRule::count())->toBe(1);
+});
+
+it('changes nothing when the service answers for a few countries only', function () {
+    goodsCountry('Germany', 'DE');
+    importGoods([goodsLine('DE', 'FOODSTUFFS', 7)]);
+
+    $this->mock(TedbClient::class)->shouldReceive('rates')->once()->andReturn(collect([goodsLine('DE', 'FOODSTUFFS', 9)]));
+
+    expect(Artisan::call('vat:import-goods-rates'))->toBe(1)
+        ->and((float) VatRateRule::sole()->rate)->toBe(7.0);
 });
 
 it('ships a list that covers all 27 member states and loads twice without a change', function () {

@@ -15,15 +15,11 @@ it('seeds a working site with every EU member state flagged for VIES', function 
     $this->getJson(route('vat-dataset.json'))->assertOk()->assertJsonCount(count(Country::EU_MEMBER_CODES), 'data');
 });
 
-it('seeds the current standard rate from the rate history', function () {
+it('seeds the standard, reduced, super-reduced and parking rates in force today', function () {
     $this->seed();
 
     expect(Country::query()->whereIn('iso_code', ['EE', 'FI', 'RO', 'SK'])->orderBy('iso_code')->pluck('standard_rate', 'iso_code')->map(fn ($rate) => (float) $rate)->all())
         ->toBe(['EE' => 24.0, 'FI' => 25.5, 'RO' => 21.0, 'SK' => 23.0]);
-});
-
-it('seeds the reduced, super-reduced and parking rates in force today', function () {
-    $this->seed();
 
     $rates = Country::query()->whereIn('iso_code', ['AT', 'EE', 'FI', 'GR', 'LT', 'RO', 'SK'])->orderBy('iso_code')->get()
         ->mapWithKeys(fn (Country $country) => [$country->iso_code => [$country->reducedRates(), $country->super_reduced_rate === null ? null : (float) $country->super_reduced_rate]])
