@@ -280,6 +280,10 @@ php artisan db:seed                  # Seed data (then applies vat:verify --fix,
 # Sitemap
 php artisan sitemap:generate         # Or visit /sitemap/generate
 
+# Performance: counts CPU instructions, so it is right on a busy machine and needs no queue or lock
+php scripts/measure.php /vat-calculator/germany                    # One warm request: instructions, CPU time, queries
+php scripts/measure.php --against=<checkout> /vat-calculator       # Before and after, in this and another checkout
+
 # Cache
 php artisan cache:clear
 php artisan config:clear
