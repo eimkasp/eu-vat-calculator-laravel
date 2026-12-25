@@ -1,4 +1,5 @@
 import { MAX_AMOUNT, calculateVat, formatMoney, formatPercent, normalizeSearch, parseAmount, round2 } from './vat';
+import { rateField } from './rate-field';
 
 const THEME_KEY = 'theme';
 
@@ -1023,26 +1024,20 @@ document.addEventListener('alpine:init', () => {
         },
     }));
 
-    // The hero ground: an ASCII field on an 8 × 16 cell. Raw, drifting cells on the left resolve into one column per
-    // member state on the right, each as tall as its standard rate. Paused off screen, one still under reduced motion.
+    // The hero ground (its picture is drawn by rate-field.js). Paused off screen, one still under reduced motion.
     Alpine.data('rateField', (rates = []) => ({
         init() {
             const ground = this.$el;
             const host = ground.parentElement;
             const canvas = document.createElement('canvas');
             const context = canvas.getContext('2d');
-            const ramp = ' .:-=+*#%@';
-            const sorted = [...rates].map(Number).filter((rate) => rate > 0).sort((a, b) => a - b);
-            const low = sorted[0] ?? 0;
-            const high = sorted[sorted.length - 1] ?? 1;
+            const field = rateField(context, rates);
             const still = prefersReducedMotion();
-            let columns = 0;
-            let rows = 0;
             let colors = [];
             let time = 0;
             let frame = 0;
             let last = 0;
-            let visible = true;
+            let visible = false;
             let pointer = null;
 
             const readColors = () => {
@@ -1054,87 +1049,43 @@ document.addEventListener('alpine:init', () => {
                 const ratio = Math.min(window.devicePixelRatio || 1, 2);
                 canvas.width = ground.clientWidth * ratio;
                 canvas.height = ground.clientHeight * ratio;
-                columns = Math.ceil(ground.clientWidth / 8);
-                rows = Math.ceil(ground.clientHeight / 16);
                 context.setTransform(ratio, 0, 0, ratio, 0, 0);
                 context.font = '500 12px "JetBrains Mono Variable", ui-monospace, monospace';
                 context.textBaseline = 'top';
+                field.resize(ground.clientWidth, ground.clientHeight, ratio);
             };
 
-            const density = (column, row) => {
-                const x = column / columns;
-                const start = Math.floor(columns * 0.55);
-                let value = (Math.sin(column * 0.37 + time * 0.9) * Math.cos(row * 0.53 - time * 0.6) + Math.sin((column + row) * 0.11 + time * 0.4)) * 0.22 + 0.42;
-                value *= Math.min(1, Math.max(0, (x - 0.3) / 0.4)) * Math.min(1, (rows - row) / (rows * 0.2)) * 0.6;
+            // The whole picture, or only what changed since the last frame.
+            const draw = (all = true) => field.draw(time, pointer, colors, all);
 
-                if (sorted.length && column >= start) {
-                    const width = (columns - start) / sorted.length;
-                    const index = Math.min(sorted.length - 1, Math.floor((column - start) / width));
-                    const height = 0.3 + ((sorted[index] - low) / (high - low || 1)) * 0.55;
-                    const floor = rows - 4;
-                    const top = floor * (1 - height);
-
-                    if ((column - start) % width < width - 1 && row >= top && row < floor) {
-                        value = Math.max(value, 0.95 - ((row - top) / (floor - top)) * 0.5);
-                    }
-                }
-
-                if (pointer) {
-                    const distance = Math.hypot(column - pointer.column, (row - pointer.row) * 2);
-                    value += distance < 9 ? (1 - distance / 9) * 0.3 : 0;
-                }
-
-                return Math.min(1, value);
-            };
-
-            const draw = () => {
-                context.clearRect(0, 0, canvas.width, canvas.height);
-
-                for (let column = 0; column < columns; column++) {
-                    for (let row = 0; row < rows; row++) {
-                        const value = density(column, row);
-
-                        if (value < 0.14) {
-                            continue;
-                        }
-
-                        context.fillStyle = value > 0.9 ? colors[4] : colors[Math.min(3, Math.floor(value * 4))];
-                        context.fillText(ramp[Math.round(value * (ramp.length - 1))], column * 8, row * 16);
-                    }
-                }
-            };
-
+            // 30 frames a second. Sleeping with a timer between them does not help, measured in Chrome: asking for a frame
+            // early saves no callback, asking late drops to 26 frames.
             const tick = (now) => {
-                frame = 0;
-
-                if (!visible || document.hidden) {
-                    return;
-                }
-
                 if (now - last > 33) {
                     last = now;
                     time += 0.035;
-                    draw();
+                    draw(false);
                 }
 
                 frame = requestAnimationFrame(tick);
             };
 
             const play = () => {
-                if (!still && !frame) {
+                cancelAnimationFrame(frame);
+
+                if (visible && !document.hidden) {
                     frame = requestAnimationFrame(tick);
                 }
             };
 
             ground.append(canvas);
-            readColors();
-            resize();
-            draw();
             ground.dataset.ready = '';
+            readColors();
 
+            // Its first call comes before the first paint and draws the first picture.
             new ResizeObserver(() => { resize(); draw(); }).observe(ground);
             new MutationObserver(() => { readColors(); draw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-            document.fonts?.ready.then(draw);
+            document.fonts?.addEventListener('loadingdone', () => draw());
 
             if (still) {
                 return;
@@ -1142,15 +1093,22 @@ document.addEventListener('alpine:init', () => {
 
             new IntersectionObserver(([entry]) => {
                 visible = entry.isIntersecting;
-                visible ? play() : cancelAnimationFrame(frame);
+                play();
             }).observe(ground);
-            document.addEventListener('visibilitychange', play);
+            document.addEventListener('visibilitychange', () => {
+                // A browser may drop the canvas of a hidden tab.
+                if (!document.hidden) {
+                    resize();
+                    draw();
+                }
+
+                play();
+            });
             host.addEventListener('pointermove', (event) => {
                 const box = ground.getBoundingClientRect();
                 pointer = { column: (event.clientX - box.left) / 8, row: (event.clientY - box.top) / 16 };
             });
             host.addEventListener('pointerleave', () => { pointer = null; });
-            play();
         },
     }));
 
