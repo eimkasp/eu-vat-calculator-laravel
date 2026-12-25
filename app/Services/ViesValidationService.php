@@ -165,7 +165,7 @@ class ViesValidationService
     }
 
     /**
-     * Fuzzy string matching with flexibility for Latin characters and case
+     * Fuzzy string matching that ignores case, accents, punctuation and the alphabet
      */
     private function fuzzyMatch(?string $input, ?string $reference): ?array
     {
@@ -197,43 +197,14 @@ class ViesValidationService
     }
 
     /**
-     * Normalize string for comparison - handle Latin chars, case, punctuation
+     * Names in one alphabet and one case, without accents or punctuation. Greek and Cyrillic letters become Latin
+     * ones, because VIES returns names the way the member state writes them.
      */
     private function normalizeString(string $str): string
     {
-        // Convert to lowercase
-        $str = mb_strtolower($str);
+        $str = transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $str) ?: '';
 
-        // Replace Latin characters with ASCII equivalents
-        $str = $this->removeDiacritics($str);
-
-        // Remove punctuation except spaces
-        $str = preg_replace('/[^\w\s]/', '', $str);
-
-        // Normalize whitespace
-        $str = preg_replace('/\s+/', ' ', $str);
-
-        return trim($str);
-    }
-
-    /**
-     * Remove diacritics from Latin characters
-     */
-    private function removeDiacritics(string $str): string
-    {
-        $replacements = [
-            'à' => 'a', 'á' => 'a', 'â' => 'a', 'ã' => 'a', 'ä' => 'a', 'å' => 'a',
-            'è' => 'e', 'é' => 'e', 'ê' => 'e', 'ë' => 'e',
-            'ì' => 'i', 'í' => 'i', 'î' => 'i', 'ï' => 'i',
-            'ò' => 'o', 'ó' => 'o', 'ô' => 'o', 'õ' => 'o', 'ö' => 'o', 'ø' => 'o',
-            'ù' => 'u', 'ú' => 'u', 'û' => 'u', 'ü' => 'u',
-            'ý' => 'y', 'ÿ' => 'y',
-            'ñ' => 'n', 'ç' => 'c', 'š' => 's', 'ž' => 'z',
-            'ą' => 'a', 'ć' => 'c', 'ę' => 'e', 'ł' => 'l', 'ń' => 'n', 'ś' => 's', 'ź' => 'z', 'ż' => 'z',
-            'ė' => 'e', 'į' => 'i', 'ų' => 'u', 'ū' => 'u', 'č' => 'c',
-        ];
-
-        return strtr($str, $replacements);
+        return trim((string) preg_replace(['/[^\w\s]/', '/\s+/'], ['', ' '], $str));
     }
 
     /**

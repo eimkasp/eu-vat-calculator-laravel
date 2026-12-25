@@ -23,6 +23,16 @@ class VatValidationCache extends Model
     ];
 
     /**
+     * The name column holds 255 characters, and MySQL refuses a longer value.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (self $check) {
+            $check->name = $check->name === null ? null : mb_substr($check->name, 0, 255);
+        });
+    }
+
+    /**
      * Get the full VAT number with country code
      */
     public function getFullVatNumberAttribute(): string

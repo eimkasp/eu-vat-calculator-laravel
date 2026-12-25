@@ -73,7 +73,7 @@ it('renders editorial VAT reference sections on the homepage and generic calcula
 
     $this->get('/vat-calculator')
         ->assertOk()
-        ->assertSee(__('ui.calculator.guide_heading'))
+        ->assertSee('How to calculate VAT')
         ->assertSee(__('ui.calculator.guide_remove_title'));
 });
 

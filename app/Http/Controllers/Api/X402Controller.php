@@ -23,7 +23,7 @@ class X402Controller extends Controller
                 'countries_covered' => 27,
                 'languages_supported' => 24,
                 'data_sources' => 'European Commission, national tax authorities',
-                'update_frequency' => 'Daily',
+                'update_frequency' => 'Weekly',
             ],
         ]);
     }
@@ -45,7 +45,7 @@ class X402Controller extends Controller
                     'total_countries' => $countries->count(),
                     'last_updated' => $countries->max('updated_at')?->toIso8601String(),
                     'source' => 'European Commission & national tax authorities',
-                    'update_frequency' => 'Daily automated sync',
+                    'update_frequency' => 'Weekly automated sync',
                 ],
                 'countries' => $countries->map(fn (Country $c) => [
                     'name' => $c->name,

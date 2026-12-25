@@ -182,8 +182,7 @@
     "vat_number": "100019070512",
     "name": "UAB Company Name",
     "address": "Vilnius, Lithuania",
-    "source": "vies",
-    "request_identifier": "..."
+    "source": "vies_api"
   }
 }</pre>
                                 </div>
@@ -393,13 +392,13 @@
                             <tbody class="text-xs">
                                 @foreach([
                                     ['success', 'boolean', 'Always <code class="rounded-xs bg-surface-muted px-1 font-mono">true</code> for 200 responses.'],
-                                    ['data.valid', 'boolean', 'Whether the VAT number is currently active in VIES.'],
+                                    ['data.valid', 'boolean', 'Whether the VAT number is currently active in VIES. It is also <code class="rounded-xs bg-surface-muted px-1 font-mono">false</code> when the number could not be checked, so read <code class="rounded-xs bg-surface-muted px-1 font-mono">error_code</code> first.'],
                                     ['data.country_code', 'string', 'The 2-letter country code, echoed back.'],
                                     ['data.vat_number', 'string', 'The VAT number as validated, without the prefix.'],
-                                    ['data.name', 'string|null', 'Company name returned by VIES. May be <code class="rounded-xs bg-surface-muted px-1 font-mono">N/A</code> when the member state withholds it.'],
-                                    ['data.address', 'string|null', 'Registered address. Some member states withhold it.'],
-                                    ['data.source', 'string', '<code class="rounded-xs bg-surface-muted px-1 font-mono">vies</code> for a live lookup, or <code class="rounded-xs bg-surface-muted px-1 font-mono">cache</code> and <code class="rounded-xs bg-surface-muted px-1 font-mono">database</code> for a cached result.'],
-                                    ['data.request_identifier', 'string|null', 'VIES consultation reference number for your audit trail.'],
+                                    ['data.name', 'string|null', 'Company name returned by VIES, or <code class="rounded-xs bg-surface-muted px-1 font-mono">null</code> when the member state withholds it.'],
+                                    ['data.address', 'string|null', 'Registered address, or <code class="rounded-xs bg-surface-muted px-1 font-mono">null</code> when the member state withholds it.'],
+                                    ['data.source', 'string', '<code class="rounded-xs bg-surface-muted px-1 font-mono">vies_api</code> for a live lookup, <code class="rounded-xs bg-surface-muted px-1 font-mono">cache</code> or <code class="rounded-xs bg-surface-muted px-1 font-mono">database</code> for a result of the last 7 days, <code class="rounded-xs bg-surface-muted px-1 font-mono">database_fallback</code> for an older one used while VIES is down, and <code class="rounded-xs bg-surface-muted px-1 font-mono">error</code> when the number could not be checked.'],
+                                    ['data.error_code', 'string', 'Only when the number could not be checked. <code class="rounded-xs bg-surface-muted px-1 font-mono">data.error</code> says the same in words.'],
                                 ] as [$field, $type, $description])
                                     <tr>
                                         <td class="pl-5"><code class="whitespace-nowrap rounded-xs bg-surface-muted px-1.5 py-0.5 font-mono text-ink">{{ $field }}</code></td>
@@ -426,7 +425,7 @@
                                 @foreach([
                                     ['422', 'Validation failed: <code class="rounded-xs bg-surface-muted px-1 font-mono">country_code</code> or <code class="rounded-xs bg-surface-muted px-1 font-mono">vat_number</code> is missing or invalid. The <code class="rounded-xs bg-surface-muted px-1 font-mono">errors</code> field explains why.'],
                                     ['429', 'Too many requests: the fair-use limit was reached. Retry after a short pause.'],
-                                    ['503', 'The VIES system is temporarily unavailable. Check <a href="https://ec.europa.eu/taxation_customs/vies" target="_blank" rel="noopener noreferrer" class="app-link">the VIES status page<span class="sr-only" data-markdown-skip> ('.e(__('ui.opens_new_tab')).')</span></a>.'],
+                                    ['200', 'VIES did not check the number: <code class="rounded-xs bg-surface-muted px-1 font-mono">data.error_code</code> is set and <code class="rounded-xs bg-surface-muted px-1 font-mono">data.valid</code> is <code class="rounded-xs bg-surface-muted px-1 font-mono">false</code>. <code class="rounded-xs bg-surface-muted px-1 font-mono">INVALID_INPUT</code> and codes that start with <code class="rounded-xs bg-surface-muted px-1 font-mono">VOW-ERR</code> mean the format is wrong. Any other code, such as <code class="rounded-xs bg-surface-muted px-1 font-mono">MS_UNAVAILABLE</code>, means VIES or the member state did not answer: the number may be valid, so try again later. See <a href="https://ec.europa.eu/taxation_customs/vies" target="_blank" rel="noopener noreferrer" class="app-link">the VIES status page<span class="sr-only" data-markdown-skip> ('.e(__('ui.opens_new_tab')).')</span></a>.'],
                                 ] as [$status, $description])
                                     <tr>
                                         <td class="pl-5"><span class="app-badge bg-danger-soft font-mono text-danger">{{ $status }}</span></td>
@@ -470,6 +469,7 @@
   })
 });
 <code class="text-syntax-keyword">const</code> <code class="text-white/75">data</code> = <code class="text-syntax-keyword">await</code> <code class="text-white/75">response</code>.<code class="text-syntax-function">json</code>();
+<code class="text-syntax-keyword">if</code> (<code class="text-white/75">data</code>.<code class="text-white/75">data</code>.<code class="text-white/75">error_code</code>) <code class="text-syntax-keyword">throw new</code> <code class="text-syntax-function">Error</code>(<code class="text-white/75">data</code>.<code class="text-white/75">data</code>.<code class="text-white/75">error</code>); <code class="text-white/45">// not checked</code>
 <code class="text-syntax-keyword">console</code>.<code class="text-syntax-function">log</code>(<code class="text-white/75">data</code>.<code class="text-white/75">data</code>.<code class="text-white/75">valid</code>); <code class="text-white/45">// true</code></pre>
                                     @break
                                 @case('php')
@@ -479,6 +479,7 @@
 ]);
 
 <code class="text-syntax-keyword">$data</code> = <code class="text-syntax-keyword">$response</code>-><code class="text-syntax-function">json</code>(<code class="text-syntax-string">'data'</code>);
+<code class="text-syntax-keyword">if</code> (<code class="text-syntax-function">isset</code>(<code class="text-syntax-keyword">$data</code>[<code class="text-syntax-string">'error_code'</code>])) <code class="text-syntax-keyword">throw new</code> <code class="text-syntax-function">RuntimeException</code>(<code class="text-syntax-keyword">$data</code>[<code class="text-syntax-string">'error'</code>]); <code class="text-white/45">// not checked</code>
 <code class="text-syntax-keyword">$isValid</code> = <code class="text-syntax-keyword">$data</code>[<code class="text-syntax-string">'valid'</code>]; <code class="text-white/45">// true</code></pre>
                                     @break
                                 @case('python')
@@ -489,6 +490,8 @@
     <code class="text-syntax-function">json</code>={<code class="text-syntax-string">"country_code"</code>: <code class="text-syntax-string">"LT"</code>, <code class="text-syntax-string">"vat_number"</code>: <code class="text-syntax-string">"100019070512"</code>}
 )
 <code class="text-syntax-keyword">data</code> = <code class="text-white/75">res</code>.<code class="text-syntax-function">json</code>()[<code class="text-syntax-string">"data"</code>]
+<code class="text-syntax-keyword">if</code> <code class="text-syntax-string">"error_code"</code> <code class="text-syntax-keyword">in</code> <code class="text-white/75">data</code>:
+    <code class="text-syntax-keyword">raise</code> <code class="text-syntax-function">RuntimeError</code>(<code class="text-white/75">data</code>[<code class="text-syntax-string">"error"</code>])  <code class="text-white/45"># not checked</code>
 <code class="text-syntax-keyword">print</code>(<code class="text-white/75">data</code>[<code class="text-syntax-string">"valid"</code>])  <code class="text-white/45"># True</code></pre>
                                     @break
                             @endswitch

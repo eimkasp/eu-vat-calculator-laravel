@@ -6,9 +6,10 @@
 @php
     $countries = $this->countries;
     $rates = array_column($countries, 'standard_rate');
-    $heading = __('ui.top_calc.vat_on_amount', ['amount' => number_format($amount)]);
+    $money = Money::format($amount, 'EUR', decimals: 0);
+    $heading = __('ui.top_calc.vat_on_amount', ['amount' => $money]);
     $description = __('ui.top_calc.amount_page_desc', [
-        'amount' => number_format($amount),
+        'amount' => $money,
         'count' => count($countries),
         'member_label' => __('ui.top_calc.member_states'),
         'min' => Country::formatRate($rates ? min($rates) : 0),
@@ -18,7 +19,7 @@
 @endphp
 
 @section('seo')
-    <x-seo-meta :title="__('ui.top_calc.amount_meta_title', ['amount' => number_format($amount)])" :description="$description" robots="noindex, follow" type="website">
+    <x-seo-meta :title="__('ui.top_calc.amount_meta_title', ['amount' => $money])" :description="$description" robots="noindex, follow" type="website">
         <x-json-ld :data="[
             '@type' => 'ItemList',
             'name' => $heading,
@@ -52,8 +53,8 @@
                         <tr>
                             <th scope="col" rowspan="2" class="pl-5 align-bottom sm:pl-6">{{ __('ui.top_calc.country') }}</th>
                             <th scope="col" rowspan="2" class="text-right align-bottom">{{ __('ui.top_calc.rate') }}</th>
-                            <th scope="colgroup" colspan="3" class="border-l border-line pb-1 text-center">{{ __('ui.top_calc.adding', ['amount' => number_format($amount)]) }}</th>
-                            <th scope="colgroup" colspan="2" class="border-l border-line pb-1 pr-5 text-center sm:pr-6">{{ __('ui.top_calc.removing', ['amount' => number_format($amount)]) }}</th>
+                            <th scope="colgroup" colspan="3" class="border-l border-line pb-1 text-center">{{ __('ui.top_calc.adding', ['amount' => $money]) }}</th>
+                            <th scope="colgroup" colspan="2" class="border-l border-line pb-1 pr-5 text-center sm:pr-6">{{ __('ui.top_calc.removing', ['amount' => $money]) }}</th>
                         </tr>
                         <tr>
                             <th scope="col" class="border-l border-line pt-1 text-right">{{ __('ui.top_calc.vat_amount') }}</th>

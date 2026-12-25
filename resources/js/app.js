@@ -1142,7 +1142,10 @@ document.addEventListener('alpine:init', () => {
 
             new IntersectionObserver(([entry]) => {
                 visible = entry.isIntersecting;
-                visible ? play() : cancelAnimationFrame(frame);
+
+                if (visible) {
+                    play();
+                }
             }).observe(ground);
             document.addEventListener('visibilitychange', play);
             host.addEventListener('pointermove', (event) => {
