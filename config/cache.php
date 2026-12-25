@@ -51,6 +51,13 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
+        // Rendered pages (App\Http\Middleware\CacheGuestPages). Without events, so Pulse does not record every hit.
+        'pages' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/pages'),
+            'events' => false,
+        ],
+
         'memcached' => [
             'driver' => 'memcached',
             'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),
@@ -103,5 +110,18 @@ return [
     */
 
     'prefix' => env('CACHE_PREFIX', Str::slug(env('APP_NAME', 'laravel'), '_').'_cache_'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Guest Page Cache
+    |--------------------------------------------------------------------------
+    |
+    | Serves public pages from the "pages" store above to visitors without
+    | personal state. Off until PAGE_CACHE=true is set, and it only runs in
+    | production.
+    |
+    */
+
+    'guest_pages' => env('APP_ENV', 'production') === 'production' && env('PAGE_CACHE', false),
 
 ];
