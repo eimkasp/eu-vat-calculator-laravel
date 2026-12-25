@@ -295,7 +295,7 @@ php artisan queue:work               # Process jobs
 Several agents often work here at the same time, each in its own worktree, on one machine.
 
 - Run every heavy command (`composer check`, the full tests, a build with Storybook, headless Chrome) through `php scripts/heavy.php <command>`. It lets two run at once across all worktrees and prints what it waits for; `--status` lists the queue. Use `--alone` for measurements only: it stops everybody else.
-- Start it once and let it finish: in the background when your tool reports the end by itself, else in one call with the longest timeout. Do not look at the queue or a log file in a `sleep` loop.
+- Start it once, in the background, and end your turn: Claude Code wakes you with the result, subagents too. Never look at the queue or a log file in a `sleep` loop. Without background jobs, use one call with the longest timeout.
 - While you work, run only the test files of what you change (`./vendor/bin/pest tests/Feature/NameTest.php`), outside the queue. Run `composer check` once, when the change is ready.
 - Stop the servers and browsers you started, by process ID. `pkill -f` also hits the other agents' processes.
 
