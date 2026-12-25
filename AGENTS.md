@@ -267,6 +267,7 @@ php artisan design-system:storybook  # Regenerate the stories after changing an 
 
 # Testing (clear cached config first: with it, tests run against the real database and refresh it)
 composer check                       # Everything before a push: Pint, all tests, the asset and Storybook build
+php scripts/heavy.php composer check # The same in the shared queue, see "Working next to other agents"
 php artisan optimize:clear
 php artisan test                     # Run all tests
 ./vendor/bin/pest                    # Run Pest tests
@@ -288,6 +289,15 @@ php artisan view:clear
 # Queues
 php artisan queue:work               # Process jobs
 ```
+
+### Working next to other agents
+
+Several agents often work here at the same time, each in its own worktree, on one machine.
+
+- Run every heavy command (`composer check`, the full tests, a build with Storybook, headless Chrome) through `php scripts/heavy.php <command>`. It lets two run at once across all worktrees and prints what it waits for; `--status` lists the queue. Use `--alone` for measurements only: it stops everybody else.
+- Start it once and let it finish: in the background when your tool reports the end by itself, else in one call with the longest timeout. Do not look at the queue or a log file in a `sleep` loop.
+- While you work, run only the test files of what you change (`./vendor/bin/pest tests/Feature/NameTest.php`), outside the queue. Run `composer check` once, when the change is ready.
+- Stop the servers and browsers you started, by process ID. `pkill -f` also hits the other agents' processes.
 
 ### Adding a New Feature
 
