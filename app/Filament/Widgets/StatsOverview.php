@@ -18,7 +18,7 @@ class StatsOverview extends StatsOverviewWidget
 
         return [
             Stat::make('Total Calculations', number_format((clone $calculations)->count()))
-                ->description('Settled calculator results')
+                ->description('Settled results in the last 12 months')
                 ->descriptionIcon('heroicon-m-calculator')
                 ->chart((clone $calculations)->latest()->take(7)->pluck('amount')->map(fn ($amount) => (float) $amount)->reverse()->values()->all()),
 
