@@ -269,12 +269,13 @@ class CountryOgImage
      */
     public function euRates(): array
     {
-        return $this->euRates ??= Country::forMap()
-            ->filter(fn (Country $country) => $country->is_eu_member)
+        return $this->euRates ??= Cache::remember('og_eu_rates_v1', 600, fn () => Country::calculatorAvailable()
+            ->where('is_eu_member', true)
+            ->get(['iso_code', 'standard_rate'])
             ->map(fn (Country $country) => ['iso' => strtoupper((string) $country->iso_code), 'rate' => (float) $country->standard_rate])
             ->sortBy('iso')
             ->values()
-            ->all();
+            ->all());
     }
 
     private function pageLocale(): string
