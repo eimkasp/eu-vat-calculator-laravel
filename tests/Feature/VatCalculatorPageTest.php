@@ -199,7 +199,7 @@ it('renders country calculators as a compact reference workspace', function () {
 
 it('renders a grouped country directory without a horizontal carousel', function () {
     config()->set('calculator.additional_country_slugs', ['norway']);
-    cache()->forget('calculator_country_directory_v2');
+    cache()->forget('calculator_country_directory_v3');
 
     Country::factory()->create([
         'name' => 'Norway',
