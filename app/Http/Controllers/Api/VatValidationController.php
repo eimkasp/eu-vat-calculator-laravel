@@ -51,15 +51,7 @@ class VatValidationController extends Controller
             'validations.*.address' => 'nullable|string|max:500',
         ]);
 
-        $results = [];
-        foreach ($validated['validations'] as $validation) {
-            $results[] = $this->viesService->validate(
-                $validation['country_code'],
-                $validation['vat_number'],
-                $validation['company_name'] ?? null,
-                $validation['address'] ?? null
-            );
-        }
+        $results = array_values($this->viesService->validateMany($validated['validations']));
 
         return response()->json([
             'success' => true,
