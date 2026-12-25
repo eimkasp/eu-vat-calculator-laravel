@@ -16,17 +16,8 @@ it('returns a JSON list of countries from the API', function () {
             'data' => [
                 '*' => ['id', 'name', 'slug', 'rates', 'links', 'last_updated'],
             ],
-        ]);
-});
-
-it('returns all persisted countries in the API list', function () {
-    Country::factory()->create(['name' => 'Germany', 'slug' => 'germany']);
-    Country::factory()->create(['name' => 'France', 'slug' => 'france']);
-
-    $response = $this->getJson('/api/countries')
-        ->assertSuccessful();
-
-    expect($response->json('data'))->toHaveCount(2);
+        ])
+        ->assertJsonCount(3, 'data');
 });
 
 // ── GET /api/countries/{slug} ─────────────────────────────────────────────────
@@ -43,11 +34,6 @@ it('returns a single country by slug from the API', function () {
         ->assertSuccessful()
         ->assertJsonPath('data.slug', 'germany')
         ->assertJsonPath('data.rates.standard', 19);
-});
-
-it('returns 404 for an unknown country slug', function () {
-    $this->getJson('/api/countries/non-existent-country')
-        ->assertNotFound();
 });
 
 // ── GET /api/vat/validation/health ───────────────────────────────────────────

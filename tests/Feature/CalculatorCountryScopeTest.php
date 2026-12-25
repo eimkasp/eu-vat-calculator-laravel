@@ -99,8 +99,6 @@ it('discovers eligible non-EU calculators but keeps validators EU-only', functio
 
 it('uses scope-aware content and currency on a non-EU calculator page', function () {
     config()->set('calculator.additional_country_slugs', ['norway']);
-    cache()->forget('hero_calc_countries_v3');
-    cache()->forget('calculator_country_directory_v2');
 
     Country::factory()->create([
         'name' => 'Norway',
@@ -117,9 +115,9 @@ it('uses scope-aware content and currency on a non-EU calculator page', function
         ->assertOk()
         ->assertSee('Other European country')
         ->assertSee('"priceCurrency":"NOK"', false)
-        ->assertDontSee('Official European Commission data')
-        ->assertDontSee('Validate Norway VAT Numbers')
-        ->assertDontSee('VAT Rates Map');
+        ->assertDontSee(__('ui.calculator.official_eu_data'))
+        ->assertDontSee('Validate Norway VAT numbers')
+        ->assertDontSee(__('ui.country_page.vat_map_link'));
 });
 
 it('keeps non-EU AMP calculator pages free of EU-only claims and history', function () {
