@@ -18,6 +18,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use UnitEnum;
 
 class CountryAnalyticResource extends Resource
@@ -51,8 +52,8 @@ class CountryAnalyticResource extends Resource
                 DatePicker::make('until'),
             ])
             ->query(fn (Builder $query, array $data): Builder => $query
-                ->when($data['from'] ?? null, fn (Builder $query, $date): Builder => $query->whereDate('created_at', '>=', $date))
-                ->when($data['until'] ?? null, fn (Builder $query, $date): Builder => $query->whereDate('created_at', '<=', $date)));
+                ->when($data['from'] ?? null, fn (Builder $query, $date): Builder => $query->where('created_at', '>=', Carbon::parse($date)->startOfDay()))
+                ->when($data['until'] ?? null, fn (Builder $query, $date): Builder => $query->where('created_at', '<', Carbon::parse($date)->addDay()->startOfDay())));
     }
 
     public static function table(Table $table): Table

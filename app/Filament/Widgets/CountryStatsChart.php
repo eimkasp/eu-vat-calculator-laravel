@@ -16,7 +16,7 @@ class CountryStatsChart extends ChartWidget
     {
         $data = CountryAnalytic::query()
             ->selectRaw('DATE(created_at) as date, type, COUNT(*) as count')
-            ->whereDate('created_at', '>=', Carbon::now()->subDays(7))
+            ->where('created_at', '>=', Carbon::now()->subDays(7)->startOfDay())
             ->groupBy('date', 'type')
             ->get();
 
