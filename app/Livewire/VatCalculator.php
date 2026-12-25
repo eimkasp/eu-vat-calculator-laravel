@@ -19,6 +19,9 @@ class VatCalculator extends Component
     #[Locked]
     public array $prefill = ['amount' => null, 'rate' => null, 'mode' => null, 'date' => null];
 
+    /** The country mount() found, so the first render does not look it up again. */
+    private ?Country $country = null;
+
     public function mount(?string $slug = null): void
     {
         $this->prefill = [
@@ -32,21 +35,26 @@ class VatCalculator extends Component
             return;
         }
 
-        $country = Country::calculatorAvailable()->where('slug', $slug)->first();
+        $this->country = $this->findCountry($slug);
 
-        abort_unless($country, 404);
+        abort_unless($this->country, 404);
 
-        $this->slug = $country->slug;
-        $this->trackCountryView($country, 'calculator-view');
+        $this->slug = $this->country->slug;
+        $this->trackCountryView($this->country, 'calculator-view');
     }
 
     public function render()
     {
-        $country = $this->slug ? Country::calculatorAvailable()->where('slug', $this->slug)->first() : null;
+        $country = $this->country ?? ($this->slug ? $this->findCountry($this->slug) : null);
 
         return view('livewire.vat-calculator', [
             'country' => $country,
             'isCountryPage' => $country !== null,
         ]);
+    }
+
+    private function findCountry(string $slug): ?Country
+    {
+        return Country::calculatorAvailable()->where('slug', $slug)->first();
     }
 }
