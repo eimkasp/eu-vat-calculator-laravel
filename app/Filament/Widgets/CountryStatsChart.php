@@ -10,6 +10,9 @@ class CountryStatsChart extends ChartWidget
 {
     protected static ?int $sort = 3;
 
+    /** Filament's own five seconds would count the whole table all day while the dashboard is open. */
+    protected ?string $pollingInterval = '60s';
+
     protected ?string $heading = 'Analytics Over Time';
 
     protected function getData(): array

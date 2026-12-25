@@ -11,6 +11,9 @@ class StatsOverview extends StatsOverviewWidget
 {
     protected static ?int $sort = 1;
 
+    /** Filament's own five seconds would count the whole table all day while the dashboard is open. */
+    protected ?string $pollingInterval = '60s';
+
     protected function getStats(): array
     {
         $calculations = CountryAnalytic::query()->where('type', 'calculator');
