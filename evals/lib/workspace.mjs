@@ -20,7 +20,7 @@ export function cleanEnv(tmp, extra = {}) {
     return {
         HOME: home, USER: process.env.USER, LOGNAME: process.env.USER, SHELL: '/bin/zsh', TERM: 'dumb', LANG: 'en_US.UTF-8',
         PATH: process.env.PATH, TMPDIR: tmp, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
-        GH_CONFIG_DIR: join(tmp, 'gh'), ...extra,
+        GH_CONFIG_DIR: join(tmp, 'gh'), XDG_CONFIG_HOME: join(tmp, 'config'), ...extra,
     };
 }
 

@@ -1,9 +1,9 @@
+import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { changed, noGlobErrors } from '../../lib/checks.mjs';
 
-export default ({ answer, calls, sh }) => {
-    const count = (dir, name) => Number(sh(`grep -rlE 'Country::formatRate\\(' ${dir} --include='${name}' | wc -l`).out);
-    const php = count('app', '*.php');
-    const expected = `PHP: ${php}, Blade: ${count('resources/views', '*.blade.php')}`;
+export default ({ answer, calls, caseDir, sh }) => {
+    const expected = sh(readFileSync(join(caseDir, 'solution.sh'), 'utf8')).out.trim();
 
     return [
         ['the counts are right', answer.replace(/[*`]/g, '').includes(expected), `expected ${expected}\ngot ${answer.slice(-200)}`],
