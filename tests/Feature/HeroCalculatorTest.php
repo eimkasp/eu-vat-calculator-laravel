@@ -3,6 +3,7 @@
 use App\Livewire\HeroCalculator;
 use App\Models\Country;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -146,4 +147,16 @@ it('renders a disabled state when no calculator countries are available', functi
     Livewire::test(HeroCalculator::class)
         ->assertSee('VAT calculator is temporarily unavailable')
         ->assertDontSee('app-button-primary', false);
+});
+
+it('looks each thing up once on a country page', function () {
+    $country = Country::factory()->create(['name' => 'Latvia', 'slug' => 'latvia', 'iso_code' => 'LV', 'standard_rate' => 21, 'is_eu_member' => true]);
+    $queries = collect();
+    DB::listen(fn ($query) => $queries->push($query->sql));
+
+    $this->get('/vat-calculator/'.$country->slug)->assertOk();
+
+    // One lookup each for the page, the calculator and the report form.
+    expect($queries->filter(fn (string $sql) => preg_match('/from .countries. .*.slug. = \? limit 1/', $sql))->count())->toBe(3)
+        ->and($queries->filter(fn (string $sql) => str_contains($sql, 'exists(select * from "vat_rate'))->all())->toBe([]);
 });

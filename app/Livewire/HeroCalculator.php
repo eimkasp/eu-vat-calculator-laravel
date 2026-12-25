@@ -93,10 +93,7 @@ class HeroCalculator extends Component
         $this->variant = in_array($variant, ['full', 'compact'], true) ? $variant : 'full';
 
         $candidates = [$initialCountry, $this->selectedCountrySlug, request()->cookie('hero_calc_country'), 'germany'];
-        $slug = collect($candidates)->first(fn ($candidate) => filled($candidate) && $this->findCountry((string) $candidate))
-            ?? $this->countries[0]['slug'] ?? '';
-
-        $this->selectedCountrySlug = (string) $slug;
+        $this->selectFirstAvailable($candidates);
         $this->loadCountry();
         $this->applyPrefill($initialAmount, $initialRate, $initialMode);
 
@@ -313,6 +310,22 @@ class HeroCalculator extends Component
         if (! in_array((float) $this->selectedRate, $available, true)) {
             $this->selectedRate = (float) ($available[0] ?? 0);
         }
+    }
+
+    /** Leaves the country that was found in the computed property, so it is not looked up again. */
+    private function selectFirstAvailable(array $candidates): void
+    {
+        foreach (array_filter($candidates, fn ($candidate) => is_string($candidate) && $candidate !== '') as $candidate) {
+            $this->selectedCountrySlug = $candidate;
+            unset($this->country);
+
+            if ($this->country) {
+                return;
+            }
+        }
+
+        $this->selectedCountrySlug = (string) ($this->countries[0]['slug'] ?? '');
+        unset($this->country);
     }
 
     private function findCountry(string $slug): ?Country
