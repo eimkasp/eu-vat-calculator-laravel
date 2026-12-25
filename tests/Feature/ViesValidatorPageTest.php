@@ -4,6 +4,7 @@ use App\Livewire\ViesValidatorPage;
 use App\Models\Country;
 use App\Models\VatValidationLog;
 use App\Services\ViesValidationService;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
@@ -88,6 +89,21 @@ it('reuses a recent result without calling VIES again', function () {
 
     Http::assertSentCount(1);
     expect(VatValidationLog::query()->count())->toBe(2);
+});
+
+it('logs one line when VIES does not answer', function () {
+    $log = storage_path('logs/vies-outage-test.log');
+    config()->set('logging.default', 'single');
+    config()->set('logging.channels.single.path', $log);
+    Http::fake(fn () => throw new ConnectionException('cURL error 28: Operation timed out'));
+
+    try {
+        expect(app(ViesValidationService::class)->validate('DE', '123456789')['error_code'])->toBe('SERVICE_UNAVAILABLE')
+            ->and(file($log))->toHaveCount(1)
+            ->and(file_get_contents($log))->toContain('WARNING')->toContain('cURL error 28');
+    } finally {
+        @unlink($log);
+    }
 });
 
 it('explains member-state outages instead of reporting the number as invalid', function () {
