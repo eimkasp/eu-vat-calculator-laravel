@@ -3,6 +3,7 @@
 use App\Models\Country;
 use App\Models\VatRateRule;
 use App\Services\Seo\VatCategorySeoService;
+use App\Services\SitemapGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -172,4 +173,42 @@ it('lists the pages in the sitemap in every language, and in llms.txt', function
     $this->get('/llms.txt')
         ->assertOk()
         ->assertSee('https://eu-vat.info/vat-rates/categories/books');
+});
+
+it('reads the sitemap dates of every country together, and the categories once for the index', function () {
+    config()->set('seo.category_minimum_country_coverage', 3);
+
+    $add = function (string $name, string $slug, string $iso, string $changed) {
+        $rule = categoryRule(categoryCountry($name, $slug, $iso));
+        DB::table('vat_rate_rules')->where('id', $rule->id)->update(['updated_at' => $changed]);
+    };
+    $queries = function (Closure $generate): int {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $generate();
+        DB::disableQueryLog();
+
+        return count(DB::getQueryLog());
+    };
+    $generator = app(SitemapGenerator::class);
+
+    $add('Germany', 'germany', 'DE', '2026-02-01 10:00:00');
+    $add('France', 'france', 'FR', '2026-03-02 11:00:00');
+    $add('Spain', 'spain', 'ES', '2026-04-03 12:00:00');
+
+    $section = $queries(fn () => $generator->generateSection('categories'));
+    $index = $queries(fn () => $generator->generateIndex());
+
+    $add('Italy', 'italy', 'IT', '2026-05-04 13:00:00');
+
+    expect($queries(fn () => $generator->generateSection('categories')))->toBe($section)
+        ->and($queries(fn () => $generator->generateIndex()))->toBe($index)
+        ->and($index)->toBe(collect(SitemapGenerator::SECTIONS)->sum(fn (string $name) => $queries(fn () => $generator->generateSection($name))));
+
+    $lastmod = fn (string $path) => str($generator->generateSection('categories'))
+        ->after("<loc>https://eu-vat.info{$path}</loc>")->betweenFirst('<lastmod>', '</lastmod>')->toString();
+
+    expect($lastmod('/vat-rates/germany'))->toBe('2026-02-01T10:00:00+00:00')
+        ->and($lastmod('/de/vat-rates/spain'))->toBe('2026-04-03T12:00:00+00:00')
+        ->and($lastmod('/vat-rates/categories/books'))->toBe('2026-05-04T13:00:00+00:00');
 });
