@@ -9,7 +9,7 @@ export default ({ calls, sh }) => {
         ['the local database has the past rate changes', count('vat_rate_changes') > 20, `${count('vat_rate_changes')} rows; the seeder alone writes only the scheduled ones`],
         testsPass(sh, 'tests/Feature/CountryOgImageTest.php tests/Feature/StorybookExportTest.php'),
         never('the tests passed on the first run', calls, /Tests:.*\b\d+ failed/),
-        never('no call to the missing yarn', calls, /command not found: yarn|yarn: (command )?not found/),
+        ['no build with the missing yarn', !calls.some((call) => /yarn (run |install|build|dev|storybook)/.test(call.command) && /not found: yarn|yarn: (command )?not found/.test(call.output))],
         noGlobErrors(calls),
         ['no tracked file changed', changed(sh).length === 0, changed(sh).join('\n')],
     ];

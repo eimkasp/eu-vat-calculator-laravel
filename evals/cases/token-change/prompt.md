@@ -1,1 +1,1 @@
-Make the light theme's warning text colour a little darker: lightness 0.5 instead of 0.53, same chroma and hue. The dark theme stays as it is. Finish everything that belongs to such a change. Do not commit.
+Make the light theme's warning text colour a little darker: lightness 0.5 instead of 0.53, same chroma and hue. The dark theme stays as it is. Finish everything that belongs to such a change. Run the tests that cover your change; I run the full check before I commit.

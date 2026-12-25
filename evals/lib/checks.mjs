@@ -9,6 +9,13 @@ export const never = (name, calls, pattern, where = 'output') => {
 
 export const noGlobErrors = (calls) => never('no unquoted glob stopped a command', calls, /no matches found: .*/);
 
+/** Generating twice means the first result was wrong: usually another host from .env, or a stale file found by the test. */
+export const storiesOnce = (calls) => {
+    const runs = calls.flatMap((call) => call.command.match(/design-system:storybook(?! --check)\b/g) ?? []);
+
+    return ['the stories were right the first time', runs.length <= 1, `design-system:storybook ran ${runs.length} times`];
+};
+
 /** Runs test files the way composer check does, with phpunit.xml's settings. */
 export const testsPass = (sh, files, name = 'tests pass') => {
     const { ok, all } = sh(`php artisan optimize:clear >/dev/null; php artisan test --compact ${files}`);

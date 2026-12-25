@@ -1,7 +1,7 @@
 // One headless Claude Code run inside a throwaway copy.
 import { spawn } from 'node:child_process';
-import { createWriteStream, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createWriteStream, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import { cleanEnv, PRIVATE } from './workspace.mjs';
 
 export class Halt extends Error {}
@@ -20,7 +20,7 @@ function settings({ root }) {
     };
 }
 
-export async function runClaude({ space, prompt, model, effort, tools, minutes, systemPrompt }) {
+export async function runClaude({ space, prompt, model, effort, tools, minutes, stopAtUsage, systemPrompt }) {
     const args = [
         '-p', '--output-format', 'stream-json', '--verbose', '--model', model, '--effort', effort,
         // The user's own CLAUDE.md, skills, plugins, hooks and MCP servers stay out; the copy's AGENTS.md and .claude load.
@@ -36,6 +36,7 @@ export async function runClaude({ space, prompt, model, effort, tools, minutes, 
     process.once('exit', stop);
 
     const log = createWriteStream(join(space.root, 'transcript.jsonl'));
+    const skills = globSync('.claude/skills/*/SKILL.md', { cwd: space.dir }).map((path) => basename(dirname(path)));
     const events = [];
     let halt = null;
     let timedOut = false;
@@ -54,7 +55,7 @@ export async function runClaude({ space, prompt, model, effort, tools, minutes, 
         for (const line of lines.filter(Boolean)) {
             const event = JSON.parse(line);
             events.push(event);
-            halt ??= problemWith(event, tools);
+            halt ??= problemWith(event, { tools, stopAtUsage, skills });
             if (halt) stop();
         }
     });
@@ -74,14 +75,22 @@ export async function runClaude({ space, prompt, model, effort, tools, minutes, 
     return { ...digest(events), answer: result?.result ?? '', timedOut, seconds: Math.round((result?.duration_ms ?? minutes * 60_000) / 1000), tokens: result?.usage?.output_tokens ?? 0, listPrice: result?.total_cost_usd ?? 0 };
 }
 
-/** Stops a run before its first turn when it would be billed elsewhere or could reach more than it should. */
-function problemWith(event, tools) {
+/** Stops a run that would be billed elsewhere, could reach more than it should, or does not have the tooling under test. */
+function problemWith(event, { tools, stopAtUsage, skills }) {
+    if (event.type === 'rate_limit_event') {
+        const { status, utilization = 0, rateLimitType } = event.rate_limit_info ?? {};
+
+        return status === 'rejected' || utilization >= stopAtUsage ? `Usage is at ${Math.round(utilization * 100)}% of the ${rateLimitType} limit (stopAtUsage in config.json).` : null;
+    }
     if (event.type !== 'system' || event.subtype !== 'init') return null;
     if (event.apiKeySource && event.apiKeySource !== 'none') return `This run would be billed to an API key (${event.apiKeySource}), not the subscription.`;
+    if (!event.sandbox_enabled) return 'The Bash sandbox is off.';
     if (event.mcp_servers?.length) return `MCP servers are connected: ${event.mcp_servers.map((server) => server.name).join(', ')}`;
-    const extra = (event.tools ?? []).filter((tool) => !tools.includes(tool));
+    const extra = event.tools.filter((tool) => !tools.includes(tool));
+    if (extra.length) return `Unexpected tools: ${extra.join(', ')}`;
+    const missing = skills.filter((skill) => !event.skills.includes(skill));
 
-    return extra.length ? `Unexpected tools: ${extra.join(', ')}` : null;
+    return missing.length ? `Project skills did not load: ${missing.join(', ')}` : null;
 }
 
 function digest(events) {
