@@ -49,6 +49,23 @@ it('sends public files without a session or cookies', function (string $path) {
 })->with([
     '/llms.txt', '/llms-full.txt', '/search-index.json?locale=de', '/datasets/eu-vat-rates.csv', '/datasets/eu-vat-rates.json',
     '/styleguide.md', '/styleguide/design.tokens.json', '/brand/eu-vat-info-mark.svg', '/.well-known/api-catalog', '/.well-known/agent-skills/index.json',
+    '/.well-known/acp.json', '/platform/v2/x402/discovery/resources', '/amp', '/amp/vat-rates', '/amp/vat-calculator/germany',
+]);
+
+it('redirects old addresses without a session or cookies', function (string $from, string $to) {
+    config()->set('seo.legacy_hosts', ['old.example']);
+
+    $response = $this->get($from)->assertStatus(301);
+
+    expect($response->headers->get('Location'))->toEndWith($to)
+        ->and($response->headers->getCookies())->toBe([])
+        ->and(request()->hasSession())->toBeFalse();
+})->with([
+    ['/country/germany', '/vat-calculator/germany'],
+    ['/de/country/germany/history', '/de/vat-calculator/germany'],
+    ['/vat-calculator/de', '/vat-calculator/germany'],
+    ['/calculation?country=germany&amount=100&rate=19', '/vat-calculation/germany/100/19/exclude'],
+    ['http://old.example/vat-map', '/vat-map'],
 ]);
 
 it('links each language to the same page in that language', function () {
