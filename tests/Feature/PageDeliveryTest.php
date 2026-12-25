@@ -58,3 +58,11 @@ it('fits the Europe map paths inside the rendered view and keeps one shape per c
     expect(strlen($svg))->toBeLessThan(40_000)
         ->and(preg_match_all('/<path d="[^"]+" id="([A-Z]{2})"/', $svg))->toBe(45);
 });
+
+it('makes a new visitor download nothing but the offline page in the background', function () {
+    preg_match('/urlsToCache = \[(.*?)\]/s', file_get_contents(public_path('sw.js')), $list);
+    preg_match_all("/'([^']+)'/", $list[1], $urls);
+
+    expect($urls[1])->toBe(['/offline.html'])
+        ->and(public_path('offline.html'))->toBeFile();
+});
