@@ -3,9 +3,16 @@
 namespace App\Services;
 
 use App\Models\Country;
+use Closure;
+use GuzzleHttp\Promise\FulfilledPromise;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Psr\Http\Message\RequestInterface;
+use RuntimeException;
+use Stevebauman\Location\Drivers\HttpDriver;
 use Stevebauman\Location\Facades\Location;
+use Throwable;
 
 use function Illuminate\Support\defer;
 
@@ -52,7 +59,17 @@ class CountryAnalyticsService
             return $cached;
         }
 
+        $asked = null;
+        $guard = self::pauseFailingServices($asked);
+        HttpDriver::resolveHttpBy(fn (PendingRequest $http) => $http->timeout(2)->withMiddleware($guard));
+
         $location = rescue(fn () => Location::get($ip), null, false);
+
+        // Every service was paused, so nobody was asked about this address: its next visit may ask.
+        if ($asked === false) {
+            return $unknown;
+        }
+
         $result = $location
             ? ['location_country' => $location->countryName ?: null, 'location_city' => $location->cityName ?: null]
             : $unknown;
@@ -60,6 +77,51 @@ class CountryAnalyticsService
         Cache::put($key, $result, $location ? now()->addDay() : now()->addHour());
 
         return $result;
+    }
+
+    /**
+     * Leaves a geolocation service alone for a while after it refused or did not answer, so an outage holds one
+     * worker once per pause instead of a worker for every new visitor. The lookup goes on with the next service.
+     * A service that answers but cannot place the address has not failed.
+     */
+    private static function pauseFailingServices(?bool &$asked): Closure
+    {
+        return function (callable $next) use (&$asked) {
+            return function (RequestInterface $request, array $options) use ($next, &$asked) {
+                $failing = 'geoip:failing:'.$request->getUri()->getHost();
+                $pause = $failing.':pause';
+                $wasFailing = Cache::has($failing);
+
+                // When the pause is over, add() lets one worker try and keeps the others out until it knows more.
+                if ($wasFailing && ! Cache::add($pause, true, now()->addMinutes(5))) {
+                    $asked ??= false;
+
+                    throw new RuntimeException('This geolocation service is paused.');
+                }
+
+                $asked = true;
+                $pauseFor = function (int $minutes) use ($failing, $pause) {
+                    Cache::put($pause, true, now()->addMinutes($minutes));
+                    Cache::put($failing, true, now()->addDay());
+                };
+
+                try {
+                    $response = $next($request, $options)->wait();
+                } catch (Throwable $exception) {
+                    $pauseFor(5);
+
+                    throw $exception;
+                }
+
+                if ($response->getStatusCode() >= 500 || in_array($response->getStatusCode(), [401, 403, 429], true)) {
+                    $pauseFor(1); // The free limits are per minute, and a refusal is quick.
+                } elseif ($wasFailing) {
+                    Cache::forget($failing);
+                }
+
+                return new FulfilledPromise($response);
+            };
+        };
     }
 
     /**
