@@ -40,6 +40,17 @@ it('keeps the admin panel out of every cache', function () {
     expect($this->get('/admin/login')->headers->get('Cache-Control'))->toContain('no-store');
 });
 
+it('sends public files without a session or cookies', function (string $path) {
+    $response = $this->get($path)->assertOk();
+
+    expect($response->headers->getCookies())->toBe([])
+        ->and(request()->hasSession())->toBeFalse()
+        ->and($response->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+})->with([
+    '/llms.txt', '/llms-full.txt', '/search-index.json?locale=de', '/datasets/eu-vat-rates.csv', '/datasets/eu-vat-rates.json',
+    '/styleguide.md', '/styleguide/design.tokens.json', '/brand/eu-vat-info-mark.svg', '/.well-known/api-catalog', '/.well-known/agent-skills/index.json',
+]);
+
 it('links each language to the same page in that language', function () {
     $this->get('/de/vat-calculator/germany?amount=100')
         ->assertOk()
