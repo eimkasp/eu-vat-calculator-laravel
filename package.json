@@ -7,6 +7,8 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build && (storybook build --quiet -o public/storybook || echo 'Storybook build failed; the site build is unaffected.')",
+        "build:site": "vite build",
+        "build:storybook": "storybook build --quiet -o public/storybook",
         "storybook": "storybook dev -p 6006",
         "build-storybook": "storybook build -o storybook-static"
     },

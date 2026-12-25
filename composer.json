@@ -74,10 +74,7 @@
         "check": [
             "Composer\\Config::disableProcessTimeout",
             "@php artisan optimize:clear --ansi",
-            "vendor/bin/pint --test",
-            "@php artisan test --parallel",
-            "npm run build",
-            "@php -r \"is_file('public/storybook/index.html') || exit(1);\""
+            "@php scripts/check.php"
         ]
     },
     "extra": {
