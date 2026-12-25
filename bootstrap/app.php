@@ -30,8 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->throttleApi();
 
-        $middleware->web(append: [
-            RedirectLegacySeoHost::class,
+        // The old hosts redirect before a session starts, so an old link costs no database query.
+        $middleware->web(prepend: [RedirectLegacySeoHost::class], append: [
             SecurityHeaders::class,
             SetLocale::class,
             AddLinkHeaders::class,
