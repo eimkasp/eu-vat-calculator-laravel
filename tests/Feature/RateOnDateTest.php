@@ -9,6 +9,8 @@ use App\Support\Vat\StandardRateHistory;
 use Carbon\CarbonImmutable;
 use Database\Seeders\VatRateSeeder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -175,6 +177,38 @@ it('changes no row when the history is imported again', function () {
     $this->seed(VatRateSeeder::class);
 
     expect(VatRate::query()->orderBy('id')->pluck('updated_at', 'id')->map->toIso8601String()->all())->toBe($before->all());
+});
+
+it('reads the history without a date object for every row', function () {
+    $country = Country::query()->with(['vatRates', 'vatRateChanges'])->where('iso_code', 'DE')->firstOrFail();
+    $dates = 0;
+    Date::useCallable(function ($date) use (&$dates) {
+        $dates++;
+
+        return $date;
+    });
+
+    try {
+        $periods = StandardRateHistory::toArray($country);
+        $period = StandardRateHistory::on($country, CarbonImmutable::parse('2020-10-01'));
+    } finally {
+        Date::useDefault();
+    }
+
+    expect($dates)->toBe(0)
+        ->and($periods[1])->toBe(['rate' => 16.0, 'from' => '2020-07-01', 'to' => '2020-12-31'])
+        ->and($period['from'])->toBeInstanceOf(CarbonImmutable::class);
+});
+
+it('reads a day stored with or without a time', function () {
+    $periods = fn () => StandardRateHistory::toArray(Country::query()->where('iso_code', 'DE')->firstOrFail());
+    $before = $periods();
+
+    // MySQL returns a date column as 2020-07-01; SQLite keeps the time the model wrote.
+    DB::table('vat_rates')->update(['effective_from' => DB::raw('substr(effective_from, 1, 10)'), 'effective_to' => DB::raw('substr(effective_to, 1, 10)')]);
+
+    expect(DB::table('vat_rates')->value('effective_from'))->toHaveLength(10)
+        ->and($periods())->toBe($before);
 });
 
 it('refuses a date it cannot use instead of answering with the rate of today', function (string $date) {

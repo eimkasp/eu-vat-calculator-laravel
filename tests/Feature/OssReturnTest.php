@@ -1,9 +1,11 @@
 <?php
 
 use App\Models\Country;
+use App\Models\VatRate;
 use App\Models\VatRateChange;
 use App\Support\Vat\OssReturn;
 use App\Support\Vat\VatMode;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Process;
 
 $fixture = json_decode(file_get_contents(__DIR__.'/../fixtures/oss-return.json'), true);
@@ -85,6 +87,19 @@ describe('with countries', function () {
         $country->update(['standard_rate' => 21]);
 
         expect(collect(OssReturn::countries()['FR']['standard'])->pluck('from', 'rate')->all())->toBe([21 => '2026-12-22', 20 => '2014-01-01']);
+    });
+
+    it('lists the countries without a model for every recorded rate', function () {
+        $country = Country::firstWhere('iso_code', 'FR');
+        $country->vatRates()->create(['type' => 'standard', 'rate' => 19.6, 'effective_from' => '2000-04-01', 'effective_to' => '2022-01-01']);
+        $country->vatRates()->create(['type' => 'standard', 'rate' => 20, 'effective_from' => '2022-01-01']);
+        $models = 0;
+        Event::listen('eloquent.retrieved: '.VatRate::class, function () use (&$models) {
+            $models++;
+        });
+
+        expect(OssReturn::countries()['FR']['standard'])->toBe([['from' => '2022-01-01', 'rate' => 20.0, 'to' => null], ['from' => '2000-04-01', 'rate' => 19.6, 'to' => '2021-12-31']])
+            ->and($models)->toBe(0);
     });
 
     it('answers through the API', function () {

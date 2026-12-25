@@ -329,8 +329,10 @@ class Country extends Model implements Auditable, Sitemapable
      */
     public static function formatDate(\DateTimeInterface $date): string
     {
+        static $formatters = [];
         $locale = app()->getLocale();
-        $formatter = new \IntlDateFormatter($locale === 'en' ? 'en_GB' : $locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE, $date->getTimezone());
+        $zone = $date->getTimezone();
+        $formatter = $formatters[$locale][$zone->getName()] ??= new \IntlDateFormatter($locale === 'en' ? 'en_GB' : $locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE, $zone);
 
         return (string) $formatter->format($date);
     }
@@ -353,14 +355,19 @@ class Country extends Model implements Auditable, Sitemapable
      */
     public function localizedName(?string $locale = null): string
     {
-        $locale ??= app()->getLocale();
-        $name = (string) $this->name;
+        return self::nameIn($locale ?? app()->getLocale(), (string) $this->iso_code, (string) $this->name);
+    }
 
+    /**
+     * localizedName() without the model, whose attributes cost more to read than the name does to look up.
+     */
+    public static function nameIn(string $locale, string $iso, string $name): string
+    {
         if ($locale === 'en' || ! class_exists(\Locale::class)) {
             return $name;
         }
 
-        $iso = strtoupper((string) $this->iso_code) === 'EL' ? 'GR' : strtoupper((string) $this->iso_code);
+        $iso = strtoupper($iso) === 'EL' ? 'GR' : strtoupper($iso);
 
         if (strlen($iso) !== 2) {
             return $name;
