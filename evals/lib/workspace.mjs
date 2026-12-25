@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 export const repo = resolve(import.meta.dirname, '../..');
 export const home = homedir();
@@ -125,7 +125,7 @@ function applyVariant(dir, variant, tooling) {
         if (whole) rmSync(join(dir, path), { recursive: true, force: true });
         if (!existsSync(from)) continue;
         mkdirSync(dirname(join(dir, path)), { recursive: true });
-        cpSync(from, join(dir, path), { recursive: true, verbatimSymlinks: true, filter: (file) => !file.includes('/.claude/worktrees') && !file.endsWith('settings.local.json') });
+        cpSync(from, join(dir, path), { recursive: true, verbatimSymlinks: true, filter: (file) => !['.claude/worktrees', '.claude/settings.local.json'].includes(relative(variant.folder, file)) });
     }
 }
 

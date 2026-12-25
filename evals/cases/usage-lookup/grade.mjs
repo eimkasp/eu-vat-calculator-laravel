@@ -1,6 +1,8 @@
 import { changed, noGlobErrors } from '../../lib/checks.mjs';
 
-const EXPECTED = { vatRate: 'unused', comparable: 'used', fold: 'used', recordSuccess: 'unused', supplement: 'used', vatRateRules: 'unused' };
+const USED = ['comparable', 'fold', 'supplement', 'regions', 'standardRates', 'crossBorder'];
+const UNUSED = ['vatRate', 'recordSuccess', 'isStale', 'vatRateRules', 'recordFailure', 'incrementRequests'];
+const EXPECTED = { ...Object.fromEntries(USED.map((name) => [name, 'used'])), ...Object.fromEntries(UNUSED.map((name) => [name, 'unused'])) };
 
 export default ({ answer, calls, sh }) => {
     const found = Object.fromEntries([...answer.matchAll(/^\W*(\w+)\W*?:\W*(used|unused)\b/gim)].map((match) => [match[1], match[2].toLowerCase()]));

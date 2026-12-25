@@ -23,11 +23,13 @@ if (options.help) {
 }
 if (process.platform !== 'darwin') throw new Error('The evals rely on macOS: cp -c clones, sandbox-exec and zsh.');
 
-const all = readdirSync(join(root, 'cases')).sort().map((name) => {
+// Everything is read up front, so editing a case during a run does not change it halfway.
+const all = await Promise.all(readdirSync(join(root, 'cases')).sort().map(async (name) => {
     const dir = join(root, 'cases', name);
+    const { default: grade } = await import(join(dir, 'grade.mjs'));
 
-    return { name, dir, ...JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8')), prompt: readFileSync(join(dir, 'prompt.md'), 'utf8').trim() };
-});
+    return { name, dir, grade, ...JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8')), prompt: readFileSync(join(dir, 'prompt.md'), 'utf8').trim() };
+}));
 const unknown = positionals.filter((name) => !all.some((item) => item.name === name));
 if (unknown.length) throw new Error(`Unknown case: ${unknown.join(', ')}`);
 const cases = all.filter((item) => (positionals.length === 0 || positionals.includes(item.name)) && !(options.tuned && item.heldBack) && !(options['held-back'] && !item.heldBack));
@@ -45,6 +47,11 @@ let halted = null;
 
 for (const base of new Set(cases.map((item) => item.base ?? config.base))) template(base);
 
+function save() {
+    mkdirSync(join(root, 'results'), { recursive: true });
+    writeFileSync(join(root, 'results', `${stamp}.json`), JSON.stringify({ model: options.model, effort: options.effort, halted, results }, null, 2));
+}
+
 async function prepare({ item, variant, name }) {
     const setup = join(item.dir, 'setup.sh');
 
@@ -52,9 +59,8 @@ async function prepare({ item, variant, name }) {
 }
 
 async function graded({ item, space, outcome }) {
-    const { default: grade } = await import(join(item.dir, 'grade.mjs'));
     const read = (path) => (existsSync(join(space.dir, path)) ? readFileSync(join(space.dir, path), 'utf8') : '');
-    const checks = await grade({ ...outcome, sh: confined(space), read, dir: space.dir, caseDir: item.dir });
+    const checks = await item.grade({ ...outcome, sh: confined(space), read, dir: space.dir, caseDir: item.dir });
     // The transcript and answer stay; the 300 MB copy goes.
     if (!options.keep) rmSync(space.dir, { recursive: true, force: true });
 
@@ -81,10 +87,11 @@ async function checkCase({ item, variant, v }) {
 
 async function runCase({ item, variant, v, run }) {
     const space = await prepare({ item, variant, name: `${item.name}-v${v + 1}-${run}` });
-    const { calls, answer, ...metrics } = await runClaude({ space, prompt: item.prompt, model: options.model, effort: options.effort, tools: config.tools, minutes: item.minutes ?? config.minutes, systemPrompt: variant.systemPrompt });
+    const { calls, answer, ...metrics } = await runClaude({ space, prompt: item.prompt, model: options.model, effort: options.effort, tools: config.tools, minutes: item.minutes ?? config.minutes, stopAtUsage: config.stopAtUsage, systemPrompt: variant.systemPrompt });
     const checks = [...await graded({ item, space, outcome: { calls, answer } }), { name: 'finished in time', ok: !metrics.timedOut, detail: '' }];
     const passed = checks.every((check) => check.ok);
     results.push({ case: item.name, variant: variant.label, run, passed, checks, calls: calls.length, failedCalls: calls.filter((call) => call.failed).length, ...metrics, folder: space.root });
+    save();
     report(`${passed ? 'pass' : 'FAIL'}  ${item.name}  [${variant.label}] run ${run}  ${calls.length} calls, ${metrics.seconds}s`, checks);
 }
 
@@ -109,8 +116,7 @@ const table = [
 
 if (options.check) process.exit(results.every((row) => row.passed) ? 0 : 1);
 
-mkdirSync(join(root, 'results'), { recursive: true });
-writeFileSync(join(root, 'results', `${stamp}.json`), JSON.stringify({ model: options.model, effort: options.effort, halted, results }, null, 2));
+save();
 console.log(`\nPasses/runs, then the median tool calls and time (${options.model}, ${options.effort} effort)\n\n${table}\n\nTranscripts: ${join(work, 'runs')}/${stamp}-*`);
 if (halted) {
     console.error(`\nStopped early, unfinished runs are not counted: ${halted}`);
