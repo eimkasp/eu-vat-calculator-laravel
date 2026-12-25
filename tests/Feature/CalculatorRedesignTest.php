@@ -157,7 +157,7 @@ it('lists every member state VAT number format on the validator and hints at typ
         ->assertDontSee('VAT number formats in the EU');
 });
 
-it('aligns both calculators with the page edges', function () {
+it('aligns both calculators with the page edges and shows the flag in the country heading', function () {
     redesignGermany();
 
     $country = $this->get('/vat-calculator/germany')->assertOk()->getContent();
@@ -167,5 +167,6 @@ it('aligns both calculators with the page edges', function () {
     preg_match('/<div id="hero-calculator" class="([^"]+)"/', $generic, $genericCard);
 
     expect($countryCard[1])->not->toContain('max-w-5xl')
-        ->and($genericCard[1])->not->toContain('max-w-5xl');
+        ->and($genericCard[1])->not->toContain('max-w-5xl')
+        ->and(str($country)->betweenFirst('<header data-country-header', '</h1>')->toString())->toContain('flags/de.svg');
 });

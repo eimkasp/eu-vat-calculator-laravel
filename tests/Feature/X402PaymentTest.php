@@ -36,20 +36,6 @@ it('serves donate endpoint without payment when x402 is disabled', function () {
         ->assertJsonPath('project', 'EU VAT Info');
 });
 
-it('serves premium vat-rates without payment when x402 is disabled', function () {
-    config(['x402.enabled' => false]);
-
-    Country::factory(3)->create();
-
-    $this->getJson('/api/x402/premium/vat-rates')
-        ->assertSuccessful()
-        ->assertJsonStructure([
-            'meta' => ['total_countries', 'last_updated', 'source', 'update_frequency'],
-            'countries',
-            'recent_changes',
-        ]);
-});
-
 // ── x402 middleware enabled — returns 402 without payment ───────────────────
 
 it('asks for payment on the premium endpoints when x402 is enabled', function (string $path) {
@@ -92,6 +78,7 @@ it('returns enriched data from premium vat-rates endpoint', function () {
     $response = $this->getJson('/api/x402/premium/vat-rates');
 
     $response->assertSuccessful();
+    expect($response->json('meta'))->toHaveKeys(['total_countries', 'last_updated', 'source', 'update_frequency']);
     expect($response->json('meta.total_countries'))->toBe(1);
     expect($response->json('countries'))->toHaveCount(1);
     expect($response->json('recent_changes'))->toHaveCount(1);

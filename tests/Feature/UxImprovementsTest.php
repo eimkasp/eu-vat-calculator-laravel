@@ -40,12 +40,6 @@ beforeEach(function () {
 
 // ── /vat-changes route is enabled (VAT History page) ──────────────────────
 
-it('shows vat rate history link in footer', function () {
-    $response = $this->get('/');
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain('VAT rate history');
-});
-
 // ── VAT Map improvements ───────────────────────────────────────────────────
 
 it('shows the map and links every country rate to its calculator', function () {
@@ -55,8 +49,7 @@ it('shows the map and links every country rate to its calculator', function () {
         ->assertSee('class="eu-map"', false)
         ->assertSee('data-iso="DE"', false)
         ->assertSee('All VAT rates at a glance')
-        ->assertSeeInOrder(['Hungary', '27%', 'France', '20%', 'Germany', '19%'])
-        ->assertSee('href="/vat-calculator/germany"', false);
+        ->assertSeeInOrder(['href="/vat-calculator/hungary"', '27%', 'href="/vat-calculator/france"', '20%', 'href="/vat-calculator/germany"', '19%'], false);
 });
 
 it('renders an accessible choropleth with a colour bucket per country', function () {

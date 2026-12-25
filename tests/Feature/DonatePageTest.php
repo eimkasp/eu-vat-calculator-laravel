@@ -11,7 +11,10 @@ it('explains both ways to pay on the donate page, with the configured prices', f
         ->assertSee('Test connection')
         ->assertSee('github.com/sponsors/eimkasp');
 
+    // Without the tags, because the page also carries the prices in its Livewire state.
+    $text = strip_tags($response->getContent());
+
     foreach (config('x402.routes') as $route) {
-        $response->assertSee($route['price']);
+        expect($text)->toContain($route['price']);
     }
 });

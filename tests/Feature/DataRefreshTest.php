@@ -46,16 +46,12 @@ it('vat-changes page shows empty state when no changes', function () {
 
 // ── Navigation links to vat-changes ──────────────────────────────────────
 
-it('header navigation includes vat history link', function () {
-    $response = $this->get('/');
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain('VAT history');
-});
+it('links the rate history from the header, the home page and the footer', function () {
+    $html = str($this->get('/')->assertOk()->getContent());
 
-it('homepage widget has full history link', function () {
-    $response = $this->get('/');
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain('Full history');
+    foreach (['header', 'main', 'footer'] as $part) {
+        expect($html->betweenFirst("<{$part}", "</{$part}>")->toString())->toContain('href="/vat-changes"');
+    }
 });
 
 // ── Data Refresh Jobs ──────────────────────────────────────────────────────
