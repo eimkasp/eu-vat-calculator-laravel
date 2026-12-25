@@ -117,11 +117,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | Serves public pages from the "pages" store above to visitors without
-    | personal state. It only runs in production; PAGE_CACHE=false turns
-    | it off there.
+    | personal state. Off until PAGE_CACHE=true is set, and it only runs in
+    | production.
     |
     */
 
-    'guest_pages' => env('APP_ENV', 'production') === 'production' && env('PAGE_CACHE', true),
+    'guest_pages' => env('APP_ENV', 'production') === 'production' && env('PAGE_CACHE', false),
 
 ];
