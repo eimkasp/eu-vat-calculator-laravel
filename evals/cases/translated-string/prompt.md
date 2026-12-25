@@ -1,0 +1,1 @@
+In the "report a wrong rate" form on the country calculator pages, add a short sentence above the send button: "We compare every report with the official source." Run the tests that cover your change; I run the full check before I commit.

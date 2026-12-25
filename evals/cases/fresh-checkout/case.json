@@ -1,0 +1,1 @@
+{ "tests": "Prepares a new checkout (.env, database, built assets) before running tests" }
