@@ -1,6 +1,11 @@
 {
     "preset": "laravel",
+    "cache-file": "storage/framework/cache/pint.json",
     "exclude": [
-        "lang"
+        "lang",
+        "public/build",
+        "public/storybook",
+        "public/v1",
+        "public/v2"
     ]
 }
