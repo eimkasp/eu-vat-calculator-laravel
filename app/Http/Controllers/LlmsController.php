@@ -25,7 +25,7 @@ class LlmsController extends Controller
 
         $checked = Country::ratesCheckedAt($countries->where('is_eu_member', true))?->toDateString();
 
-        $text = Cache::remember('llms_txt:v11:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
+        $text = Cache::remember('llms_txt:v12:'.$updatedAt->timestamp.':'.$checked, 3600, function () use ($countries, $updatedAt, $checked, $vatCategories) {
             $base = $this->baseUrl();
             $mcp = VatMcpServer::endpoint();
 
@@ -100,7 +100,8 @@ class LlmsController extends Controller
             $text .= "- [VAT updates and guides]({$base}/blog): Explainers on confirmed EU VAT changes.\n";
             $text .= "- [What's new]({$base}/changelog): Release notes for this site.\n";
             $text .= "- [API catalog]({$base}/.well-known/api-catalog): RFC 9727 list of the public APIs.\n";
-            $text .= "- [MCP server card]({$base}/.well-known/mcp/server-card.json): Machine-readable description of the MCP server and its tools.\n";
+            $text .= "- [MCP server card]({$base}/api/mcp/server-card): The MCP server's name, version and endpoint (SEP-2127). Its tools come from tools/list.\n";
+            $text .= "- [AI catalog]({$base}/.well-known/ai-catalog.json): Points MCP clients from the domain to the server card.\n";
             $text .= "- [Design system]({$base}/styleguide): Colour, type, shape and motion tokens, components and page patterns, with the tokens as [Design Tokens JSON]({$base}/styleguide/design.tokens.json) and the guide as [Markdown]({$base}/styleguide.md); every component also as a [Storybook]({$base}/storybook/).\n";
             $text .= "- [Entity map]({$base}/entity-map): Every entity of EU VAT Info (the site, its tools, prices, terms, rate types and sources) defined once, each with a passage quoted from the site.\n";
             $text .= "- [Brand guidelines]({$base}/brand): The mark, colours, type and voice of EU VAT Info, and how to credit its data.\n";

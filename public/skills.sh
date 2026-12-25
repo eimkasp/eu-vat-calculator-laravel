@@ -15,7 +15,8 @@ cat <<'EOF'
     "agents_md": "https://eu-vat.info/agents.md",
     "llms_txt": "https://eu-vat.info/llms.txt",
     "api_catalog": "https://eu-vat.info/.well-known/api-catalog",
-    "mcp_server_card": "https://eu-vat.info/.well-known/mcp/server-card.json"
+    "ai_catalog": "https://eu-vat.info/.well-known/ai-catalog.json",
+    "mcp_server_card": "https://eu-vat.info/api/mcp/server-card"
   },
   "skills": [
     {

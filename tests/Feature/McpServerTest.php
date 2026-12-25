@@ -144,7 +144,7 @@ it('answers protocol errors and batches as JSON-RPC', function () {
     $this->get('/api/mcp')->assertStatus(405);
 });
 
-it('publishes the same tools in the server card and on the MCP page', function () {
+it('publishes the same tools in the draft server card and on the MCP page', function () {
     $card = $this->getJson('/.well-known/mcp/server-card.json')->assertOk();
 
     expect(array_column($card->json('tools'), 'name'))->toBe(VatMcpServer::toolNames())
