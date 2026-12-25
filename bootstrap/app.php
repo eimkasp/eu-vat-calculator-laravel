@@ -48,6 +48,16 @@ return Application::configure(basePath: dirname(__DIR__))
         // Without this, a caller that does not ask for JSON gets a redirect to the home page or an HTML error page.
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api', 'api/*') || $request->expectsJson());
 
+        // Scanners and old links ask for files that never existed. They get a line of text, not the 404 page of 113 KB.
+        // It carries no cache header: a build file missing during a deploy must not stay missing at the CDN.
+        $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
+            $isFile = preg_match('#(^|/)wp-[a-z-]+(/|$)|\.(?:js|mjs|css|map|json|xml|txt|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|php\d?|aspx?|jsp|cgi|env|ini|ya?ml|sql|bak|old|log|zip|t?gz|tar|rar)$#i', $request->path());
+
+            return $isFile && $request->route() === null && ! $request->is('api/*')
+                ? response('Not found', 404)->header('Content-Type', 'text/plain; charset=UTF-8')
+                : null;
+        });
+
         $exceptions->render(function (NotFoundHttpException $exception, Request $request) {
             $missing = $exception->getPrevious();
 

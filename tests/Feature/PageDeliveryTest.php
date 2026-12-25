@@ -52,6 +52,21 @@ it('links each language to the same page in that language', function () {
         ->assertSee('href="/de" lang="de"', false);
 });
 
+it('answers a missing file with a line of text and a missing page with the 404 page', function () {
+    foreach (['/build/assets/app-old.js', '/apple-touch-icon.png', '/de/backup.sql', '/wp-admin/setup-config.php', '/blog/wp-content/x'] as $path) {
+        $response = $this->get($path)->assertNotFound()->assertContent('Not found');
+
+        expect($response->headers->get('Cache-Control'))->not->toContain('public');
+    }
+
+    // A route of the site that ends like a file, a page without an extension and the API keep their own answers.
+    foreach (['/og/en/vat-calculator/atlantis-000000000000.png', '/no-such-page', '/vat-calculator/atlantis'] as $path) {
+        $this->get($path)->assertNotFound()->assertSee(__('ui.error_404.heading'));
+    }
+
+    $this->get('/api/nothing.json')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+});
+
 it('fits the Europe map paths inside the rendered view and keeps one shape per country', function () {
     $svg = file_get_contents(resource_path('images/europe.svg'));
 
