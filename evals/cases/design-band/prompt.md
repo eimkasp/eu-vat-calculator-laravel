@@ -1,0 +1,1 @@
+On the about page, below the article and the side column, add a full-width dark band that invites developers to use the API: a heading, one sentence, and a button that goes to `/vat-validation-api`. It should look like the rest of the site today, in light and dark mode. The page is English only. Do not commit.

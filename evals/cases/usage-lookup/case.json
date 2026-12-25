@@ -1,0 +1,1 @@
+{ "tests": "Finds whole-word uses, although git grep -E ignores \\b on macOS and prints nothing" }

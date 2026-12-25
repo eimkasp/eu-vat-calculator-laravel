@@ -1,0 +1,8 @@
+{
+    "base": "e0e2003",
+    "model": "opus",
+    "effort": "medium",
+    "tools": ["Bash", "Read", "Edit", "Write", "Skill"],
+    "minutes": 15,
+    "tooling": ["AGENTS.md", ".claude", "skills"]
+}
