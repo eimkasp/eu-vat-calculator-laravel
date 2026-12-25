@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Support\Mcp\VatMcpServer;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,7 +27,7 @@ class WellKnownController extends Controller
                 ],
                 [
                     'anchor' => VatMcpServer::endpoint(),
-                    'service-meta' => [['href' => $baseUrl.'/.well-known/mcp/server-card.json', 'type' => 'application/json']],
+                    'service-meta' => [['href' => VatMcpServer::cardUrl(), 'type' => VatMcpServer::CARD_MEDIA_TYPE]],
                     'service-doc' => [['href' => $baseUrl.'/mcp-server', 'type' => 'text/html']],
                     'status' => [['href' => $baseUrl.'/up']],
                 ],
@@ -207,7 +208,7 @@ class WellKnownController extends Controller
                 'server_version' => VatMcpServer::VERSION,
                 'description' => VatMcpServer::description(),
                 'documentation' => $baseUrl.'/mcp-server',
-                'server_card' => $baseUrl.'/.well-known/mcp/server-card.json',
+                'server_card' => VatMcpServer::cardUrl(),
                 'tools' => VatMcpServer::toolNames(),
                 'clients' => ['Claude', 'Claude Code', 'ChatGPT', 'VS Code', 'Cursor', 'any client that supports remote MCP servers'],
             ],
@@ -231,10 +232,50 @@ class WellKnownController extends Controller
     }
 
     /**
-     * SEP-1649 — MCP Server Card for agent discovery.
-     * https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2127
+     * AI Catalog for domain-level discovery of the MCP server.
+     *
+     * @see https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md
      */
-    public function mcpServerCard(): JsonResponse
+    public function aiCatalog(Request $request): JsonResponse
+    {
+        return $this->discoveryDocument($request, VatMcpServer::aiCatalog(), VatMcpServer::CATALOG_MEDIA_TYPE);
+    }
+
+    /**
+     * SEP-2127 — MCP Server Card.
+     *
+     * @see https://github.com/modelcontextprotocol/ext-server-card/blob/main/schema.ts
+     */
+    public function mcpServerCard(Request $request): JsonResponse
+    {
+        return $this->discoveryDocument($request, VatMcpServer::card(), VatMcpServer::CARD_MEDIA_TYPE);
+    }
+
+    /**
+     * A public discovery document: readable from browsers, cacheable for an hour and revalidated by ETag.
+     *
+     * @param  array<string, mixed>  $document
+     */
+    private function discoveryDocument(Request $request, array $document, string $mediaType): JsonResponse
+    {
+        $response = response()->json($document, 200, [
+            'Content-Type' => $mediaType,
+            'Access-Control-Allow-Origin' => '*',
+            'Access-Control-Allow-Methods' => 'GET',
+            'Access-Control-Allow-Headers' => 'Content-Type, If-None-Match',
+            'Access-Control-Expose-Headers' => 'ETag',
+        ], JSON_UNESCAPED_SLASHES);
+
+        $response->setPublic()->setMaxAge(3600)->setEtag(hash('sha256', (string) $response->getContent()));
+        $response->isNotModified($request);
+
+        return $response;
+    }
+
+    /**
+     * The card in the older SEP-1649 draft shape, kept for clients that already read it from .well-known.
+     */
+    public function mcpDraftServerCard(): JsonResponse
     {
         $baseUrl = rtrim((string) config('app.url'), '/');
 

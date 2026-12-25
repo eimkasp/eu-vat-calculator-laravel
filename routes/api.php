@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1Controller;
 use App\Http\Controllers\Api\VatValidationController;
 use App\Http\Controllers\Api\X402Controller;
 use App\Http\Controllers\CountryController;
+use App\Http\Controllers\WellKnownController;
 use App\Http\Middleware\X402PaymentMiddleware;
 use App\Models\Country;
 use App\Models\VatRateChange;
@@ -123,6 +124,9 @@ Route::post('/mcp', [McpController::class, 'handle'])
     ->withoutMiddleware('throttle:api')
     ->middleware('throttle:mcp')
     ->name('api.mcp');
+
+// MCP Server Card (SEP-2127), at the endpoint followed by /server-card
+Route::get('/mcp/server-card', [WellKnownController::class, 'mcpServerCard'])->name('api.mcp.server-card');
 
 // x402 Payment Protocol — info endpoint (free, describes paid routes)
 Route::get('/x402/info', [X402Controller::class, 'info'])->name('api.x402.info');

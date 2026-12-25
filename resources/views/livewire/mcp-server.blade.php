@@ -274,7 +274,7 @@
                         <dt class="font-display text-[0.8125rem] font-medium text-ink-muted">{{ __('ui.mcp_page.detail_discovery') }}</dt>
                         <dd>
                             <ul class="space-y-1">
-                                <li><a href="/.well-known/mcp/server-card.json" class="app-link">{{ __('ui.mcp_page.server_card') }}</a></li>
+                                <li><a href="/api/mcp/server-card" class="app-link">{{ __('ui.mcp_page.server_card') }}</a></li>
                                 <li><a href="/llms.txt" class="app-link">llms.txt</a></li>
                                 <li><a href="/api/v1/openapi.json" class="app-link">{{ __('ui.sitemap.openapi') }}</a></li>
                             </ul>

@@ -138,6 +138,8 @@ POST /api/vat/validation/validate     # Validate VAT number
 POST /api/vat/validation/batch        # Batch validate (max 10)
 GET  /api/vat/validation/health       # VIES service health
 POST /api/mcp                         # MCP server (JSON-RPC)
+GET  /api/mcp/server-card             # MCP Server Card (SEP-2127): identity and endpoint, no tools
+GET  /.well-known/ai-catalog.json     # AI Catalog pointing at the Server Card
 GET  /vat-changes/feed.xml            # Atom feed of recorded and upcoming rate changes (English, sessionless)
 GET  /vat-changes/calendar.ics        # The same changes as an iCalendar file (upcoming and the last 24 months)
 GET  /styleguide/design.tokens.json   # Design tokens (DTCG 2025.10, generated from app.css)
@@ -238,7 +240,8 @@ GET  /up                              # Application health check
 
 ### MCP server
 - `App\Support\Mcp\VatMcpServer` defines the public MCP server once: name, protocol versions, instructions, rate limits and every tool with its schema and annotations. `Api\McpController` serves it at `POST /api/mcp` (Streamable HTTP, stateless JSON, `throttle:mcp`).
-- The MCP server card, the OAuth protected-resource metadata, `llms.txt` and the `/mcp-server` page all read from it, so a new tool needs three changes only: its definition in `VatMcpServer::tools()`, its handler in `McpController`, and its page copy under `ui.mcp_page.tools` in all 24 locales. `tests/Feature/McpServerTest.php` checks that they stay in step.
+- The discovery documents, the OAuth protected-resource metadata, `llms.txt` and the `/mcp-server` page all read from it, so a new tool needs three changes only: its definition in `VatMcpServer::tools()`, its handler in `McpController`, and its page copy under `ui.mcp_page.tools` in all 24 locales. `tests/Feature/McpServerTest.php` checks that they stay in step.
+- Discovery follows the Server Card extension (SEP-2127, `modelcontextprotocol/ext-server-card`: `schema.ts`, `docs/discovery.md`): `VatMcpServer::card()` is served at `/api/mcp/server-card` and `VatMcpServer::aiCatalog()` at `/.well-known/ai-catalog.json`, each with its media type, CORS (`config/cors.php` answers the preflight), a one-hour public cache and an ETag. The card lists no tools or capabilities and its `description` is at most 100 characters (`SUMMARY`). `CATALOG_SPEC_VERSION` follows the published AI Catalog specification, which is `0.9`; the extension's examples already write `1.0`. `/.well-known/mcp/server-card.json` still answers in the older SEP-1649 draft shape for existing clients; point nothing new at it. `tests/Feature/McpDiscoveryTest.php` covers all of it, including the homepage `Link` header.
 
 ### Testing
 - Framework: **Pest 4** (preferred) with PHPUnit 12 underneath

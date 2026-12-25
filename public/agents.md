@@ -52,7 +52,8 @@ Connect via the Model Context Protocol for structured tool access:
 | `/.well-known/agent-skills/vat-rates/SKILL.md` | Markdown | Detailed VAT rates skill documentation |
 | `/.well-known/agent-skills/vies-validation/SKILL.md` | Markdown | Detailed VIES validation skill documentation |
 | `/.well-known/api-catalog` | JSON | RFC 9727 API catalog |
-| `/.well-known/mcp/server-card.json` | JSON | MCP server card (SEP-1649) |
+| `/.well-known/ai-catalog.json` | JSON | AI Catalog that points to the MCP server card |
+| `/api/mcp/server-card` | JSON | MCP server card (SEP-2127) |
 | `/.well-known/oauth-protected-resource` | JSON | RFC 9728 resource metadata |
 | `/llms.txt` | Text | LLM-optimised site description |
 | `/llms-full.txt` | Text | Full VAT rates table in Markdown |

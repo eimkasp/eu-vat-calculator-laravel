@@ -179,6 +179,8 @@ Route::withoutMiddleware([
     ShareErrorsFromSession::class,
     PreventRequestForgery::class,
 ])->group(function () {
+    // Points at the MCP Server Card. Sessionless, so it can be cached.
+    Route::get('/.well-known/ai-catalog.json', [WellKnownController::class, 'aiCatalog'])->name('ai-catalog');
     Route::get('/sitemap/generate', [SitemapController::class, 'index'])->name('sitemap.generate');
     Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
     Route::get('/sitemaps/{section}.xml', [SitemapController::class, 'section'])
@@ -214,8 +216,8 @@ Route::get('/.well-known/agent-skills/{skill}/SKILL.md', [WellKnownController::c
 // RFC 9728 — OAuth Protected Resource Metadata
 Route::get('/.well-known/oauth-protected-resource', [WellKnownController::class, 'oauthProtectedResource'])->name('oauth-protected-resource');
 
-// SEP-1649 — MCP Server Card for agent discovery
-Route::get('/.well-known/mcp/server-card.json', [WellKnownController::class, 'mcpServerCard'])->name('mcp-server-card');
+// The older SEP-1649 draft of the MCP Server Card, for existing clients. The current card is /api/mcp/server-card.
+Route::get('/.well-known/mcp/server-card.json', [WellKnownController::class, 'mcpDraftServerCard'])->name('mcp-server-card-draft');
 
 // ACP Discovery Document — Agentic Commerce Protocol
 Route::get('/.well-known/acp.json', [WellKnownController::class, 'acpDiscovery'])->name('acp-discovery');

@@ -4,6 +4,13 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.8.0] — 2026-12-25 — Finding the MCP server from the domain
+
+### New
+- **MCP Server Card** — `/api/mcp/server-card` describes the MCP server the way the final Server Card specification (SEP-2127) does, and `/.well-known/ai-catalog.json` leads clients to it from the domain alone. The earlier card at `/.well-known/mcp/server-card.json` keeps working.
+
+---
+
 ## [6.7.1] — 2026-12-22 — API errors in JSON
 
 ### Fixed
