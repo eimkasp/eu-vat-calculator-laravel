@@ -267,12 +267,12 @@ php artisan design-system:storybook  # Regenerate the stories after changing an 
 
 # Testing (clear cached config first: with it, tests run against the real database and refresh it)
 composer check                       # Everything before a push: Pint, all tests, the asset and Storybook build
-php scripts/heavy.php composer check # The same in the shared queue, see "Working next to other agents"
 php artisan optimize:clear
 php artisan test                     # Run all tests
 ./vendor/bin/pest                    # Run Pest tests
 ./vendor/bin/pest --filter=ClassName # Run specific test
 ./vendor/bin/pint                    # Code style fix
+php scripts/heavy.php composer check # The check in the shared queue, see "Working next to other agents"
 
 # Database
 php artisan migrate                  # Run migrations
