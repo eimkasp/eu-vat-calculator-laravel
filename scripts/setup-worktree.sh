@@ -14,7 +14,7 @@ here=$(pwd -P)
 
 # Print a command's output only when it fails.
 run() {
-    log=$(mktemp)
+    log=$(mktemp "${TMPDIR:-/tmp}/setup.XXXXXX") # without a template, mktemp ignores TMPDIR on macOS and fails in a sandbox
     "$@" >"$log" 2>&1 || { cat "$log"; echo "Failed: $*"; exit 1; }
     rm -f "$log"
 }
@@ -36,13 +36,15 @@ clone() {
 clone vendor composer.lock
 clone node_modules yarn.lock
 
-# Quick when the clones match the lock files; a full install when there was nothing to clone.
+# Composer only checks a clone, without the network. Yarn would ask for it, so it runs when there was nothing to clone.
 [ -f .env ] || cp .env.example .env
 run composer install --no-interaction
-if command -v yarn >/dev/null; then
-    run yarn install --frozen-lockfile
-else
-    run npx --yes yarn@1.22.22 install --frozen-lockfile
+if [ ! -d node_modules ]; then
+    if command -v yarn >/dev/null; then
+        run yarn install --frozen-lockfile
+    else
+        run npx --yes yarn@1.22.22 install --frozen-lockfile
+    fi
 fi
 
 # With cached config, artisan and the tests would use another database.
@@ -53,6 +55,7 @@ if ! grep -q '^DB_CONNECTION=sqlite' .env || grep -q '^DB_DATABASE=.' .env; then
 elif [ ! -s database/database.sqlite ]; then
     touch database/database.sqlite
     run php artisan migrate --seed --force
+    run php artisan vat:refresh --skip-download # the seeder leaves out the past rate changes
 fi
 
 run npx vite build
