@@ -15,12 +15,30 @@ final class StorybookExport
 
     public const STORIES = 'storybook/stories';
 
+    /** The stories are committed, so they name the public site and not the host in this machine's .env. */
+    public const HOST = 'https://eu-vat.info';
+
     /**
      * Every generated file, keyed by its path from the repository root.
      *
      * @return array<string, string>
      */
     public static function files(): array
+    {
+        $host = config('seo.canonical_url');
+        config(['seo.canonical_url' => self::HOST]);
+
+        try {
+            return self::render();
+        } finally {
+            config(['seo.canonical_url' => $host]);
+        }
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private static function render(): array
     {
         $leads = self::sectionLeads();
         $files = [
@@ -39,14 +57,13 @@ final class StorybookExport
     }
 
     /**
-     * The tokens link to the public styleguide rather than this machine's APP_URL, so the committed file is the same
-     * wherever it is generated and the --check run gives the same answer on every machine.
+     * The tokens link to the public styleguide rather than this machine's APP_URL.
      */
     private static function tokens(): string
     {
         $json = TokenDocument::current()->toJson();
 
-        return rtrim(str_replace(rtrim(url('/'), '/').'/', config('seo.canonical_url').'/', $json))."\n";
+        return rtrim(str_replace(rtrim(url('/'), '/').'/', self::HOST.'/', $json))."\n";
     }
 
     /**
