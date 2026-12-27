@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Country;
+use App\Services\SitemapGenerator;
+use App\Support\Seo\SeoPolicy;
 use Carbon\CarbonImmutable;
 use Livewire\Features\SupportDisablingBackButtonCache\SupportDisablingBackButtonCache;
 
@@ -52,6 +54,36 @@ it('emits every ready locale as a loc with reciprocal hreflang and truthful last
         ->assertSee('<lastmod>2026-06-12T', false)
         ->assertDontSee('<priority>', false)
         ->assertDontSee('<changefreq>', false);
+});
+
+it('works out each address of a page once and lists the same alternates in every language', function () {
+    Country::factory()->create(['name' => 'Germany', 'slug' => 'germany', 'iso_code' => 'DE', 'is_eu_member' => true]);
+
+    $policy = new class extends SeoPolicy
+    {
+        public int $addresses = 0;
+
+        public function localizedUrl(string $path, string $locale): string
+        {
+            $this->addresses++;
+
+            return parent::localizedUrl($path, $locale);
+        }
+    };
+
+    $xml = app(SitemapGenerator::class, ['seoPolicy' => $policy])->generateSection('countries');
+    $entries = array_slice(explode('<url>', $xml), 1);
+    $languages = array_keys(config('translation.supported_languages'));
+
+    // One address per language and x-default, not one per pair of languages.
+    expect($policy->addresses)->toBe(count($languages) + 1)
+        ->and($entries)->toHaveCount(count($languages));
+
+    foreach ($entries as $entry) {
+        preg_match_all('/hreflang="([^"]+)"/', $entry, $alternates);
+
+        expect($alternates[1])->toBe([...$languages, 'x-default']);
+    }
 });
 
 it('serves current LLM documentation from the canonical host', function () {

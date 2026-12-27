@@ -51,7 +51,7 @@
         $ratio >= 3 => ['Large text and UI', 'bg-warning-soft text-warning'],
         default => ['Decorative only', 'bg-danger-soft text-danger'],
     };
-    $markdown = fn (string $text) => Str::inlineMarkdown($text, ['html_input' => 'escape', 'allow_unsafe_links' => false]);
+    $markdown = \App\Support\InlineMarkdown::toHtml(...);
     $northStar = preg_match('/\*\*North star: (.+?)\*\* (.+)/', $guide->markdown(), $star) ? ['title' => rtrim($star[1], '.'), 'body' => $star[2]] : null;
     $iconTag = fn (string $name) => sprintf('<%s name="%s" class="size-4" />', 'x-ui.icon', $name);
     $inlineCode = '[&_code]:rounded-xs [&_code]:bg-surface-muted [&_code]:px-1 [&_code]:font-mono [&_code]:text-[0.8125rem] [&_code]:text-ink sm:[&_code]:whitespace-nowrap';

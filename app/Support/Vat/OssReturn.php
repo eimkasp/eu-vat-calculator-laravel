@@ -3,6 +3,7 @@
 namespace App\Support\Vat;
 
 use App\Models\Country;
+use App\Models\VatRate;
 use Carbon\CarbonImmutable;
 
 /**
@@ -49,25 +50,27 @@ final class OssReturn
      */
     public static function countries(): array
     {
-        $collator = new \Collator(app()->getLocale());
         $codes = array_flip(self::ISO3);
+        $locales = array_keys(config('translation.supported_languages'));
+        $members = Country::query()->where('is_eu_member', true)->with('vatRateChanges')->get()->keyBy('iso_code');
+        // Plain rows: a model for each of them would cost about as much as the rest of the list.
+        $rates = VatRate::query()->toBase()->where('type', 'standard')->orderBy('id')->get(['country_id', 'type', 'rate', 'effective_from', 'effective_to'])->groupBy('country_id');
+        $labels = $members->map(fn (Country $country) => $country->localizedName())->all();
+        uasort($labels, (new \Collator(app()->getLocale()))->compare(...));
 
-        return Country::query()
-            ->where('is_eu_member', true)
-            ->with(['vatRates', 'vatRateChanges'])
-            ->get()
-            ->sort(fn (Country $a, Country $b) => $collator->compare($a->display_name, $b->display_name))
-            ->mapWithKeys(fn (Country $country) => [$country->iso_code => [
-                'name' => $country->display_name,
+        return collect($labels)->map(function (string $label, string $iso) use ($codes, $locales, $members, $rates) {
+            $country = $members[$iso];
+            $name = (string) $country->name;
+            $names = array_map(fn (string $locale) => Country::nameIn($locale, $iso, $name), $locales);
+
+            return [
+                'name' => $label,
                 'slug' => $country->slug,
-                'names' => collect(array_keys(config('translation.supported_languages')))
-                    ->map(fn (string $locale) => $country->localizedName($locale))
-                    ->push($country->name, $country->iso_code, $codes[$country->iso_code] ?? '', ...self::ALIASES[$country->iso_code] ?? [])
-                    ->map(self::normalize(...))->filter()->unique()->values()->all(),
-                'standard' => self::standardRates($country),
+                'names' => array_values(array_unique(array_filter(array_map(self::normalize(...), [...$names, $name, $iso, $codes[$iso] ?? '', ...self::ALIASES[$iso] ?? []])))),
+                'standard' => self::standardRates($country, $rates[$country->id] ?? []),
                 'reduced' => ReducedRateHistory::periods($country),
-            ]])
-            ->all();
+            ];
+        })->all();
     }
 
     /**
@@ -353,11 +356,12 @@ final class OssReturn
      * The standard rates since the scheme started. A rate without a recorded first day counts from today, because
      * nothing says it applied earlier.
      *
+     * @param  iterable<object>  $rates  the country's rows of vat_rates
      * @return list<array{rate: float, from: string, to: ?string}>
      */
-    private static function standardRates(Country $country): array
+    private static function standardRates(Country $country, iterable $rates): array
     {
-        return collect(StandardRateHistory::toArray($country))
+        return collect(StandardRateHistory::toArray($country, $rates))
             ->filter(fn (array $period) => $period['to'] === null || $period['to'] >= self::FIRST_DAY)
             ->map(fn (array $period) => ['from' => $period['from'] ?? CarbonImmutable::today()->toDateString()] + $period)
             ->values()->all();

@@ -33,13 +33,15 @@ class SitemapGenerator
         $xml .= '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
 
         foreach (self::SECTIONS as $section) {
-            if (in_array($section, self::OPTIONAL_SECTIONS, true) && $this->recordsFor($section)->isEmpty()) {
+            $records = $this->recordsFor($section);
+
+            if (in_array($section, self::OPTIONAL_SECTIONS, true) && $records->isEmpty()) {
                 continue;
             }
 
             $xml .= "    <sitemap>\n";
             $xml .= '        <loc>'.$this->escape($this->seoPolicy->canonicalHost().'/sitemaps/'.$section.'.xml')."</loc>\n";
-            $xml .= '        <lastmod>'.$this->sectionLastModified($section)."</lastmod>\n";
+            $xml .= '        <lastmod>'.$this->lastModified($records)."</lastmod>\n";
             $xml .= "    </sitemap>\n";
         }
 
@@ -55,11 +57,7 @@ class SitemapGenerator
         $xml .= '        xmlns:xhtml="http://www.w3.org/1999/xhtml">'."\n";
 
         foreach ($this->recordsFor($section) as $record) {
-            $locales = $this->localesFor($record);
-
-            foreach ($locales as $locale) {
-                $xml .= $this->urlEntry($record['path'], $record['lastmod'], $locale, ($record['alternates'] ?? true) ? $locales : []);
-            }
+            $xml .= $this->urlEntries($record);
         }
 
         return $xml."</urlset>\n";
@@ -285,14 +283,17 @@ class SitemapGenerator
             return collect();
         }
 
+        $countries = $this->vatCategories->countries();
+        $changedAt = $this->vatCategories->changedAtByCountry();
+
         return collect([['path' => '/vat-rates/categories', 'lastmod' => $categories->max('updated_at')->toAtomString()]])
             ->concat($categories->map(fn (array $category) => [
                 'path' => '/vat-rates/categories/'.$category['slug'],
                 'lastmod' => $category['updated_at']->toAtomString(),
             ]))
-            ->concat($this->vatCategories->countries()->map(fn (Country $country) => [
+            ->concat($countries->map(fn (Country $country) => [
                 'path' => '/vat-rates/'.$country->slug,
-                'lastmod' => $this->vatCategories->dates($country)['updated_at']->toAtomString(),
+                'lastmod' => $changedAt[$country->id]->toAtomString(),
             ]));
     }
 
@@ -320,30 +321,39 @@ class SitemapGenerator
     }
 
     /**
-     * @param  array<int, string>  $locales  the alternates to list; none for pages that declare hreflang themselves
+     * One entry per language of a page. They differ in their address only: every language lists the same alternates,
+     * so that block is built once per page. Pages that declare hreflang themselves set `alternates` to false.
+     *
+     * @param  array{path: string, lastmod: string, locales?: array<int, string>, alternates?: bool}  $record
      */
-    protected function urlEntry(string $path, string $lastmod, string $locale, array $locales): string
+    protected function urlEntries(array $record): string
     {
-        $url = $this->seoPolicy->localizedUrl($path, $locale);
-        $entry = "    <url>\n";
-        $entry .= '        <loc>'.$this->escape($url)."</loc>\n";
-        $entry .= '        <lastmod>'.$this->escape($lastmod)."</lastmod>\n";
-
-        foreach ($locales as $alternateLocale) {
-            $alternate = $this->seoPolicy->localizedUrl($path, $alternateLocale);
-            $entry .= '        <xhtml:link rel="alternate" hreflang="'.$alternateLocale.'" href="'.$this->escape($alternate).'" />'."\n";
+        $urls = [];
+        foreach ($this->localesFor($record) as $locale) {
+            $urls[$locale] = $this->escape($this->seoPolicy->localizedUrl($record['path'], $locale));
         }
 
-        if ($locales !== []) {
-            $entry .= '        <xhtml:link rel="alternate" hreflang="x-default" href="'.$this->escape($this->seoPolicy->localizedUrl($path, 'en')).'" />'."\n";
+        $shared = '        <lastmod>'.$this->escape($record['lastmod'])."</lastmod>\n";
+
+        if ($urls !== [] && ($record['alternates'] ?? true)) {
+            $default = $this->escape($this->seoPolicy->localizedUrl($record['path'], 'en'));
+
+            foreach ([...$urls, 'x-default' => $default] as $language => $url) {
+                $shared .= '        <xhtml:link rel="alternate" hreflang="'.$language.'" href="'.$url.'" />'."\n";
+            }
         }
 
-        return $entry."    </url>\n";
+        $entries = '';
+        foreach ($urls as $url) {
+            $entries .= "    <url>\n        <loc>".$url."</loc>\n".$shared."    </url>\n";
+        }
+
+        return $entries;
     }
 
-    protected function sectionLastModified(string $section): string
+    protected function lastModified(Collection $records): string
     {
-        return $this->recordsFor($section)
+        return $records
             ->pluck('lastmod')
             ->filter()
             ->max() ?? now()->startOfDay()->toAtomString();

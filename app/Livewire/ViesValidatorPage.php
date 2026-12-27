@@ -26,9 +26,6 @@ class ViesValidatorPage extends Component
     /** Numbers checked in one go, the same limit as the batch API. */
     public const BULK_LIMIT = 10;
 
-    /** VIES answers one number at a time; numbers still waiting after this many seconds are reported as not checked. */
-    private const BULK_SECONDS = 20;
-
     #[Url(except: '')]
     public string $country_code = '';
 
@@ -228,40 +225,36 @@ class ViesValidatorPage extends Component
             return;
         }
 
-        $deadline = microtime(true) + self::BULK_SECONDS;
+        $rows = $checks = $found = [];
 
-        $this->bulkResults = $numbers->map(function (string $number) use ($service, $limiterKey, $deadline): array {
-            $row = ['number' => $number, 'status' => 'prefix', 'name' => null];
+        foreach ($numbers as $i => $number) {
             $country = $this->countryForPrefix(substr($number, 0, 2));
             $rest = substr($number, 2);
+            $rows[$i] = ['number' => $number, 'status' => $country ? 'format' : 'prefix', 'name' => null];
 
-            if (! $country) {
-                return $row;
+            if ($country && preg_match(self::NUMBER_PATTERN, $rest) === 1) {
+                RateLimiter::hit($limiterKey, 60);
+                $checks[$i] = ['country_code' => $country['iso'], 'vat_number' => $rest];
+                $found[$i] = $country['prefix'].$rest;
             }
+        }
 
-            if (preg_match(self::NUMBER_PATTERN, $rest) !== 1) {
-                return ['status' => 'format'] + $row;
-            }
-
-            if (microtime(true) > $deadline) {
-                return ['status' => 'unavailable'] + $row;
-            }
-
-            RateLimiter::hit($limiterKey, 60);
-            $data = $service->validate($country['iso'], $rest);
-
+        foreach ($service->validateMany($checks) as $i => $data) {
             if (isset($data['error'])) {
                 $code = (string) ($data['error_code'] ?? '');
+                $rows[$i]['status'] = $code === 'INVALID_INPUT' || str_starts_with($code, 'VOW-ERR') ? 'format' : 'unavailable';
 
-                return ['status' => $code === 'INVALID_INPUT' || str_starts_with($code, 'VOW-ERR') ? 'format' : 'unavailable'] + $row;
+                continue;
             }
 
-            return [
-                'number' => $country['prefix'].$rest,
+            $rows[$i] = [
+                'number' => $found[$i],
                 'status' => ($data['valid'] ?? false) ? 'valid' : 'invalid',
                 'name' => $this->displayValue($data['name'] ?? null),
             ];
-        })->all();
+        }
+
+        $this->bulkResults = $rows;
     }
 
     public function prefillExample(ViesValidationService $service): void

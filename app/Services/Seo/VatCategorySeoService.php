@@ -110,6 +110,21 @@ class VatCategorySeoService
     }
 
     /**
+     * The newest change to the published rules of each country that has any, in one query for all of them.
+     *
+     * @return Collection<int, CarbonImmutable> By country ID
+     */
+    public function changedAtByCountry(): Collection
+    {
+        return $this->currentRulesQuery()
+            ->toBase()
+            ->groupBy('country_id')
+            ->selectRaw('country_id, MAX(updated_at) as updated_at')
+            ->pluck('updated_at', 'country_id')
+            ->map(fn (?string $updatedAt) => CarbonImmutable::parse($updatedAt));
+    }
+
+    /**
      * The member states with a page of their rates by goods and services.
      *
      * @return Collection<int, Country>
