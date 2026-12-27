@@ -178,7 +178,9 @@ class Country extends Model implements Auditable, Sitemapable
             return (bool) $this->vat_rates_exists || (bool) $this->vat_rate_changes_exists;
         }
 
-        return $this->vatRates()->exists() || $this->vatRateChanges()->exists();
+        // The calculator page has both lists loaded for the date of the current rate.
+        return ($this->relationLoaded('vatRates') ? $this->vatRates->isNotEmpty() : $this->vatRates()->exists())
+            || ($this->relationLoaded('vatRateChanges') ? $this->vatRateChanges->isNotEmpty() : $this->vatRateChanges()->exists());
     }
 
     public function vatRateRules()
