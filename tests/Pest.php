@@ -19,6 +19,9 @@ uses(
     RefreshDatabase::class,
 )->in('Feature');
 
+// Left out of `composer check:fast`. `composer check` runs them all.
+uses()->group('slow')->in('Feature/SeoMetaLengthTest.php');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations
