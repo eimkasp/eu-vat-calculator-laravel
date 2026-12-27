@@ -82,7 +82,8 @@ return [
         'buffer' => env('PULSE_INGEST_BUFFER', 5_000),
 
         'trim' => [
-            'lottery' => [1, 1_000],
+            // Pulse draws only when it has something to store, which is rare without the cache recorder.
+            'lottery' => [1, 10],
             'keep' => '7 days',
         ],
 
@@ -134,7 +135,8 @@ return [
 
     'recorders' => [
         Recorders\CacheInteractions::class => [
-            'enabled' => env('PULSE_CACHE_INTERACTIONS_ENABLED', true),
+            // Off: it wrote up to seven rows per page view, many of them under keys that are different for every visitor.
+            'enabled' => env('PULSE_CACHE_INTERACTIONS_ENABLED', false),
             'sample_rate' => env('PULSE_CACHE_INTERACTIONS_SAMPLE_RATE', 1),
             'ignore' => [
                 ...Pulse::defaultVendorCacheKeys(),
