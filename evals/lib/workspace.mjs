@@ -15,12 +15,13 @@ export const PRIVATE = [
     '.npmrc', '.claude/projects', 'Library/Keychains', 'Library/Application Support', 'Library/Mobile Documents',
 ].map((path) => join(home, path));
 
-// Only what programs need to start. Keys, tokens and proxy addresses from the caller never reach a run.
+// Only what programs need to start. Keys, tokens and proxy addresses from the caller never reach a run,
+// and ZDOTDIR keeps your own zsh settings out, so a run behaves the same on every Mac.
 export function cleanEnv(tmp, extra = {}) {
     return {
         HOME: home, USER: process.env.USER, LOGNAME: process.env.USER, SHELL: '/bin/zsh', TERM: 'dumb', LANG: 'en_US.UTF-8',
         PATH: process.env.PATH, TMPDIR: tmp, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0',
-        GH_CONFIG_DIR: join(tmp, 'gh'), XDG_CONFIG_HOME: join(tmp, 'config'), ...extra,
+        GH_CONFIG_DIR: join(tmp, 'gh'), XDG_CONFIG_HOME: join(tmp, 'config'), ZDOTDIR: join(tmp, 'zsh'), ...extra,
     };
 }
 
@@ -96,9 +97,10 @@ export function template(base) {
 export function workspace({ base, tooling, variant, setup, name }) {
     const root = join(work, 'runs', name);
     const dir = join(root, 'repo');
-    mkdirSync(join(root, 'tmp'), { recursive: true });
+    mkdirSync(join(root, 'tmp/zsh'), { recursive: true });
     clone(template(base), dir);
     applyVariant(dir, variant, tooling);
+    if (variant.folder && existsSync(join(variant.folder, '.zshenv'))) cpSync(join(variant.folder, '.zshenv'), join(root, 'tmp/zsh/.zshenv'));
 
     if (setup) execFileSync('/bin/bash', ['-euo', 'pipefail', setup], { cwd: dir, env: cleanEnv(join(root, 'tmp')), stdio: ['ignore', 'ignore', 'inherit'] });
 

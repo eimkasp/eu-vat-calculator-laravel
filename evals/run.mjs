@@ -44,6 +44,8 @@ const stamp = new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace
 const queue = Array.from({ length: options.check ? 1 : Number(options.runs) }, (_, run) => cases.flatMap((item) => variants.map((variant, v) => ({ item, variant, v, run: run + 1 })))).flat();
 const results = [];
 let halted = null;
+// Leaving through exit() stops the agents too.
+for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(signal, () => process.exit(1));
 
 for (const base of new Set(cases.map((item) => item.base ?? config.base))) template(base);
 

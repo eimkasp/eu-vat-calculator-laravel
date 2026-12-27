@@ -22,7 +22,7 @@ It needs macOS, an installed checkout (`vendor`, `node_modules`) and Claude Code
 A variant is the tooling under test: the paths listed under `tooling` in `config.json`. The code of the task never changes with it.
 
 - A git ref (`--variant main`, `--variant 5a2b3d9`) takes those paths as they were there.
-- A folder replaces only the files it holds, so a folder with one `AGENTS.md` is enough. A `system-prompt.md` in it is added to the system prompt.
+- A folder replaces only the files it holds, so a folder with one `AGENTS.md` is enough. A `system-prompt.md` in it is added to the system prompt, and a `.zshenv` sets up the shell.
 - `.` is this working copy, with uncommitted changes. It is the default.
 
 ## Cases
@@ -45,4 +45,4 @@ To add a case, copy a folder, write the task from scratch (never paste from a re
 
 ## What a run can reach
 
-Each run gets a throwaway clone with one commit and no remote. Claude Code loads the copy's `AGENTS.md` and `.claude`, and none of your own instructions, skills, plugins, hooks, memory or MCP servers. Shell commands run in Claude Code's sandbox: no network, no writes outside the copy, and no reading of `~/Documents`, SSH keys, GitHub or other credentials. The environment is built from scratch, so no API key reaches the run, and the runner stops when a run would be billed to one. It also stops at a usage limit and does not count unfinished runs. Graders run the agent's code in a sandbox of their own.
+Each run gets a throwaway clone with one commit and no remote. Claude Code loads the copy's `AGENTS.md` and `.claude`, and none of your own instructions, skills, plugins, hooks, memory, MCP servers or zsh settings. Shell commands run in Claude Code's sandbox: no network, no writes outside the copy, and no reading of `~/Documents`, SSH keys, GitHub or other credentials. The environment is built from scratch, so no API key reaches the run, and the runner stops when a run would be billed to one. It also stops at a usage limit and does not count unfinished runs. Graders run the agent's code in a sandbox of their own.
