@@ -2,7 +2,7 @@
 
 # EU VAT Info
 
-The most comprehensive, daily-updated source for VAT rates, calculators, validators, and historical data for all 27 EU member states. Built with Laravel 13, Livewire 4, Filament 5 and Tailwind CSS 4.
+The most comprehensive source, updated every week, for VAT rates, calculators, validators, and historical data for all 27 EU member states. Built with Laravel 13, Livewire 4, Filament 5 and Tailwind CSS 4.
 
 **Live site:** [eu-vat.info](https://eu-vat.info)
 

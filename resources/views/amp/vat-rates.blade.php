@@ -1,3 +1,4 @@
+@php($checked = \App\Models\Country::ratesCheckedAt($countries))
 <!doctype html>
 <html ⚡ lang="en">
 <head>
@@ -72,7 +73,7 @@
 
     <div class="container">
         <h1>EU VAT Rates — Complete List {{ date('Y') }}</h1>
-        <p class="subtitle">Standard, reduced, super-reduced, and parking VAT rates for all 27 EU member states. Last updated {{ now()->format('F j, Y') }}.</p>
+        <p class="subtitle">Standard, reduced, super-reduced, and parking VAT rates for all 27 EU member states. Rates {{ $checked ? 'checked' : 'updated' }} {{ ($checked ?? $countries->max('updated_at'))?->format('j F Y') }}.</p>
 
         <div class="info-box">
             Rates are sourced from the European Commission. Click a country name to view detailed information and use the VAT calculator.
@@ -87,7 +88,6 @@
                         <th>Standard</th>
                         <th>Reduced</th>
                         <th>Super-Red.</th>
-                        <th>Zero</th>
                         <th>Parking</th>
                         <th>Currency</th>
                     </tr>
@@ -102,11 +102,10 @@
                         </td>
                         <td><span class="badge">{{ $country->iso_code }}</span></td>
                         <td class="rate">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</td>
-                        <td class="{{ $country->reduced_rate ? 'rate-secondary' : 'rate-none' }}">{{ $country->reduced_rate ? $country->reduced_rate.'%' : '—' }}</td>
-                        <td class="{{ $country->super_reduced_rate ? 'rate-secondary' : 'rate-none' }}">{{ $country->super_reduced_rate ? $country->super_reduced_rate.'%' : '—' }}</td>
-                        <td class="{{ $country->zero_rate !== null ? 'rate-secondary' : 'rate-none' }}">{{ $country->zero_rate !== null ? $country->zero_rate.'%' : '—' }}</td>
-                        <td class="{{ $country->parking_rate ? 'rate-secondary' : 'rate-none' }}">{{ $country->parking_rate ? $country->parking_rate.'%' : '—' }}</td>
-                        <td><span class="badge">{{ $country->currency_code ?? 'EUR' }}</span></td>
+                        <td class="{{ $country->reducedRates() ? 'rate-secondary' : 'rate-none' }}">{{ $country->formattedReducedRates() ?? '—' }}</td>
+                        <td class="{{ $country->super_reduced_rate ? 'rate-secondary' : 'rate-none' }}">{{ $country->super_reduced_rate ? \App\Models\Country::formatRate($country->super_reduced_rate).'%' : '—' }}</td>
+                        <td class="{{ $country->parking_rate ? 'rate-secondary' : 'rate-none' }}">{{ $country->parking_rate ? \App\Models\Country::formatRate($country->parking_rate).'%' : '—' }}</td>
+                        <td><span class="badge">{{ $country->currencyCode() }}</span></td>
                     </tr>
                     @endforeach
                 </tbody>

@@ -1,9 +1,10 @@
+@php($reduced = $country->formattedReducedRates())
 <!doctype html>
 <html ⚡ lang="en">
 <head>
     <meta charset="utf-8">
     <title>{{ $country->name }} VAT Rate {{ date('Y') }} — {{ \App\Models\Country::formatRate($country->standard_rate) }}% Standard | EU VAT Info</title>
-    <meta name="description" content="{{ $country->name }} VAT rates {{ date('Y') }}: Standard rate {{ \App\Models\Country::formatRate($country->standard_rate) }}%{{ $country->reduced_rate ? ', reduced rate '.\App\Models\Country::formatRate($country->reduced_rate).'%' : '' }}. Currency: {{ $country->currency_code ?? 'EUR' }}. Find all {{ $country->name }} VAT rates and calculate VAT.">
+    <meta name="description" content="{{ $country->name }} VAT rates {{ date('Y') }}: Standard rate {{ \App\Models\Country::formatRate($country->standard_rate) }}%{{ $reduced ? ', reduced '.$reduced : '' }}. Currency: {{ $country->currencyCode() }}. Find all {{ $country->name }} VAT rates and calculate VAT.">
     <link rel="canonical" href="{{ url('/vat-calculator/' . $country->slug) }}">
     <meta name="viewport" content="width=device-width,minimum-scale=1,initial-scale=1">
     <script async src="https://cdn.ampproject.org/v0.js"></script>
@@ -14,7 +15,7 @@
         "@@context": "https://schema.org",
         "@type": "WebPage",
         "name": "{{ $country->name }} VAT Rate {{ date('Y') }}",
-        "description": "Current VAT rates for {{ $country->name }}: standard {{ \App\Models\Country::formatRate($country->standard_rate) }}%{{ $country->reduced_rate ? ', reduced '.\App\Models\Country::formatRate($country->reduced_rate).'%' : '' }}",
+        "description": "Current VAT rates for {{ $country->name }}: standard {{ \App\Models\Country::formatRate($country->standard_rate) }}%{{ $reduced ? ', reduced '.$reduced : '' }}",
         "url": "{{ url('/amp/vat-calculator/' . $country->slug) }}",
         "isPartOf": {
             "@type": "WebSite",
@@ -115,29 +116,23 @@
         <div class="hero">
             <div class="hero-flag">{{ $country->flag }}</div>
             <h1>{{ $country->name }} VAT Rate {{ date('Y') }}</h1>
-            <p class="hero-sub">Current VAT rates for {{ $country->name }}. Standard rate: <strong>{{ \App\Models\Country::formatRate($country->standard_rate) }}%</strong>. Currency: {{ $country->currency ?? 'Euro' }} ({{ $country->currency_code ?? 'EUR' }}).</p>
+            <p class="hero-sub">Current VAT rates for {{ $country->name }}. Standard rate: <strong>{{ \App\Models\Country::formatRate($country->standard_rate) }}%</strong>. Currency: {{ $country->currency ?? 'Euro' }} ({{ $country->currencyCode() }}).</p>
 
             <div class="rates-grid">
                 <div class="rate-card highlight">
                     <div class="rate-label">Standard Rate</div>
                     <div class="rate-value">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</div>
                 </div>
-                @if($country->reduced_rate)
+                @if($reduced)
                 <div class="rate-card">
                     <div class="rate-label">Reduced Rate</div>
-                    <div class="rate-value">{{ \App\Models\Country::formatRate($country->reduced_rate) }}%</div>
+                    <div class="rate-value">{{ $reduced }}</div>
                 </div>
                 @endif
                 @if($country->super_reduced_rate)
                 <div class="rate-card">
                     <div class="rate-label">Super-Reduced</div>
                     <div class="rate-value">{{ \App\Models\Country::formatRate($country->super_reduced_rate) }}%</div>
-                </div>
-                @endif
-                @if($country->zero_rate !== null)
-                <div class="rate-card">
-                    <div class="rate-label">Zero Rate</div>
-                    <div class="rate-value">{{ \App\Models\Country::formatRate($country->zero_rate) }}%</div>
                 </div>
                 @endif
                 @if($country->parking_rate)
@@ -157,7 +152,7 @@
         <div class="info-card">
             <div class="info-row"><span class="info-key">Country</span><span class="info-val">{{ $country->name }}{{ $country->native_name ? ' ('.$country->native_name.')' : '' }}</span></div>
             <div class="info-row"><span class="info-key">ISO Code</span><span class="info-val">{{ $country->iso_code }}</span></div>
-            <div class="info-row"><span class="info-key">Currency</span><span class="info-val">{{ $country->currency ?? 'Euro' }} ({{ $country->currency_code ?? 'EUR' }}){{ $country->currency_symbol ? ' — '.$country->currency_symbol : '' }}</span></div>
+            <div class="info-row"><span class="info-key">Currency</span><span class="info-val">{{ $country->currency ?? 'Euro' }} ({{ $country->currencyCode() }}){{ $country->currency_symbol ? ' — '.$country->currency_symbol : '' }}</span></div>
             <div class="info-row"><span class="info-key">EU Member</span><span class="info-val">{{ $country->is_eu_member ? 'Yes' : 'No' }}</span></div>
             @if($country->is_eu_member)
                 <div class="info-row"><span class="info-key">VIES Available</span><span class="info-val">{{ $country->vies_available ? 'Yes' : 'No' }}</span></div>

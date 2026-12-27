@@ -50,12 +50,17 @@ class X402PaymentMiddleware
         // Payment verified — serve the resource
         $response = $next($request);
 
-        // Settle payment asynchronously (best effort)
-        $this->settlePayment($paymentSignature, $routeConfig);
+        // Nobody pays for an error, such as a country that does not exist
+        if (! $response->isSuccessful()) {
+            return $response;
+        }
+
+        // Settle payment (best effort: the resource is served either way)
+        $settled = $this->settlePayment($paymentSignature, $routeConfig);
 
         // Add PAYMENT-RESPONSE header
         $settlementResponse = base64_encode(json_encode([
-            'success' => true,
+            'success' => $settled,
             'network' => config('x402.network'),
         ]));
         $response->headers->set('PAYMENT-RESPONSE', $settlementResponse);
@@ -70,7 +75,8 @@ class X402PaymentMiddleware
     protected function matchRoute(Request $request): ?array
     {
         $method = strtoupper($request->method());
-        $path = '/'.ltrim($request->path(), '/');
+        // Decoded, as the router matches it: "vat%2Drates" reaches the same route as "vat-rates"
+        $path = '/'.ltrim($request->decodedPath(), '/');
         $routes = config('x402.routes', []);
 
         foreach ($routes as $routePattern => $routeConfig) {
@@ -172,9 +178,9 @@ class X402PaymentMiddleware
     }
 
     /**
-     * Settle a verified payment via the x402 facilitator.
+     * Settle a verified payment via the x402 facilitator. Returns whether the payment went through.
      */
-    protected function settlePayment(string $paymentSignature, array $routeConfig): void
+    protected function settlePayment(string $paymentSignature, array $routeConfig): bool
     {
         $facilitatorUrl = config('x402.facilitator_url');
         $walletAddress = config('x402.wallet_address');
@@ -183,7 +189,7 @@ class X402PaymentMiddleware
         try {
             $payload = json_decode(base64_decode($paymentSignature), true);
 
-            Http::timeout(30)->post("{$facilitatorUrl}/settle", [
+            $response = Http::timeout(30)->post("{$facilitatorUrl}/settle", [
                 'paymentPayload' => $payload,
                 'paymentRequirements' => [
                     'scheme' => 'exact',
@@ -193,12 +199,22 @@ class X402PaymentMiddleware
                     'asset' => 'USDC',
                 ],
             ]);
+
+            if ($response->successful() && $response->json('success') === true) {
+                return true;
+            }
+
+            $error = $response->json('errorReason') ?? 'HTTP '.$response->status();
         } catch (\Exception $e) {
-            Log::error('x402 payment settlement failed', [
-                'error' => $e->getMessage(),
-                'route' => $routeConfig['route'] ?? 'unknown',
-            ]);
+            $error = $e->getMessage();
         }
+
+        Log::error('x402 payment settlement failed', [
+            'error' => $error,
+            'route' => $routeConfig['route'] ?? 'unknown',
+        ]);
+
+        return false;
     }
 
     /**

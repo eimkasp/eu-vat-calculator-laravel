@@ -1,3 +1,4 @@
+@php($checked = \App\Models\Country::ratesCheckedAt($countries))
 <!doctype html>
 <html ⚡ lang="en">
 <head>
@@ -66,7 +67,7 @@
 
     <div class="container">
         <h1>EU VAT Rates {{ date('Y') }}</h1>
-        <p class="subtitle">Current Value Added Tax (VAT) rates for all 27 EU member states. Updated {{ now()->format('F Y') }}.</p>
+        <p class="subtitle">Current Value Added Tax (VAT) rates for all 27 EU member states. Rates {{ $checked ? 'checked' : 'updated' }} {{ ($checked ?? $countries->max('updated_at'))?->format('j F Y') }}.</p>
 
         <div class="table-wrap">
             <table>
@@ -89,10 +90,10 @@
                             <a class="calc-link" href="{{ url('/vat-calculator/' . $country->slug) }}">Calculate VAT →</a>
                         </td>
                         <td class="rate">{{ \App\Models\Country::formatRate($country->standard_rate) }}%</td>
-                        <td>{{ $country->reduced_rate ? $country->reduced_rate.'%' : '—' }}</td>
-                        <td>{{ $country->super_reduced_rate ? $country->super_reduced_rate.'%' : '—' }}</td>
-                        <td>{{ $country->parking_rate ? $country->parking_rate.'%' : '—' }}</td>
-                        <td><span class="badge">{{ $country->currency_code ?? '€' }}</span></td>
+                        <td>{{ $country->formattedReducedRates() ?? '—' }}</td>
+                        <td>{{ $country->super_reduced_rate ? \App\Models\Country::formatRate($country->super_reduced_rate).'%' : '—' }}</td>
+                        <td>{{ $country->parking_rate ? \App\Models\Country::formatRate($country->parking_rate).'%' : '—' }}</td>
+                        <td><span class="badge">{{ $country->currencyCode() }}</span></td>
                     </tr>
                     @endforeach
                 </tbody>

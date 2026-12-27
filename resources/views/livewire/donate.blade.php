@@ -7,7 +7,7 @@
 
 @php
     $supports = [
-        ['database', 'Daily data updates', 'Automated daily syncs from the European Commission and national tax authorities keep all 27 countries up to date.'],
+        ['database', 'Weekly data updates', 'Rates are synced every week and checked against the European Commission\'s database for all 27 countries.'],
         ['server', 'Servers and infrastructure', 'Hosting, SSL certificates, CDN and database costs that keep responses fast for people and agents worldwide.'],
         ['code', 'API and MCP server', 'The free JSON API and MCP server that let AI assistants such as Claude, Copilot and Cursor use live EU VAT data.'],
         ['languages', 'Translations in 24 languages', 'Translations for all 24 official EU languages, so the tools are usable across the Union.'],

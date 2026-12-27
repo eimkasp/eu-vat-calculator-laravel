@@ -17,7 +17,7 @@
             'itemListElement' => collect($amounts)->values()->map(fn (int $amount, int $index) => [
                 '@type' => 'ListItem',
                 'position' => $index + 1,
-                'name' => __('ui.top_calc.vat_on_amount', ['amount' => number_format($amount)]),
+                'name' => __('ui.top_calc.vat_on_amount', ['amount' => Money::format($amount, 'EUR', decimals: 0)]),
                 'url' => url(locale_path('/top-vat-calculations/'.$amount)),
             ])->all(),
         ]" />

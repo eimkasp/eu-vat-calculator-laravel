@@ -4,6 +4,21 @@ All notable changes to EU VAT Info are documented here.
 
 ---
 
+## [6.7.2] — 2026-12-25 — Corrected rates, claims and API answers
+
+### Fixed
+- **AMP pages** — every reduced rate of a country is listed (Austria has 10% and 13%, not only 10%), the 0% "zero rate" that no country has is gone, and the date is the day the rates were checked instead of today.
+- **VAT calculator page** — the heading above "Adding VAT to a net amount" showed a placeholder instead of a text. In all 24 languages.
+- **Updates every week** — the footer, the home page, the sitemap and the donate page said the rates are updated daily. They are updated every week.
+- **Amounts on the popular calculations pages** — written the way each language does: 1.000 € in German instead of €1,000.
+- **VAT number checks** — a very long browser or company name no longer turns a good answer into "service unavailable", and company names in Greek and Cyrillic letters can now be matched, also against Latin letters.
+- **Validation API documentation** — says what the API answers when VIES is down (`error_code` is set and `valid` is `false`, so the number may still be valid) and names the fields it really returns, also in the OpenAPI description.
+- **x402 payments** — an error is no longer charged, the answer says whether the payment went through, and an encoded address no longer skips the payment.
+- **MCP server page** — counts its tools itself: there are nine, not seven.
+- **Moving figures behind the headings** — start again after you scroll back to them.
+
+---
+
 ## [6.7.1] — 2026-12-22 — API errors in JSON
 
 ### Fixed
