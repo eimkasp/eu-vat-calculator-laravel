@@ -1,6 +1,6 @@
-const CACHE_NAME = 'eu-vat-info-v2';
+const CACHE_NAME = 'eu-vat-info-v3';
+// Only files the fetch handler falls back to: every new visitor downloads this list.
 const urlsToCache = [
-    '/',
     '/offline.html'
 ];
 
