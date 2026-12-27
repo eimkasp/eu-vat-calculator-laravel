@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\McpController;
 use App\Models\Country;
 use App\Models\VatRateChange;
 use App\Services\ViesValidationService;
@@ -142,6 +143,18 @@ it('answers protocol errors and batches as JSON-RPC', function () {
     expect(array_column($batch, 'id'))->toBe([11, 12]);
 
     $this->get('/api/mcp')->assertStatus(405);
+});
+
+it('answers a batch up to its limit and runs nothing of a larger one', function () {
+    $calls = fn (int $count) => array_map(fn (int $id) => ['jsonrpc' => '2.0', 'id' => $id, 'method' => 'ping'], range(1, $count));
+
+    expect(mcp($calls(McpController::MAX_BATCH))->assertOk()->json())->toHaveCount(McpController::MAX_BATCH);
+
+    mcp($calls(McpController::MAX_BATCH + 1))
+        ->assertOk()
+        ->assertJsonPath('id', null)
+        ->assertJsonPath('error.code', -32600)
+        ->assertJsonMissingPath('0');
 });
 
 it('publishes the same tools in the server card and on the MCP page', function () {

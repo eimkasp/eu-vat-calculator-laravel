@@ -31,6 +31,9 @@ class McpController extends Controller
 {
     private const COUNTRY_ALIASES = ['EL' => 'GR', 'UK' => 'GB'];
 
+    /** The rate limit counts a batch once, so its size is what bounds the work and the memory of one request. */
+    public const MAX_BATCH = 20;
+
     public function __construct(
         private ViesValidationService $viesService
     ) {}
@@ -47,6 +50,10 @@ class McpController extends Controller
             $reply = $this->dispatch($payload, $request);
 
             return $reply === null ? response()->noContent(202) : response()->json($reply);
+        }
+
+        if (count($payload) > self::MAX_BATCH) {
+            return response()->json($this->error(null, -32600, 'Invalid Request: a batch may hold at most '.self::MAX_BATCH.' messages.'));
         }
 
         $replies = array_values(array_filter(array_map(fn (mixed $message) => $this->dispatch($message, $request), $payload)));
