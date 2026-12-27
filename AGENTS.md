@@ -259,6 +259,8 @@ GET  /up                              # Application health check
 
 ## Development Workflow
 
+Quote every glob in a shell command (`grep -rn 'text' app --include='*.php'`): zsh stops the whole command when an unquoted one matches no file.
+
 ### Common Commands
 
 ```bash
