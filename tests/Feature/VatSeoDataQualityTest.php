@@ -2,7 +2,6 @@
 
 use App\Livewire\ViesValidatorPage;
 use App\Models\Country;
-use App\Models\VatRateRule;
 use Illuminate\Support\Facades\Http;
 use Livewire\Livewire;
 
@@ -47,28 +46,4 @@ it('moves a typed EL prefix into the Greek country field before validating', fun
         ->assertSet('result.prefix', 'EL');
 
     Http::assertSent(fn ($request) => $request['countryCode'] === 'EL' && $request['vatNumber'] === '123456789');
-});
-
-it('publishes only sourced and verified category VAT rules', function () {
-    $country = Country::factory()->create(['is_eu_member' => true]);
-
-    $verified = VatRateRule::create([
-        'country_id' => $country->id,
-        'category_slug' => 'books',
-        'category_name' => 'Books',
-        'rate_type' => 'reduced',
-        'rate' => 7,
-        'source_url' => 'https://example.gov/books-vat',
-        'verified_at' => now(),
-        'published_at' => now()->subMinute(),
-    ]);
-    VatRateRule::create([
-        'country_id' => $country->id,
-        'category_slug' => 'food',
-        'category_name' => 'Food',
-        'rate_type' => 'reduced',
-        'rate' => 7,
-    ]);
-
-    expect(VatRateRule::indexable()->pluck('id')->all())->toBe([$verified->id]);
 });

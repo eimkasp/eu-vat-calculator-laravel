@@ -100,11 +100,11 @@ it('does not let the browser tamper with server-owned state', function (string $
     'history' => ['history', [['key' => 'x']]],
 ])->throws(CannotUpdateLockedPropertyException::class);
 
-it('lets an explicit initial country override the remembered one', function () {
-    $this->withCookie('hero_calc_country', 'germany');
+it('opens on the remembered country unless the page names one', function () {
+    Livewire::withCookie('hero_calc_country', 'poland');
 
-    Livewire::test(HeroCalculator::class, ['initialCountry' => 'poland'])
-        ->assertSet('selectedCountrySlug', 'poland');
+    Livewire::test(HeroCalculator::class)->assertSet('selectedCountrySlug', 'poland');
+    Livewire::test(HeroCalculator::class, ['initialCountry' => 'germany'])->assertSet('selectedCountrySlug', 'germany');
 });
 
 it('restores a shared calculation, turning an unknown rate into a custom rate', function () {
@@ -136,7 +136,7 @@ it('renders the compact embed variant without history or share-page navigation',
     Livewire::test(HeroCalculator::class, ['initialCountry' => 'germany', 'surface' => 'embed', 'variant' => 'compact'])
         ->assertSet('variant', 'compact')
         ->assertSee('target="_blank"', false)
-        ->assertDontSee('Full Calculator');
+        ->assertDontSee(__('ui.calculator.full_calculator'));
 });
 
 it('renders a disabled state when no calculator countries are available', function () {

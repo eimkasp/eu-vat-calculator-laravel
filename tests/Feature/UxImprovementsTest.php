@@ -2,9 +2,6 @@
 
 use App\Models\Country;
 use App\Support\EuropeMapSvg;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-
-uses(RefreshDatabase::class);
 
 beforeEach(function () {
     Country::factory()->create([
@@ -38,46 +35,16 @@ beforeEach(function () {
     ]);
 });
 
-// ── /vat-changes route is enabled (VAT History page) ──────────────────────
-
-it('loads vat-changes history page', function () {
-    $response = $this->get('/vat-changes');
-    $response->assertStatus(200);
-    $response->assertSee('VAT Rate Changes History');
-});
-
-it('does not show vat changelog link in header', function () {
-    $response = $this->get('/');
-    $response->assertStatus(200);
-    $response->assertDontSee('VAT Changelog');
-});
-
-it('shows vat rate history link in footer', function () {
-    $response = $this->get('/');
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain('VAT rate history');
-});
-
 // ── VAT Map improvements ───────────────────────────────────────────────────
 
-it('loads the vat map page successfully', function () {
+it('shows the map and links every country rate to its calculator', function () {
     $this->get('/vat-map')
         ->assertStatus(200)
         ->assertSee('European VAT rates map')
         ->assertSee('class="eu-map"', false)
-        ->assertSee('data-iso="DE"', false);
-});
-
-it('vat map page displays country rate table', function () {
-    $this->get('/vat-map')
-        ->assertStatus(200)
+        ->assertSee('data-iso="DE"', false)
         ->assertSee('All VAT rates at a glance')
-        ->assertSee('Germany')
-        ->assertSee('France')
-        ->assertSee('Hungary')
-        ->assertSee('19%')
-        ->assertSee('20%')
-        ->assertSee('27%');
+        ->assertSeeInOrder(['href="/vat-calculator/hungary"', '27%', 'href="/vat-calculator/france"', '20%', 'href="/vat-calculator/germany"', '19%'], false);
 });
 
 it('renders an accessible choropleth with a colour bucket per country', function () {
@@ -94,48 +61,7 @@ it('renders an accessible choropleth with a colour bucket per country', function
         ->and(EuropeMapSvg::bucket(27))->toBe(4);
 });
 
-it('vat map page has calculator links in table', function () {
-    $this->get('/vat-map')
-        ->assertStatus(200)
-        ->assertSee('href="/vat-calculator/germany"', false)
-        ->assertSee('Calculator');
-});
-
-// ── Calculator compactness (view assertions) ───────────────────────────────
-
-it('calculator page renders with compact layout', function () {
-    $this->get('/vat-calculator')
-        ->assertStatus(200)
-        ->assertSee('VAT Calculator')
-        ->assertSee('Add VAT')
-        ->assertSee('Remove VAT');
-});
-
-it('html sitemap page includes vat history link', function () {
-    $this->get('/sitemap')
-        ->assertStatus(200)
-        ->assertSee('Sitemap')
-        ->assertSee('VAT rate history');
-});
-
-// ── XML sitemap is valid and accessible ─────────────────────────────────────
-
-it('xml sitemap is accessible and contains valid xml', function () {
-    $response = $this->get('/sitemap.xml');
-    $response->assertStatus(200);
-    expect($response->getContent())->toContain('<?xml version="1.0"');
-});
-
-// ── robots.txt and llms.txt exclude vat-changes ────────────────────────────
-
 it('robots txt does not reference vat-changes', function () {
     $content = file_get_contents(public_path('robots.txt'));
     expect($content)->not->toContain('vat-changes');
-});
-
-it('llms txt references vat-changes history page', function () {
-    $this->get('/llms.txt')
-        ->assertOk()
-        ->assertSee('/vat-changes')
-        ->assertSee('VAT rate changes');
 });

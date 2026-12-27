@@ -9,25 +9,17 @@ afterEach(function () {
 
 // ── Web Bot Auth: /.well-known/http-message-signatures-directory ────────────
 
-it('serves the http-message-signatures-directory endpoint', function () {
-    // Generate keys so the endpoint has data
-    $this->artisan('bot-auth:generate-keys', ['--force' => true])
-        ->assertSuccessful();
-
-    $this->get('/.well-known/http-message-signatures-directory')
-        ->assertSuccessful()
-        ->assertJsonStructure(['keys'])
-        ->assertHeader('Cache-Control');
-});
-
 it('returns a JWKS with at least one key when keys are generated', function () {
     $this->artisan('bot-auth:generate-keys', ['--force' => true]);
 
     $response = $this->getJson('/.well-known/http-message-signatures-directory');
 
+    expect($response->headers->get('Cache-Control'))->toContain('max-age=86400');
+
     $keys = $response->json('keys');
     expect($keys)->toHaveCount(1);
-    expect($keys[0])->toHaveKeys(['kty', 'crv', 'x', 'y', 'kid', 'use', 'alg']);
+    expect($keys[0])->toHaveKeys(['kty', 'crv', 'x', 'y', 'kid', 'use', 'alg'])
+        ->not->toHaveKey('d'); // the private key
     expect($keys[0]['kty'])->toBe('EC');
     expect($keys[0]['crv'])->toBe('P-256');
     expect($keys[0]['alg'])->toBe('ES256');
@@ -40,15 +32,6 @@ it('returns empty JWKS when no keys have been generated', function () {
 
     $response->assertSuccessful();
     expect($response->json('keys'))->toBeEmpty();
-});
-
-it('does not expose the private key in the signatures directory', function () {
-    $this->artisan('bot-auth:generate-keys', ['--force' => true]);
-
-    $response = $this->getJson('/.well-known/http-message-signatures-directory');
-
-    $keys = $response->json('keys');
-    expect($keys[0])->not->toHaveKey('d');
 });
 
 // ── JWKS endpoint shares the same keys ──────────────────────────────────────
@@ -65,46 +48,17 @@ it('serves JWKS at /.well-known/jwks.json with the same keys', function () {
 // ── OAuth Protected Resource Metadata: /.well-known/oauth-protected-resource
 
 it('serves OAuth Protected Resource Metadata per RFC 9728', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
+    $response = $this->getJson('/.well-known/oauth-protected-resource')
+        ->assertSuccessful()
+        ->assertJsonStructure(['resource', 'scopes_supported', 'bearer_methods_supported', 'resource_documentation'])
+        ->assertJsonPath('authorization_servers', [config('app.url')])
+        ->assertJsonPath('jwks_uri', config('app.url').'/.well-known/jwks.json')
+        ->assertJsonPath('mcp.transport', 'streamable-http')
+        ->assertJsonPath('x402.protocol', 'https://x402.org');
 
-    $response->assertSuccessful()
-        ->assertJsonStructure([
-            'resource',
-            'authorization_servers',
-            'scopes_supported',
-            'bearer_methods_supported',
-            'resource_documentation',
-            'jwks_uri',
-        ]);
-});
-
-it('has authorization_servers pointing to the issuer URL', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
-
-    $baseUrl = config('app.url');
-    $servers = $response->json('authorization_servers');
-
-    expect($servers)->toBe([$baseUrl]);
-});
-
-it('includes signing algorithm support', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
-
-    expect($response->json('resource_signing_alg_values_supported'))->toContain('ES256');
-});
-
-it('includes jwks_uri in protected resource metadata', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
-
-    $baseUrl = config('app.url');
-    expect($response->json('jwks_uri'))->toBe($baseUrl.'/.well-known/jwks.json');
-});
-
-it('includes MCP server info in protected resource metadata', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
-
-    expect($response->json('mcp.endpoint'))->toEndWith('/api/mcp');
-    expect($response->json('mcp.transport'))->toBe('streamable-http');
+    expect($response->json('resource_signing_alg_values_supported'))->toContain('ES256')
+        ->and($response->json('mcp.endpoint'))->toEndWith('/api/mcp')
+        ->and($response->json('x402.discovery'))->toContain('/api/x402/info');
 });
 
 // ── Key generation command ──────────────────────────────────────────────────
@@ -170,17 +124,6 @@ it('includes x402 entry in api-catalog linkset', function () {
     expect($x402Entry)->not->toBeNull();
     expect($x402Entry['service-desc'][0]['href'])->toBe('https://x402.org');
     expect($x402Entry)->toHaveKey('describes');
-});
-
-// ── OAuth Protected Resource includes x402 ──────────────────────────────────
-
-it('includes x402 in oauth-protected-resource metadata', function () {
-    $response = $this->getJson('/.well-known/oauth-protected-resource');
-
-    $response->assertSuccessful();
-    expect($response->json('x402'))->not->toBeNull();
-    expect($response->json('x402.protocol'))->toBe('https://x402.org');
-    expect($response->json('x402.discovery'))->toContain('/api/x402/info');
 });
 
 // ── ACP Discovery Document ──────────────────────────────────────────────────

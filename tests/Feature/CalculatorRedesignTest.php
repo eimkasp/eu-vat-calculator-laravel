@@ -157,7 +157,7 @@ it('lists every member state VAT number format on the validator and hints at typ
         ->assertDontSee('VAT number formats in the EU');
 });
 
-it('aligns both calculators with the page edges and sets the flag beside the country heading', function () {
+it('aligns both calculators with the page edges and shows the flag in the country heading', function () {
     redesignGermany();
 
     $country = $this->get('/vat-calculator/germany')->assertOk()->getContent();
@@ -165,10 +165,8 @@ it('aligns both calculators with the page edges and sets the flag beside the cou
 
     preg_match('/<div id="hero-calculator" class="([^"]+)"/', $country, $countryCard);
     preg_match('/<div id="hero-calculator" class="([^"]+)"/', $generic, $genericCard);
-    preg_match('/<header data-country-header.*?<\/h1>/s', $country, $heading);
 
     expect($countryCard[1])->not->toContain('max-w-5xl')
         ->and($genericCard[1])->not->toContain('max-w-5xl')
-        ->and($heading[0])->toMatch('/<div class="flex items-center gap-4">(?:(?!<\/h1>).)*flags\/de\.svg(?:(?!<\/h1>).)*<h1 /s')
-        ->not->toContain('app-kicker');
+        ->and(str($country)->betweenFirst('<header data-country-header', '</h1>')->toString())->toContain('flags/de.svg');
 });

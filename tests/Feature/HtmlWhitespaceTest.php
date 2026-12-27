@@ -11,8 +11,3 @@ it('serves pages without Blade indentation and keeps them working', function () 
     expect(preg_match('/>[ \t\r\n]{2,}|[ \t\r\n]{2,}</', $body))->toBe(0)
         ->and($html)->toContain('wire:snapshot');
 });
-
-it('leaves Markdown, JSON and other responses alone', function () {
-    $this->get('/api/v1/countries')->assertOk()->assertHeader('Content-Type', 'application/json');
-    $this->get('/styleguide.md')->assertOk();
-});

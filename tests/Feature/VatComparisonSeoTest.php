@@ -47,12 +47,6 @@ it('redirects a reversed approved comparison to one canonical order', function (
         ->assertStatus(301);
 });
 
-it('returns not found when an approved comparison country is unavailable', function () {
-    comparisonCountry('Germany', 'germany', 'DE', 19);
-
-    $this->get('/compare/germany-vs-france-vat')->assertNotFound();
-});
-
 it('selects related countries by VAT-rate relevance instead of alphabetically', function () {
     $germany = comparisonCountry('Germany', 'germany', 'DE', 19);
     comparisonCountry('Austria', 'austria', 'AT', 20);

@@ -56,13 +56,16 @@ it('canonicalizes translated trust pages to English and lists them in sitemaps a
         ->assertSee('UAB BusinessPress')
         ->assertSee('href="/about"', false)
         ->assertSee('href="/contact"', false)
-        ->assertSee('href="/terms"', false);
+        ->assertSee('href="/terms"', false)
+        ->assertSee('href="https://pdfcheck.online/"', false);
 
-    $this->get('/sitemap')
+    $sitemap = $this->get('/sitemap')
         ->assertOk()
         ->assertSee('href="/about"', false)
         ->assertSee('href="/contact"', false)
         ->assertSee('href="/terms"', false);
+
+    expect(str($sitemap->getContent())->betweenFirst('<main', '</main>')->toString())->toContain('href="https://pdfcheck.online/"');
 });
 
 it('renders editorial VAT reference sections on the homepage and generic calculator', function () {
