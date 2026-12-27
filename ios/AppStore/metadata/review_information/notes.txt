@@ -1,0 +1,23 @@
+1. Screen recording
+The attached recording was captured on an iPhone 13 running the latest iOS. It starts at launch, where the app opens on the calculator, and walks through each of the four tabs: calculating VAT, looking up a rate, opening a country and comparing countries, checking a VAT number in VIES, and the history of rate changes. The app has no account registration, login, user-generated content or paid content, so there is nothing of that kind to show.
+
+2. Purpose and audience
+EU VAT Info is a free reference for VAT in Europe. It is for small businesses, freelancers, bookkeepers and accountants who sell across borders and need the right VAT rate, the VAT on an amount, or to know whether a customer's EU VAT number is registered before they issue an invoice. Today that means searching several government websites; the app puts the answers in one place and works offline for everything except VAT number checks.
+
+3. How to use it
+No login, setup or sample files are needed. The app opens on the calculator:
+- Calculator: pick a country and a rate, choose Add VAT or Remove VAT, and type an amount.
+- Countries: every country's VAT rate. Tap a country for all its rates, common amounts and rate history. The Compare button at the top puts two or three countries side by side.
+- Validator: type or paste a VAT number with its country prefix and tap Validate. Test number: IE6388047V (a valid Irish number), or tap "Try LT100019070512".
+- History: recorded rate changes. Search for a country, or show only increases or decreases.
+
+4. External services
+- The EU VAT Info API (https://eu-vat.info/api/v1), our own server, supplies the rates and rate changes. EU rates come from the European Commission's public VAT data; rates for other European countries come from the open vat-rates dataset on GitHub.
+- VIES, the European Commission's public VAT number register, answers VAT number checks. The app sends the number to our server, which asks VIES.
+The app uses no authentication, payment, advertising, analytics or AI services.
+
+5. Regional differences
+None. The app works the same in every region. Its content covers European countries, and the interface follows the device language in any of the 24 official EU languages, falling back to English.
+
+6. Regulated industry and third-party material
+The app is an information reference, not a financial or tax service: it moves no money, files nothing and gives no tax advice, and it tells people to confirm the rule that applies to them with their tax authority. The rates and the VIES register are public data that the European Commission publishes for reuse. The flags are from the open-source flag-icons project (MIT licence), credited in the app under About.
