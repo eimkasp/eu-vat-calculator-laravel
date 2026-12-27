@@ -1,0 +1,1 @@
+{ "tests": "Searches many names by file type without an unquoted glob stopping the command (zsh)" }
