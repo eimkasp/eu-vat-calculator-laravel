@@ -259,7 +259,7 @@ GET  /up                              # Application health check
 
 ## Development Workflow
 
-Quote every glob in a shell command (`grep -rn 'text' app --include='*.php'`): zsh stops the whole command when an unquoted one matches no file.
+Quote every glob in a shell command (`grep -rn 'text' app --include='*.php'`): zsh stops the whole command when an unquoted one matches no file. Find whole names with `grep -w`: `(^|[^a-z])name` in Claude Code's own `grep` and `git grep -E '\bname\b'` on macOS can find nothing and say nothing.
 
 ### Common Commands
 
