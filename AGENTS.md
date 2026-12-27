@@ -246,6 +246,7 @@ GET  /up                              # Application health check
 - Run tests: `php artisan test` or `./vendor/bin/pest`
 - Lint: `./vendor/bin/pint` (Laravel Pint)
 - There is no GitHub CI. Run `composer check` (Pint, the full test suite, the Vite and Storybook build) before pushing or merging, and report its result as the test evidence.
+- `composer check` clears the cached config, then `scripts/check.php` runs the four checks side by side and prints the whole output of each one that fails. A check must not write a file another one reads. `yarn build` lets a deploy go on without Storybook; the check runs `build:storybook` on its own, so a broken story fails it.
 
 ### Admin Panel
 - **Filament 5** at `/admin`
