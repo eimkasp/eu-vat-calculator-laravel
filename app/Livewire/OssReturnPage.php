@@ -18,8 +18,8 @@ class OssReturnPage extends Component
             'countries' => OssReturn::countries(),
             'quarters' => collect(OssReturn::quarters())->map(fn (array $quarter) => $quarter + [
                 'label' => substr($quarter['id'], 5).' '.substr($quarter['id'], 0, 4),
-                'period' => $day($quarter['from']).' – '.$day($quarter['to']),
-                'last_day' => $day($quarter['to']),
+                'period' => $day($quarter['from']).' – '.($last = $day($quarter['to'])),
+                'last_day' => $last,
                 'due_day' => $day($quarter['due']),
             ])->all(),
         ]);

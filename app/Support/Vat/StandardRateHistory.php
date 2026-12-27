@@ -4,7 +4,6 @@ namespace App\Support\Vat;
 
 use App\Models\Country;
 use App\Models\VatRate;
-use App\Models\VatRateChange;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 
@@ -28,17 +27,17 @@ final class StandardRateHistory
      */
     public static function on(Country $country, CarbonInterface $date): ?array
     {
-        $date = CarbonImmutable::parse($date->toDateString());
-        $today = CarbonImmutable::today();
+        $day = $date->toDateString();
+        // Without a recorded start, yesterday still counts: it is "today" for a visitor west of the server.
+        $yesterday = self::shift(CarbonImmutable::today()->toDateString(), '-1 day');
 
-        if ($date->isAfter(self::lastDate())) {
+        if ($day > self::lastDate()->toDateString()) {
             return null;
         }
 
-        foreach (array_reverse(self::periods($country)) as $period) {
-            // Without a recorded start, yesterday still counts: it is "today" for a visitor west of the server.
-            if (($period['from'] ?? $today->subDay())->lte($date) && ($period['to'] === null || $period['to']->gte($date))) {
-                return $period;
+        foreach (self::toArray($country) as $period) {
+            if (($period['from'] ?? $yesterday) <= $day && ($period['to'] ?? $day) >= $day) {
+                return self::withDates($period);
             }
         }
 
@@ -65,15 +64,12 @@ final class StandardRateHistory
     /**
      * The periods as the API and the MCP server give them, newest first.
      *
+     * @param  ?iterable<object>  $rates  the country's rows of vat_rates, when they are already read
      * @return list<array{rate: float, from: ?string, to: ?string}>
      */
-    public static function toArray(Country $country): array
+    public static function toArray(Country $country, ?iterable $rates = null): array
     {
-        return array_map(fn (array $period) => [
-            'rate' => $period['rate'],
-            'from' => $period['from']?->toDateString(),
-            'to' => $period['to']?->toDateString(),
-        ], array_reverse(self::periods($country)));
+        return array_reverse(self::days($country, $rates));
     }
 
     /**
@@ -83,67 +79,114 @@ final class StandardRateHistory
      */
     public static function periods(Country $country): array
     {
-        $today = CarbonImmutable::today();
-        $periods = [];
+        return array_map(self::withDates(...), self::days($country));
+    }
 
-        $changes = $country->vatRateChanges
-            ->filter(fn (VatRateChange $change) => $change->rate_type === 'standard' && $change->category === null && $change->new_rate !== null && $change->change_date)
-            ->sortBy('change_date');
+    /**
+     * The periods with each day as text (2020-10-01), which sorts and compares the way dates do. A model builds a new
+     * date object every time one of its dates is read, which is too slow for a page that needs every member state.
+     *
+     * @param  ?iterable<object>  $rates
+     * @return list<array{rate: float, from: ?string, to: ?string}>
+     */
+    private static function days(Country $country, ?iterable $rates = null): array
+    {
+        $today = CarbonImmutable::today()->toDateString();
+        $periods = $recorded = $changes = [];
 
-        $recorded = $country->vatRates
-            ->filter(fn (VatRate $rate) => $rate->type === 'standard' && $rate->effective_from && $rate->effective_from->lte($today))
-            ->sortBy('effective_from');
+        foreach ($country->vatRateChanges as $change) {
+            $row = $change->getAttributes();
+
+            if ($row['rate_type'] === 'standard' && ($row['category'] ?? null) === null && $row['new_rate'] !== null && $row['change_date']) {
+                $changes[] = ['rate' => (float) $row['new_rate'], 'from' => self::day($row['change_date'])];
+            }
+        }
+
+        foreach ($rates ?? $country->vatRates as $rate) {
+            $row = $rate instanceof VatRate ? $rate->getAttributes() : (array) $rate;
+
+            if ($row['type'] === 'standard' && $row['effective_from'] && self::day($row['effective_from']) <= $today) {
+                $recorded[] = ['rate' => (float) $row['rate'], 'from' => self::day($row['effective_from']), 'to' => self::day($row['effective_to'] ?? null)];
+            }
+        }
+
+        usort($changes, fn (array $a, array $b) => $a['from'] <=> $b['from']);
+        usort($recorded, fn (array $a, array $b) => $a['from'] <=> $b['from']);
 
         foreach ($recorded as $rate) {
-            self::append($periods, (float) $rate->rate, CarbonImmutable::parse($rate->effective_from), $rate->effective_to ? CarbonImmutable::parse($rate->effective_to) : null);
+            self::append($periods, $rate['rate'], $rate['from'], $rate['to']);
         }
 
         // Confirmed changes the dataset does not list yet. They stay in the history once their day has come.
-        $newest = $recorded->last()?->effective_from;
-        $confirmed = $changes->filter(fn (VatRateChange $change) => $newest === null || $change->change_date->gt($newest));
-        [$past, $ahead] = $confirmed->partition(fn (VatRateChange $change) => $change->change_date->lte($today));
+        $newest = $recorded === [] ? '' : end($recorded)['from'];
+        $past = array_filter($changes, fn (array $change) => $change['from'] > $newest && $change['from'] <= $today);
+        $ahead = array_filter($changes, fn (array $change) => $change['from'] > $today);
 
         foreach ($past as $change) {
-            self::append($periods, (float) $change->new_rate, CarbonImmutable::parse($change->change_date), null);
+            self::append($periods, $change['rate'], $change['from'], null);
         }
 
         // An administrator may have changed the country's rate before the history did, and then that rate is today's.
         // On the day of a recorded change it is the other way round: the country follows its history overnight.
         $last = array_key_last($periods);
         $current = (float) $country->standard_rate;
-        $corrected = $last !== null && $past->isEmpty() && $periods[$last]['from']->lt($today->subDay()) && abs($periods[$last]['rate'] - $current) > 0.001;
+        $corrected = $last !== null && $past === [] && $periods[$last]['from'] < self::shift($today, '-1 day') && abs($periods[$last]['rate'] - $current) > 0.001;
 
-        if ($last === null || $periods[$last]['to']?->lt($today) || $corrected) {
+        if ($last === null || ($periods[$last]['to'] ?? $today) < $today || $corrected) {
             self::append($periods, $current, $today, null);
             $periods[array_key_last($periods)]['from'] = null;
         }
 
         foreach ($ahead as $change) {
-            self::append($periods, (float) $change->new_rate, CarbonImmutable::parse($change->change_date), null);
+            self::append($periods, $change['rate'], $change['from'], null);
         }
 
         return $periods;
     }
 
     /**
-     * @param  list<Period>  $periods
+     * @param  list<array{rate: float, from: ?string, to: ?string}>  $periods
      */
-    private static function append(array &$periods, float $rate, CarbonImmutable $from, ?CarbonImmutable $to): void
+    private static function append(array &$periods, float $rate, string $from, ?string $to): void
     {
         $last = array_key_last($periods);
 
         // The dataset gives an end date as the day after the last day, or in a few places as the last day itself.
         // Either way the next period starts within a day of it, and otherwise there is a gap.
-        if ($last !== null && ($periods[$last]['to'] === null || $periods[$last]['to']->addDay()->gte($from))) {
+        if ($last !== null && ($periods[$last]['to'] === null || $periods[$last]['to'] >= $from || self::shift($periods[$last]['to'], '+1 day') === $from)) {
             if (abs($periods[$last]['rate'] - $rate) < 0.001) {
                 $periods[$last]['to'] = $to;
 
                 return;
             }
 
-            $periods[$last]['to'] = $from->subDay();
+            $periods[$last]['to'] = self::shift($from, '-1 day');
         }
 
         $periods[] = ['rate' => $rate, 'from' => $from, 'to' => $to];
+    }
+
+    /** The day in a date column. MySQL gives 2020-10-01 and SQLite adds a time. */
+    private static function day(?string $value): ?string
+    {
+        return $value ? substr($value, 0, 10) : null;
+    }
+
+    private static function shift(string $day, string $by): string
+    {
+        return date('Y-m-d', strtotime($day.' '.$by));
+    }
+
+    /**
+     * @param  array{rate: float, from: ?string, to: ?string}  $period
+     * @return Period
+     */
+    private static function withDates(array $period): array
+    {
+        return [
+            'rate' => $period['rate'],
+            'from' => $period['from'] === null ? null : CarbonImmutable::parse($period['from']),
+            'to' => $period['to'] === null ? null : CarbonImmutable::parse($period['to']),
+        ];
     }
 }
