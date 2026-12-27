@@ -1,12 +1,19 @@
 // One headless Claude Code run inside a throwaway copy.
 import { spawn } from 'node:child_process';
-import { createWriteStream, globSync, readFileSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, globSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { cleanEnv, PRIVATE } from './workspace.mjs';
 
 export class Halt extends Error {}
 
-function settings({ root }) {
+// Every Claude Code session of this user shares /tmp/claude-<uid>, with the scratch files of all of them, and the sandbox
+// opens it to commands. An agent that tidied up there deleted them. Claude Code itself needs only cwd-* in it.
+const SHARED = `/private/tmp/claude-${process.getuid()}`;
+
+export function settings({ root, dir }, shared = SHARED) {
+    const names = new Set(['s', '-*', ...(existsSync(shared) ? readdirSync(shared) : []).filter((name) => !/^(cwd)?-/.test(name))]);
+    const others = [shared, shared.replace(/^\/private/, '')].flatMap((path) => [...names].map((name) => `${path}/${name}`));
+
     return {
         sandbox: {
             enabled: true,
@@ -14,8 +21,15 @@ function settings({ root }) {
             autoAllowBashIfSandboxed: true,
             allowUnsandboxedCommands: false,
             excludedCommands: [],
-            network: { allowedDomains: [], allowLocalBinding: true },
-            filesystem: { allowWrite: [root], denyRead: PRIVATE },
+            // No local ports either: this Mac's own databases and dashboards listen there.
+            network: { allowedDomains: [], allowLocalBinding: false },
+            filesystem: {
+                allowWrite: [root],
+                denyWrite: others,
+                denyRead: [...PRIVATE, ...others],
+                // The output of the run's own background commands.
+                allowRead: [`${shared}/${dir.replace(/[^a-zA-Z0-9]/g, '-')}`],
+            },
         },
     };
 }
@@ -30,7 +44,10 @@ export async function runClaude({ space, prompt, model, effort, tools, minutes, 
         '--settings', JSON.stringify(settings(space)),
         ...(systemPrompt ? ['--append-system-prompt', readFileSync(systemPrompt, 'utf8')] : []),
     ];
-    const env = cleanEnv(space.tmp, { CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', ENABLE_CLAUDEAI_MCP_SERVERS: 'false', DISABLE_AUTOUPDATER: '1' });
+    // Sourced before each command: the sandbox sets TMPDIR to the shared folder, and CLAUDE_CODE_TMPDIR does not change that (2.1.356).
+    const envFile = join(space.tmp, 'env.sh');
+    writeFileSync(envFile, `export TMPDIR='${space.tmp}'\n`);
+    const env = cleanEnv(space.tmp, { CLAUDE_ENV_FILE: envFile, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1', ENABLE_CLAUDEAI_MCP_SERVERS: 'false', DISABLE_AUTOUPDATER: '1' });
     const child = spawn('claude', args, { cwd: space.dir, env, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
     const stop = () => { try { process.kill(-child.pid, 'SIGTERM'); } catch { /* already gone */ } };
     process.once('exit', stop);
