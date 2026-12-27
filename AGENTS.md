@@ -175,14 +175,12 @@ GET  /up                              # Application health check
 
 ### Frontend
 - **Read `DESIGN.md` before any UI change.** It is the design system and styleguide (tokens, brand surfaces, component recipes, patterns, accessibility rules). `tests/Feature/DesignSystemTest.php` enforces it, and `.claude/skills/design-system` loads it for Claude Code.
-- The design system is public at `/styleguide` (reference), `/brand` (brand guidelines, English-only like the styleguide) and `/storybook/` (static Storybook that `yarn build` writes to `public/storybook`, git-ignored and `noindex`; never add a `storybook` route or a `public/styleguide` folder, which would shadow the `/styleguide` route on nginx).
-- Storybook (`yarn storybook`, `yarn build-storybook`) shows every styleguide example as a story. `App\Support\DesignSystem\ComponentCatalog` describes each example once for `/styleguide` and Storybook; after changing an example, a component it uses or `app.css`, run `php artisan design-system:storybook` and commit `storybook/` (`StorybookExportTest` fails while it is stale).
+- The design system is public at `/styleguide` (reference), `/brand` (brand guidelines, English-only like the styleguide) and `/storybook/` (static Storybook that `npm run build` writes to `public/storybook`, git-ignored and `noindex`; never add a `storybook` route or a `public/styleguide` folder, which would shadow the `/styleguide` route on nginx).
+- Storybook (`npm run storybook`, `npm run build-storybook`) shows every styleguide example as a story. `App\Support\DesignSystem\ComponentCatalog` describes each example once for `/styleguide` and Storybook; after changing an example, a component it uses or `app.css`, run `php artisan design-system:storybook` and commit `storybook/` (`StorybookExportTest` fails while it is stale).
 - `/styleguide` renders the design system with live examples from `resources/views/styleguide/examples`; `/styleguide/design.tokens.json` (Design Tokens Community Group JSON) and `/styleguide.md` are generated from `resources/css/app.css` and `DESIGN.md` by `App\Support\DesignSystem`, so they never need editing by hand. `tests/Feature/StyleguideTest.php` keeps them in step
 - Interactive UI uses **Livewire 4** components with **Alpine.js** (`resources/js/app.js`) for instant client-side feedback — no SPA framework
 - Styling: **Tailwind CSS 4** with semantic OKLCH tokens and `app-*` component classes in `resources/css/app.css`; no component library
-- Look: solid and institutional — flat EU navy (`brand`) for header, heroes and footer, EU gold only as a thin accent on navy, opaque white surfaces with hairline borders; no glass, blur or decorative gradients
-- Shape: `rounded-control` (4px), `rounded-card` (6px), `rounded-panel` (8px); no pill buttons, chips or badges (`rounded-full` is for dots and spinners)
-- Dark mode: class-based (`.dark` on `<html>`), driven by the tokens — do not add `dark:` variants, raw palette colours, literal colours or default `shadow-*` utilities
+- Look, shape and dark mode: only `DESIGN.md` describes them, so copy no colours, radii or recipes from older code, comments or commits. Templates use tokens and `app-*` classes: no `dark:` variants, raw palette colours, literal colours or default `shadow-*` utilities.
 - Icons: `<x-ui.icon name="…">` (inline Lucide paths); flags: `<x-ui.flag :iso="…">` (local SVGs); pagination: return `'pagination.livewire'` from `paginationView()`
 - VAT maths: `App\Support\Vat` (PHP) mirrored by `resources/js/vat.js`; keep both in sync
 - Numbers in running text: `Country::formatNumber()` and `Country::formatPercent()` write them the way the current language does (5,5 % in French); `Country::formatRate()` stays for URLs, data attributes and machine-readable values.
@@ -251,7 +249,7 @@ GET  /up                              # Application health check
 - Run tests: `php artisan test` or `./vendor/bin/pest`
 - Lint: `./vendor/bin/pint` (Laravel Pint)
 - There is no GitHub CI. Run `composer check` (Pint, the full test suite, the Vite and Storybook build) before pushing or merging, and report its result as the test evidence.
-- `composer check` clears the cached config, then `scripts/check.php` runs the four checks side by side and prints the whole output of each one that fails. A check must not write a file another one reads. `yarn build` lets a deploy go on without Storybook; the check runs `build:storybook` on its own, so a broken story fails it.
+- `composer check` clears the cached config, then `scripts/check.php` runs the four checks side by side and prints the whole output of each one that fails. A check must not write a file another one reads. `npm run build` lets a deploy go on without Storybook; the check runs `build:storybook` on its own, so a broken story fails it.
 
 ### Admin Panel
 - **Filament 5** at `/admin`
@@ -267,11 +265,11 @@ GET  /up                              # Application health check
 # New worktree: clones vendor and node_modules, makes its own .env and SQLite file, builds the assets
 sh scripts/setup-worktree.sh         # Run it once, first; without the built assets the tests fail
 
-# Development (without yarn on the machine, `npm run <script>` does the same)
+# Development
 php artisan serve                    # Start dev server
-yarn dev                             # Vite HMR
-yarn build                           # Production build
-yarn storybook                       # Storybook at http://localhost:6006
+npm run dev                          # Vite HMR
+npm run build                        # Production build
+npm run storybook                    # Storybook at http://localhost:6006
 php artisan design-system:storybook  # Regenerate the stories after changing an example or app.css
 
 # Testing (clear cached config first: with it, tests run against the real database and refresh it)

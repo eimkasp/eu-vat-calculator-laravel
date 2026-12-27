@@ -87,7 +87,7 @@ php artisan migrate
 php artisan db:seed
 
 # Build frontend assets
-yarn build
+npm run build
 
 # Start the development server
 php artisan serve
@@ -97,7 +97,7 @@ php artisan serve
 
 ```bash
 # Start Vite dev server with HMR
-yarn dev
+npm run dev
 
 # Run tests (add --parallel for a faster run)
 php artisan test
