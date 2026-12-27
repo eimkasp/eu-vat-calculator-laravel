@@ -157,7 +157,7 @@ it('answers a batch up to its limit and runs nothing of a larger one', function 
         ->assertJsonMissingPath('0');
 });
 
-it('publishes the same tools in the server card and on the MCP page', function () {
+it('publishes the same tools in the draft server card and on the MCP page', function () {
     $card = $this->getJson('/.well-known/mcp/server-card.json')->assertOk();
 
     expect(array_column($card->json('tools'), 'name'))->toBe(VatMcpServer::toolNames())

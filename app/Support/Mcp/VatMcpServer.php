@@ -26,9 +26,76 @@ final class VatMcpServer
 
     public const VIES_CHECKS_PER_MINUTE = 20;
 
+    /** The server's name in the Server Card: reverse DNS of the domain, a slash and the server name. */
+    public const CARD_NAME = 'info.eu-vat/'.self::NAME;
+
+    /** The AI Catalog identifier, urn:air:{publisher}:{name}:{kind}. */
+    public const CATALOG_IDENTIFIER = 'urn:air:eu-vat.info:'.self::NAME.':mcp';
+
+    public const CARD_SCHEMA = 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json';
+
+    public const CARD_MEDIA_TYPE = 'application/mcp-server-card+json';
+
+    public const CATALOG_MEDIA_TYPE = 'application/ai-catalog+json';
+
+    /** The published AI Catalog version. It becomes "1.0" only once that specification is final. */
+    public const CATALOG_SPEC_VERSION = '0.9';
+
+    /** The Server Card allows 100 characters; description() is longer. */
+    public const SUMMARY = 'Free, read-only EU VAT rates, VAT calculations, rate changes and VIES VAT number checks.';
+
     public static function endpoint(): string
     {
         return rtrim((string) (config('seo.canonical_url') ?: config('app.url')), '/').'/api/mcp';
+    }
+
+    /** The location the Server Card extension reserves: the endpoint followed by /server-card. */
+    public static function cardUrl(): string
+    {
+        return self::endpoint().'/server-card';
+    }
+
+    /**
+     * The Server Card (SEP-2127): identity and where to connect. It lists no tools; clients ask the server.
+     *
+     * @return array<string, mixed>
+     */
+    public static function card(): array
+    {
+        $site = substr(self::endpoint(), 0, -strlen('/api/mcp'));
+
+        return [
+            '$schema' => self::CARD_SCHEMA,
+            'name' => self::CARD_NAME,
+            'title' => self::TITLE,
+            'version' => self::VERSION,
+            'description' => self::SUMMARY,
+            'websiteUrl' => $site.'/mcp-server',
+            'repository' => ['url' => 'https://github.com/eimkasp/eu-vat-calculator-laravel', 'source' => 'github'],
+            'icons' => [['src' => $site.'/brand/eu-vat-info-mark.svg', 'mimeType' => 'image/svg+xml', 'sizes' => ['any']]],
+            'remotes' => [[
+                'type' => 'streamable-http',
+                'url' => self::endpoint(),
+                'supportedProtocolVersions' => self::PROTOCOL_VERSIONS,
+            ]],
+        ];
+    }
+
+    /**
+     * The AI Catalog that points at the Server Card, for discovery from the domain alone.
+     *
+     * @return array<string, mixed>
+     */
+    public static function aiCatalog(): array
+    {
+        return [
+            'specVersion' => self::CATALOG_SPEC_VERSION,
+            'entries' => [[
+                'identifier' => self::CATALOG_IDENTIFIER,
+                'type' => self::CARD_MEDIA_TYPE,
+                'url' => self::cardUrl(),
+            ]],
+        ];
     }
 
     public static function latestProtocolVersion(): string
