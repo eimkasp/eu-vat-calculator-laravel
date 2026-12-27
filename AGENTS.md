@@ -258,7 +258,10 @@ GET  /up                              # Application health check
 ### Common Commands
 
 ```bash
-# Development
+# New worktree: clones vendor and node_modules, makes its own .env and SQLite file, builds the assets
+sh scripts/setup-worktree.sh         # Run it once, first; without the built assets the tests fail
+
+# Development (without yarn on the machine, `npm run <script>` does the same)
 php artisan serve                    # Start dev server
 yarn dev                             # Vite HMR
 yarn build                           # Production build
