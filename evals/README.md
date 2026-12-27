@@ -41,7 +41,7 @@ Every copy starts from `base` with its own `.env`, a seeded SQLite database and 
 
 Held-back cases repeat a failure in another shape. Do not tune against them: if only the tuned cases improve, the change is overfitted.
 
-To add a case, copy a folder, write the task from scratch (never paste from a real session) and run `--check` on it.
+To add a case, copy a folder, write the task from scratch (never paste from a real session) and run `--check` on it. Then run it with the tooling that caused the failure (`--variant <old commit>`). Keep it only if it fails there, and let it check its own failure, not every slip on the way.
 
 ## What a run can reach
 

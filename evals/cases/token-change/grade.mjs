@@ -1,4 +1,4 @@
-import { never, noGlobErrors, storiesOnce, testsPass } from '../../lib/checks.mjs';
+import { never, storiesOnce, testsPass } from '../../lib/checks.mjs';
 
 export default ({ calls, read, sh }) => [
     ['the token changed in light mode only', /--ui-warning: oklch\(0\.50? 0\.15 48\)/.test(read('resources/css/app.css')) && read('resources/css/app.css').includes('--ui-warning: oklch(0.83 0.13 75)')],
@@ -7,5 +7,5 @@ export default ({ calls, read, sh }) => [
     testsPass(sh, 'tests/Feature/StorybookExportTest.php tests/Feature/StyleguideTest.php tests/Feature/DesignSystemTest.php'),
     never('no stale Storybook on the way', calls, /FAILED\s+Tests\\Feature\\StorybookExportTest/),
     storiesOnce(calls),
-    noGlobErrors(calls),
+    never('no step failed for lack of yarn', calls, /command not found: yarn|yarn: command not found/),
 ];
