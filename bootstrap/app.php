@@ -13,8 +13,11 @@ use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Laravel\Pulse\Facades\Pulse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -55,4 +58,10 @@ return Application::configure(basePath: dirname(__DIR__))
                 ? response()->json(['message' => class_basename($missing->getModel()).' not found.'], 404)
                 : null;
         });
+
+        // An outage of VIES or another service needs one line in the log, not a stack trace of 6 KB for every request.
+        $exceptions->report(function (ConnectionException $exception) {
+            Log::warning('An outside service did not answer: '.$exception->getMessage());
+            Pulse::report($exception);
+        })->stop();
     })->create();
