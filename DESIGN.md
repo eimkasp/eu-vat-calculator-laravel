@@ -55,7 +55,7 @@ The system is the Hallmark v2 **Cobalt** theme applied to an app-screen shape; `
 4. **One primary key per view.** `app-button-primary` for it, `app-button-secondary` or `app-button-ghost` for the rest; `app-button-inverse` / `app-button-on-brand` only inside a graphite `hero-canvas` block.
 5. **Labels are plain.** No eyebrows over headings, no tracked capitals, no small caps, no `uppercase` on labels, table heads or navigation. Labels are the display face at 0.8125rem, weight 500, sentence case, `text-ink-muted`.
 6. **Text and numbers.** Put every string in `lang/en/ui.php` and all 24 locales. Money goes through `App\Support\Vat\Money::format`, and every column or total of numbers uses `tabular`.
-7. **Before you commit**, run `yarn build`, `php artisan test` and `vendor/bin/pint --test`. The design tests run with the suite.
+7. **Before you commit**, run `npm run build`, `php artisan test` and `vendor/bin/pint --test`. The design tests run with the suite.
 
 ## Principles
 
@@ -396,7 +396,7 @@ Two equal segments on a sunken `surface-muted` tray; the key-face thumb slides i
 
 Every example in `resources/views/styleguide/examples` is also a Storybook story. `App\Support\DesignSystem\ComponentCatalog` describes each example once (section, title, description, canvas), and both `/styleguide` and `php artisan design-system:storybook` read it. The command renders each example through Blade into `storybook/generated/examples.json`, copies the Design Tokens to `storybook/generated/design.tokens.json` and writes one story file per section in `storybook/stories`. Never edit the generated files; change the example or the catalog and run the command again.
 
-`yarn storybook` serves it at http://localhost:6006. `yarn build`, which every deploy runs, also builds it into `public/storybook`, so it is published at [/storybook](/storybook/) with `noindex` (a failed Storybook build never stops the site build); `yarn build-storybook` writes a standalone copy to `storybook-static`. Storybook loads `resources/css/app.css` and the Alpine components in `resources/js/app.js` with the Alpine version Livewire bundles, switches light and dark with the `.dark` class and runs axe-core on every story. To add an example, create the Blade file, describe it in the catalog, show it on `/styleguide` with `<x-styleguide.specimen example="…" />` and regenerate. An example renders without the database: use `ComponentCatalog::sampleCountry()` for country data.
+`npm run storybook` serves it at http://localhost:6006. `npm run build`, which every deploy runs, also builds it into `public/storybook`, so it is published at [/storybook](/storybook/) with `noindex` (a failed Storybook build never stops the site build); `npm run build-storybook` writes a standalone copy to `storybook-static`. Storybook loads `resources/css/app.css` and the Alpine components in `resources/js/app.js` with the Alpine version Livewire bundles, switches light and dark with `data-theme` and runs axe-core on every story. To add an example, create the Blade file, describe it in the catalog, show it on `/styleguide` with `<x-styleguide.specimen example="…" />` and regenerate. An example renders without the database: use `ComponentCatalog::sampleCountry()` for country data.
 
 ## Enforcement
 

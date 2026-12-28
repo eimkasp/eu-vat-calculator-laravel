@@ -18,6 +18,12 @@ it('links the generated tokens to the public styleguide whatever APP_URL is', fu
         ->not->toContain('127.0.0.1');
 });
 
+it('names the public site when .env still has another SEO_CANONICAL_URL', function () {
+    config(['seo.canonical_url' => 'https://old-host.example']);
+
+    $this->artisan('design-system:storybook', ['--check' => true])->assertSuccessful();
+});
+
 it('writes one story per example, rendered through Blade without the site origin', function () {
     $files = StorybookExport::files();
     $examples = json_decode($files['storybook/generated/examples.json'], true)['examples'];

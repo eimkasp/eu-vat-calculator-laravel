@@ -5,27 +5,19 @@ description: EU VAT Info design system rules. Use whenever you create or change 
 
 # EU VAT Info design system
 
-`DESIGN.md` at the repository root is the source of truth. Read its **Quick start for agents** and the component recipe you need before editing markup.
+`DESIGN.md` at the repository root is the source of truth. Read its **Quick start for agents** and the recipe of the component you need before you edit markup: colours, radii, surfaces and buttons are described there and nowhere else.
 
-The look is solid and institutional: flat EU navy for the header, heroes and footer, EU gold only as a thin accent on navy, opaque white surfaces with hairline borders, square corners and tabular figures.
+`tests/Feature/DesignSystemTest.php` fails on raw palette or literal colours, `dark:` variants, default shadows, blur, gradients, undocumented tokens or `app-*` classes, and images without `alt`.
 
-## Non-negotiables (enforced by `tests/Feature/DesignSystemTest.php`)
-
-- Style with semantic tokens and the `app-*` classes from `resources/css/app.css`. No raw palette colours (`bg-blue-600`), no `dark:` variants, no literal colours, no default `shadow-*`, no `backdrop-*` blur and no gradient utilities.
-- Radii come from the scale: `rounded-control` (4px), `rounded-card` (6px), `rounded-panel` (8px), plus `rounded-xs`/`rounded-sm` for flags and badges. No pills: `rounded-full` is only for dots, spinners and avatars.
-- Navy areas use `hero-canvas`, `bg-brand` or `bg-brand-deep` with `on-brand`; tiles on navy use `app-brand-panel`; menus and toasts use `app-popover`.
-- Icons via `<x-ui.icon>`, flags via `<x-ui.flag>`, structured data via `<x-json-ld>`, every `<img>` with `alt`.
-- White text only on `bg-button`, never on `bg-action`. Gold only on navy, never as body text.
 - New strings go to `lang/en/ui.php` and all 24 locales.
-- A new token or component class must be documented in `DESIGN.md` in the same change.
-- A new component also gets a live example in `resources/views/styleguide/examples` and a specimen on `/styleguide`.
+- A new token or component class is documented in `DESIGN.md` in the same change; a new component also gets an example in `resources/views/styleguide/examples` and a specimen on `/styleguide`.
+- After changing an example, a component it uses or `app.css`, run `php artisan design-system:storybook` once and commit `storybook/`.
 
 ## Verify before you finish
 
 ```bash
-yarn build
-php artisan test --filter=DesignSystemTest
-php artisan test
+npm run build
+php artisan test tests/Feature/DesignSystemTest.php tests/Feature/StyleguideTest.php tests/Feature/StorybookExportTest.php
 vendor/bin/pint --test
 ```
 
