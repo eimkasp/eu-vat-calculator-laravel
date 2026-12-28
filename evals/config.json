@@ -1,0 +1,9 @@
+{
+    "base": "56e2414",
+    "model": "opus",
+    "effort": "medium",
+    "tools": ["Bash", "Read", "Edit", "Write", "Skill"],
+    "minutes": 15,
+    "stopAtUsage": 0.98,
+    "tooling": ["AGENTS.md", "DESIGN.md", ".claude", "skills", "scripts", "composer.json", "phpunit.xml", "app/Support/DesignSystem/StorybookExport.php"]
+}
